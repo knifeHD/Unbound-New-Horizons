@@ -1,0 +1,60 @@
+name: 建议 / 新玩法
+description: 平衡性调整、配方建议、新机制想法
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        好的建议请带上**具体数字或流程**，不要只写「希望更难 / 更简单」。
+
+  - type: dropdown
+    id: type
+    attributes:
+      label: 建议类型
+      options:
+        - 平衡性（难度、耗时、产出）
+        - 新玩法 / 新机制
+        - 配方调整
+        - 体验优化（界面、提示、引导）
+        - 其它
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到的情况
+      description: 现在是怎么运作的？哪里让你觉得不舒服？
+      placeholder: 目前 MV 期要做出第一块电路板需要手工往返 6 个机器，等待时间太长。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你希望改成什么样
+      description: 尽量具体：改哪个配方、加什么机器、数值大概多少
+      placeholder: |
+        建议增加一台「电路板自动装配机」：
+        - 阶段：MV
+        - 单次耗时：8 秒
+        - 一次消耗 4 个基底 + 2 个蚀刻件
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么这样更好
+      description: 考虑一下对整体进度曲线的影响
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认项
+      options:
+        - label: 我搜过现有 Issue，没有重复建议
+          required: true

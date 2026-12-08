@@ -1,0 +1,106 @@
+name: 问题反馈 / Bug
+description: 游戏崩溃、功能失效、数值异常、贴图错误
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请把下面每一项都填完 —— 缺少日志的单子基本无法定位。
+
+        > 提交前请确认：已更新到**最新版本**，并且**只报一个问题**。
+
+  - type: input
+    id: version
+    attributes:
+      label: 整合包版本
+      description: 启动器实例名或更新日志里的版本号，例如 `0.1.0`，开发版写 `dev-20261208`
+      placeholder: 0.1.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: stage
+    attributes:
+      label: 出问题的游戏阶段
+      options:
+        - 启动 / 进入世界就崩
+        - 蒸汽期（Steam）
+        - 低压期（LV）
+        - 中压期（MV）
+        - 高压期（HV）及以上
+        - 月球 / 太空
+        - 与阶段无关
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么？在哪个方块 / 物品 / 界面？
+      placeholder: 站在冰瓮草上方时，被咬后没有掉血，也没有减速效果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      description: 一步一步写，让别人能照着复现
+      placeholder: |
+        1. 创造模式拿到冰瓮草
+        2. 放在月岩上
+        3. 切生存走进去
+        4. 观察：无伤害、无减速
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      placeholder: 应该掉 1.5 心血，并获得缓慢 II。
+    validations:
+      required: false
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 崩溃报告
+      description: |
+        路径：`.minecraft/logs/latest.log` 或 `.minecraft/crash-reports/` 下的文件。
+        直接把内容粘贴进来，或者拖拽文件到输入框。
+        获取方法见 [如何正确提供日志](../../blob/main/docs/reporting.md)
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 截图 / 视频（贴图或模型类问题必填）
+      description: 直接拖拽图片进来即可
+    validations:
+      required: false
+
+  - type: input
+    id: extra_mods
+    attributes:
+      label: 是否自行增删过模组或改动过配置
+      description: 加过就写模组名；改过配置就写改了哪个文件。没有就填「无」
+      placeholder: 无
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认项
+      options:
+        - label: 我使用的是最新版本
+          required: true
+        - label: 我已附上 latest.log 或崩溃报告
+          required: true
+        - label: 这次只报一个问题
+          required: true

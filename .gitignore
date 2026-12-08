@@ -1,0 +1,33 @@
+# 本仓库只放文档与发布信息，不放整合包本体
+# 万一以后有人把实例目录直接拖进来，至少拦住这些
+
+# 游戏数据
+logs/
+crash-reports/
+saves/
+screenshots/
+resourcepacks/*.zip
+shaderpacks/*.zip
+
+# 整合包大件（绝不入库）
+mods/
+config/
+defaultconfigs/
+kubejs/
+natives/
+versions/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.idea/
+.vscode/
+
+# 临时产物
+*.tmp
+*.bak
+*.bak_*
+__pycache__/
+*.pyc

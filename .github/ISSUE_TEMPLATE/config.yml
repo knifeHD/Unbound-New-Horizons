@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 下载最新版本
+    url: https://github.com/knifeHD/Unbound-New-Horizons/releases
+    about: 查看版本公告、增量补丁与完整包说明
+  - name: 提交前必读：如何提供日志
+    url: https://github.com/knifeHD/Unbound-New-Horizons/blob/main/docs/reporting.md
+    about: 没有日志的问题基本无法定位，请先看这一页
