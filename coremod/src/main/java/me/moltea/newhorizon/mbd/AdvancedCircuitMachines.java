@@ -99,9 +99,10 @@ public final class AdvancedCircuitMachines {
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 1, 1, 1, 1, 0))));
         event.register(new MBDRecipeType(LATHE_RECIPE)
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 2, 0, 0, 0, 0))));
-        // 模具 chance=0 不消耗，JEI 页只显示成品输出（模具槽在机器 GUI 里）
+        // 2026-12-21：冲压池最多 4 种物品输入（轨道板/成像板）/ 1 种产物；原 2 格会把后面原料吞掉
+        // 模具 chance=0 不消耗
         event.register(new MBDRecipeType(PRESS_RECIPE)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(2, 1, 0, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 1, 0, 0, 0, 0))));
     }
 
     // ── 公共骨架 ───────────────────────────────────────────────────────────
@@ -179,19 +180,18 @@ public final class AdvancedCircuitMachines {
         return items;
     }
 
-    /** 物品输出 trait：六面任意角度可抽 + 每 tick 主动外推。 */
+    /** 物品输出 trait：六面任意角度可抽 + 自动弹出固定走背面（2026-12-21 定稿）。 */
     static ItemSlotCapabilityTraitDefinition itemsOut(int slots) {
         ItemSlotCapabilityTraitDefinition items = new ItemSlotCapabilityTraitDefinition();
         items.setName(TRAIT_ITEMS_OUT);
         items.setSlotSize(slots);
         items.setDropItems(true);
         items.setRecipeHandlerIO(IO.OUT);
-        items.setGuiIO(IO.BOTH);
+        items.setGuiIO(IO.OUT);
         items.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO autoIO = items.getAutoIO();
-        autoIO.setAllIO(IO.OUT);
         autoIO.setInterval(1);
-        autoIO.setEnable(true);
+        NHIoLayout.ejectBack(autoIO);
         return items;
     }
 
@@ -207,19 +207,18 @@ public final class AdvancedCircuitMachines {
         return fluid;
     }
 
-    /** 流体输出 trait：六面任意角度 + 主动外推。 */
+    /** 流体输出 trait：六面任意角度可抽 + 自动弹出固定走背面（2026-12-21 定稿）。 */
     static FluidTankCapabilityTraitDefinition fluidOut(int tanks) {
         FluidTankCapabilityTraitDefinition fluid = new FluidTankCapabilityTraitDefinition();
         fluid.setName(TRAIT_FLUID_OUT);
         fluid.setTankSize(tanks);
         fluid.setCapacity(8_000);
         fluid.setRecipeHandlerIO(IO.OUT);
-        fluid.setGuiIO(IO.BOTH);
+        fluid.setGuiIO(IO.OUT);
         fluid.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO autoIO = fluid.getAutoIO();
-        autoIO.setAllIO(IO.OUT);
         autoIO.setInterval(1);
-        autoIO.setEnable(true);
+        NHIoLayout.ejectBack(autoIO);
         return fluid;
     }
 
@@ -305,7 +304,8 @@ public final class AdvancedCircuitMachines {
                 .hasUI(true)
                 .uiTemplate(MachineUiBuilder.advancedPress())
                 .build();
-        settings.addTraitDefinition(itemsIn(3));
+        // 4 个物品进槽：冲压池里有 4 种物品输入的配方（轨道板 orbital_plate / 成像板 imaging_plate）
+        settings.addTraitDefinition(itemsIn(4));
         settings.addTraitDefinition(moldSlot());
         settings.addTraitDefinition(itemsOut(3));
         settings.addTraitDefinition(energyIn(FE_CAPACITY, FE_MAX_IN));

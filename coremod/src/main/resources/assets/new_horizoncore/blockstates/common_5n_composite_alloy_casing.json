@@ -1,0 +1,3472 @@
+{
+ "variants": {
+  "top=0,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t0_b0"
+  },
+  "top=0,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=0,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=0,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=0,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=0,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=0,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=0,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=0,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=0,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=0,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=0,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=0,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=0,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=0,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=0,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=0,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=1,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=1,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b1"
+  },
+  "top=1,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=1,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=1,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=1,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=1,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=1,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=1,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=1,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=1,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=1,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=1,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=1,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=1,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=1,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=1,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=2,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=2,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=2,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b2"
+  },
+  "top=2,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=2,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=2,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=2,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=2,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=2,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=2,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=2,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=2,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=2,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=2,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=2,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=2,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=2,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=3,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=3,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=3,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=3,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b3"
+  },
+  "top=3,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=3,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=3,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=3,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=3,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=3,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=3,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=3,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=3,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=3,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=3,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=3,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=3,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=4,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=4,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=4,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=4,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=4,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b4"
+  },
+  "top=4,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=4,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=4,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=4,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=4,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=4,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=4,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=4,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=4,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=4,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=4,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=4,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=5,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=5,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=5,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=5,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=5,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=5,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b5"
+  },
+  "top=5,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=5,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=5,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=5,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=5,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=5,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=5,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=5,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=5,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=5,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=5,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=6,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=6,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=6,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=6,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=6,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=6,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=6,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b6"
+  },
+  "top=6,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=6,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=6,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=6,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=6,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=6,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=6,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=6,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=6,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=6,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=7,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=7,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=7,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=7,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=7,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=7,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=7,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=7,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b7"
+  },
+  "top=7,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=7,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=7,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=7,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=7,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=7,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=7,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=7,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=7,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=8,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=8,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=8,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=8,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=8,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=8,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=8,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=8,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=8,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b8"
+  },
+  "top=8,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=8,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=8,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=8,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=8,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=8,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=8,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=8,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=9,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=9,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=9,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=9,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=9,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=9,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=9,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=9,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=9,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=9,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b9"
+  },
+  "top=9,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=9,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=9,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=9,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=9,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=9,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=9,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=10,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=10,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=10,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=10,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=10,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=10,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=10,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=10,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=10,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=10,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=10,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b10"
+  },
+  "top=10,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=10,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=10,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=10,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=10,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=10,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=11,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=11,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=11,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=11,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=11,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=11,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=11,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=11,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=11,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=11,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=11,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=11,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b11"
+  },
+  "top=11,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=11,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=11,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=11,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=11,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=12,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=12,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=12,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=12,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=12,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=12,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=12,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=12,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=12,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=12,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=12,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=12,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=12,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b12"
+  },
+  "top=12,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=12,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=12,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=12,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=13,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=13,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=13,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=13,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=13,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=13,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=13,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=13,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=13,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=13,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=13,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=13,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=13,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=13,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b13"
+  },
+  "top=13,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=13,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=13,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=14,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=14,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=14,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=14,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=14,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=14,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=14,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=14,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=14,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=14,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=14,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=14,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=14,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=14,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=14,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b14"
+  },
+  "top=14,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=14,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=15,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=15,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=15,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=15,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=15,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=15,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=15,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=15,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=15,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=15,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=15,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=15,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=15,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=15,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=15,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=15,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b15"
+  },
+  "top=15,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=0,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=16,bottom=1,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=16,bottom=2,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=16,bottom=3,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=16,bottom=4,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=16,bottom=5,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=16,bottom=6,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=16,bottom=7,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=16,bottom=8,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=16,bottom=9,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=16,bottom=10,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=16,bottom=11,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=16,bottom=12,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=16,bottom=13,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=16,bottom=14,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=16,bottom=15,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=16,up=false,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b16"
+  },
+  "top=0,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t0_b0"
+  },
+  "top=0,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=0,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=0,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=0,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=0,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=0,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=0,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=0,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=0,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=0,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=0,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=0,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=0,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=0,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=0,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=0,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=1,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=1,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b1"
+  },
+  "top=1,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=1,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=1,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=1,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=1,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=1,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=1,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=1,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=1,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=1,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=1,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=1,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=1,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=1,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=1,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=2,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=2,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=2,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b2"
+  },
+  "top=2,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=2,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=2,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=2,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=2,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=2,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=2,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=2,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=2,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=2,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=2,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=2,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=2,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=2,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=3,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=3,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=3,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=3,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b3"
+  },
+  "top=3,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=3,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=3,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=3,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=3,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=3,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=3,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=3,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=3,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=3,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=3,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=3,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=3,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=4,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=4,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=4,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=4,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=4,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b4"
+  },
+  "top=4,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=4,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=4,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=4,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=4,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=4,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=4,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=4,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=4,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=4,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=4,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=4,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=5,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=5,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=5,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=5,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=5,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=5,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b5"
+  },
+  "top=5,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=5,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=5,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=5,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=5,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=5,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=5,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=5,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=5,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=5,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=5,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=6,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=6,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=6,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=6,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=6,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=6,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=6,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b6"
+  },
+  "top=6,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=6,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=6,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=6,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=6,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=6,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=6,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=6,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=6,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=6,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=7,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=7,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=7,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=7,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=7,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=7,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=7,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=7,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b7"
+  },
+  "top=7,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=7,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=7,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=7,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=7,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=7,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=7,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=7,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=7,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=8,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=8,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=8,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=8,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=8,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=8,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=8,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=8,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=8,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b8"
+  },
+  "top=8,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=8,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=8,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=8,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=8,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=8,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=8,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=8,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=9,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=9,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=9,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=9,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=9,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=9,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=9,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=9,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=9,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=9,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b9"
+  },
+  "top=9,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=9,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=9,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=9,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=9,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=9,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=9,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=10,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=10,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=10,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=10,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=10,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=10,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=10,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=10,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=10,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=10,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=10,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b10"
+  },
+  "top=10,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=10,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=10,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=10,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=10,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=10,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=11,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=11,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=11,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=11,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=11,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=11,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=11,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=11,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=11,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=11,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=11,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=11,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b11"
+  },
+  "top=11,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=11,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=11,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=11,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=11,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=12,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=12,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=12,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=12,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=12,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=12,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=12,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=12,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=12,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=12,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=12,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=12,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=12,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b12"
+  },
+  "top=12,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=12,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=12,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=12,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=13,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=13,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=13,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=13,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=13,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=13,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=13,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=13,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=13,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=13,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=13,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=13,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=13,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=13,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b13"
+  },
+  "top=13,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=13,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=13,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=14,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=14,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=14,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=14,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=14,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=14,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=14,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=14,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=14,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=14,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=14,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=14,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=14,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=14,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=14,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b14"
+  },
+  "top=14,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=14,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=15,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=15,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=15,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=15,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=15,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=15,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=15,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=15,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=15,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=15,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=15,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=15,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=15,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=15,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=15,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=15,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b15"
+  },
+  "top=15,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=0,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=16,bottom=1,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=16,bottom=2,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=16,bottom=3,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=16,bottom=4,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=16,bottom=5,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=16,bottom=6,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=16,bottom=7,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=16,bottom=8,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=16,bottom=9,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=16,bottom=10,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=16,bottom=11,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=16,bottom=12,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=16,bottom=13,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=16,bottom=14,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=16,bottom=15,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=16,up=false,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b16"
+  },
+  "top=0,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t0_b0"
+  },
+  "top=0,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=0,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=0,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=0,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=0,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=0,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=0,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=0,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=0,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=0,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=0,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=0,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=0,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=0,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=0,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=0,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=1,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=1,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b1"
+  },
+  "top=1,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=1,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=1,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=1,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=1,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=1,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=1,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=1,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=1,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=1,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=1,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=1,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=1,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=1,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=1,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=2,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=2,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=2,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b2"
+  },
+  "top=2,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=2,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=2,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=2,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=2,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=2,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=2,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=2,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=2,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=2,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=2,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=2,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=2,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=2,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=3,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=3,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=3,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=3,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b3"
+  },
+  "top=3,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=3,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=3,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=3,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=3,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=3,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=3,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=3,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=3,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=3,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=3,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=3,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=3,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=4,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=4,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=4,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=4,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=4,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b4"
+  },
+  "top=4,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=4,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=4,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=4,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=4,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=4,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=4,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=4,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=4,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=4,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=4,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=4,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=5,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=5,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=5,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=5,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=5,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=5,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b5"
+  },
+  "top=5,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=5,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=5,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=5,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=5,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=5,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=5,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=5,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=5,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=5,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=5,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=6,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=6,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=6,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=6,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=6,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=6,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=6,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b6"
+  },
+  "top=6,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=6,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=6,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=6,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=6,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=6,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=6,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=6,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=6,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=6,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=7,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=7,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=7,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=7,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=7,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=7,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=7,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=7,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b7"
+  },
+  "top=7,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=7,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=7,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=7,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=7,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=7,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=7,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=7,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=7,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=8,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=8,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=8,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=8,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=8,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=8,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=8,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=8,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=8,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b8"
+  },
+  "top=8,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=8,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=8,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=8,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=8,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=8,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=8,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=8,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=9,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=9,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=9,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=9,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=9,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=9,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=9,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=9,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=9,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=9,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b9"
+  },
+  "top=9,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=9,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=9,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=9,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=9,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=9,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=9,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=10,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=10,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=10,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=10,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=10,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=10,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=10,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=10,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=10,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=10,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=10,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b10"
+  },
+  "top=10,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=10,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=10,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=10,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=10,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=10,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=11,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=11,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=11,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=11,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=11,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=11,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=11,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=11,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=11,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=11,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=11,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=11,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b11"
+  },
+  "top=11,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=11,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=11,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=11,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=11,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=12,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=12,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=12,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=12,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=12,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=12,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=12,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=12,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=12,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=12,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=12,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=12,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=12,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b12"
+  },
+  "top=12,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=12,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=12,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=12,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=13,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=13,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=13,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=13,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=13,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=13,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=13,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=13,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=13,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=13,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=13,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=13,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=13,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=13,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b13"
+  },
+  "top=13,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=13,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=13,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=14,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=14,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=14,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=14,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=14,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=14,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=14,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=14,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=14,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=14,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=14,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=14,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=14,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=14,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=14,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b14"
+  },
+  "top=14,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=14,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=15,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=15,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=15,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=15,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=15,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=15,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=15,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=15,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=15,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=15,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=15,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=15,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=15,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=15,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=15,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=15,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b15"
+  },
+  "top=15,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=0,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=16,bottom=1,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=16,bottom=2,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=16,bottom=3,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=16,bottom=4,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=16,bottom=5,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=16,bottom=6,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=16,bottom=7,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=16,bottom=8,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=16,bottom=9,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=16,bottom=10,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=16,bottom=11,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=16,bottom=12,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=16,bottom=13,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=16,bottom=14,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=16,bottom=15,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=16,up=true,down=false": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b16"
+  },
+  "top=0,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t0_b0"
+  },
+  "top=0,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=0,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=0,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=0,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=0,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=0,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=0,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=0,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=0,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=0,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=0,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=0,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=0,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=0,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=0,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=0,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=1,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b0"
+  },
+  "top=1,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t1_b1"
+  },
+  "top=1,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=1,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=1,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=1,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=1,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=1,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=1,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=1,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=1,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=1,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=1,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=1,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=1,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=1,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=1,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=2,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b0"
+  },
+  "top=2,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b1"
+  },
+  "top=2,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t2_b2"
+  },
+  "top=2,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=2,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=2,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=2,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=2,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=2,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=2,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=2,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=2,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=2,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=2,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=2,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=2,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=2,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=3,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b0"
+  },
+  "top=3,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b1"
+  },
+  "top=3,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b2"
+  },
+  "top=3,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t3_b3"
+  },
+  "top=3,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=3,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=3,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=3,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=3,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=3,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=3,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=3,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=3,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=3,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=3,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=3,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=3,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=4,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b0"
+  },
+  "top=4,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b1"
+  },
+  "top=4,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b2"
+  },
+  "top=4,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b3"
+  },
+  "top=4,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t4_b4"
+  },
+  "top=4,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=4,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=4,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=4,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=4,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=4,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=4,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=4,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=4,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=4,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=4,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=4,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=5,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b0"
+  },
+  "top=5,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b1"
+  },
+  "top=5,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b2"
+  },
+  "top=5,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b3"
+  },
+  "top=5,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b4"
+  },
+  "top=5,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t5_b5"
+  },
+  "top=5,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=5,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=5,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=5,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=5,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=5,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=5,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=5,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=5,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=5,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=5,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=6,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b0"
+  },
+  "top=6,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b1"
+  },
+  "top=6,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b2"
+  },
+  "top=6,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b3"
+  },
+  "top=6,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b4"
+  },
+  "top=6,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b5"
+  },
+  "top=6,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t6_b6"
+  },
+  "top=6,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=6,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=6,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=6,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=6,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=6,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=6,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=6,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=6,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=6,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=7,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b0"
+  },
+  "top=7,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b1"
+  },
+  "top=7,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b2"
+  },
+  "top=7,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b3"
+  },
+  "top=7,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b4"
+  },
+  "top=7,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b5"
+  },
+  "top=7,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b6"
+  },
+  "top=7,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t7_b7"
+  },
+  "top=7,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=7,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=7,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=7,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=7,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=7,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=7,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=7,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=7,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=8,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b0"
+  },
+  "top=8,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b1"
+  },
+  "top=8,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b2"
+  },
+  "top=8,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b3"
+  },
+  "top=8,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b4"
+  },
+  "top=8,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b5"
+  },
+  "top=8,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b6"
+  },
+  "top=8,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b7"
+  },
+  "top=8,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t8_b8"
+  },
+  "top=8,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=8,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=8,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=8,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=8,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=8,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=8,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=8,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=9,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b0"
+  },
+  "top=9,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b1"
+  },
+  "top=9,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b2"
+  },
+  "top=9,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b3"
+  },
+  "top=9,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b4"
+  },
+  "top=9,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b5"
+  },
+  "top=9,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b6"
+  },
+  "top=9,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b7"
+  },
+  "top=9,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b8"
+  },
+  "top=9,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t9_b9"
+  },
+  "top=9,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=9,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=9,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=9,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=9,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=9,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=9,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=10,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b0"
+  },
+  "top=10,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b1"
+  },
+  "top=10,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b2"
+  },
+  "top=10,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b3"
+  },
+  "top=10,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b4"
+  },
+  "top=10,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b5"
+  },
+  "top=10,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b6"
+  },
+  "top=10,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b7"
+  },
+  "top=10,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b8"
+  },
+  "top=10,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b9"
+  },
+  "top=10,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t10_b10"
+  },
+  "top=10,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=10,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=10,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=10,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=10,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=10,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=11,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b0"
+  },
+  "top=11,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b1"
+  },
+  "top=11,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b2"
+  },
+  "top=11,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b3"
+  },
+  "top=11,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b4"
+  },
+  "top=11,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b5"
+  },
+  "top=11,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b6"
+  },
+  "top=11,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b7"
+  },
+  "top=11,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b8"
+  },
+  "top=11,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b9"
+  },
+  "top=11,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b10"
+  },
+  "top=11,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t11_b11"
+  },
+  "top=11,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=11,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=11,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=11,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=11,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=12,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b0"
+  },
+  "top=12,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b1"
+  },
+  "top=12,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b2"
+  },
+  "top=12,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b3"
+  },
+  "top=12,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b4"
+  },
+  "top=12,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b5"
+  },
+  "top=12,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b6"
+  },
+  "top=12,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b7"
+  },
+  "top=12,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b8"
+  },
+  "top=12,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b9"
+  },
+  "top=12,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b10"
+  },
+  "top=12,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b11"
+  },
+  "top=12,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t12_b12"
+  },
+  "top=12,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=12,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=12,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=12,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=13,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b0"
+  },
+  "top=13,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b1"
+  },
+  "top=13,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b2"
+  },
+  "top=13,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b3"
+  },
+  "top=13,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b4"
+  },
+  "top=13,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b5"
+  },
+  "top=13,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b6"
+  },
+  "top=13,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b7"
+  },
+  "top=13,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b8"
+  },
+  "top=13,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b9"
+  },
+  "top=13,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b10"
+  },
+  "top=13,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b11"
+  },
+  "top=13,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b12"
+  },
+  "top=13,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t13_b13"
+  },
+  "top=13,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=13,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=13,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=14,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b0"
+  },
+  "top=14,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b1"
+  },
+  "top=14,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b2"
+  },
+  "top=14,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b3"
+  },
+  "top=14,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b4"
+  },
+  "top=14,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b5"
+  },
+  "top=14,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b6"
+  },
+  "top=14,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b7"
+  },
+  "top=14,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b8"
+  },
+  "top=14,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b9"
+  },
+  "top=14,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b10"
+  },
+  "top=14,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b11"
+  },
+  "top=14,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b12"
+  },
+  "top=14,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b13"
+  },
+  "top=14,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t14_b14"
+  },
+  "top=14,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=14,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=15,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b0"
+  },
+  "top=15,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b1"
+  },
+  "top=15,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b2"
+  },
+  "top=15,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b3"
+  },
+  "top=15,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b4"
+  },
+  "top=15,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b5"
+  },
+  "top=15,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b6"
+  },
+  "top=15,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b7"
+  },
+  "top=15,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b8"
+  },
+  "top=15,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b9"
+  },
+  "top=15,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b10"
+  },
+  "top=15,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b11"
+  },
+  "top=15,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b12"
+  },
+  "top=15,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b13"
+  },
+  "top=15,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b14"
+  },
+  "top=15,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t15_b15"
+  },
+  "top=15,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=0,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b0"
+  },
+  "top=16,bottom=1,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b1"
+  },
+  "top=16,bottom=2,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b2"
+  },
+  "top=16,bottom=3,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b3"
+  },
+  "top=16,bottom=4,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b4"
+  },
+  "top=16,bottom=5,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b5"
+  },
+  "top=16,bottom=6,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b6"
+  },
+  "top=16,bottom=7,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b7"
+  },
+  "top=16,bottom=8,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b8"
+  },
+  "top=16,bottom=9,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b9"
+  },
+  "top=16,bottom=10,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b10"
+  },
+  "top=16,bottom=11,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b11"
+  },
+  "top=16,bottom=12,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b12"
+  },
+  "top=16,bottom=13,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b13"
+  },
+  "top=16,bottom=14,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b14"
+  },
+  "top=16,bottom=15,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b15"
+  },
+  "top=16,bottom=16,up=true,down=true": {
+   "model": "new_horizoncore:block/common_5n_composite_alloy_casing_t16_b16"
+  }
+ }
+}

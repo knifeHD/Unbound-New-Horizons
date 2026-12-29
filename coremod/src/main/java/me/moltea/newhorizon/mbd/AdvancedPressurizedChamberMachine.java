@@ -53,7 +53,8 @@ import org.appliedenergistics.yoga.YogaOverflow;
  * （mekanism:reaction：Mekanism 本体 14 + Elements 2 + Extras 3 + KubeJS 2 = 21 条，
  * 其中 5 条 compound 复合配料拆成简单 tag 后共 26 条）。
  * 槽位：1 流体进 / 1 化学品进 / 1 物品进 / 1 物品出 / 1 化学品出；
- * 对外六面全部可进出（capabilityIO=IO.BOTH），配方逻辑按 IN/OUT 区分。
+ * 对外六面按用途单向：输入槽 capabilityIO=IO.IN（只进不出）、输出槽 capabilityIO=IO.OUT（只出不进）；
+ * 2026-12-29 修复此前输出槽误设 BOTH 导致管道可往输出槽塞物品的致命 BUG。
  *
  * <p><b>高级档规格</b>：储电 150000 FE、接收 5120 FE/t，配方统一 352 FE/t；
  * 工时按高级机默认 ×0.85。
@@ -137,8 +138,7 @@ public final class AdvancedPressurizedChamberMachine {
                 .child("working", working -> working.modelRenderer(MODEL_WORKING).lightLevel(2))
                 .build();
 
-        // 所有槽对外六面可进可出（用户要求「任何角度输入输出」）；
-        // 配方逻辑 IO 按用途区分：物品/流体/化学品进 = IN，物品/化学品出 = OUT。
+        // 六面均可接管道，但能力严格单向：输入槽只进、输出槽只出（输出槽绝不接收外部输入）。
         ItemSlotCapabilityTraitDefinition itemIn = itemTrait(TRAIT_ITEM_IN, IO.IN);
         ItemSlotCapabilityTraitDefinition itemOut = itemTrait(TRAIT_ITEM_OUT, IO.OUT);
         FluidTankCapabilityTraitDefinition fluidIn = fluidTrait(TRAIT_FLUID_IN);
@@ -183,8 +183,8 @@ public final class AdvancedPressurizedChamberMachine {
                         .creativeTab(new ToggleCreativeTab(DEVICES_TAB))
                         .itemTooltips(List.of(
                                 Component.literal("§7单方块：高级现代化机器外壳，正面方形高压视窗动画"),
-                                Component.literal("§8物品/流体/化学品六面可进出：1 流体进 + 1 化学品进 + 1 物品进"),
-                                Component.literal("§8输出 1 物品 + 1 化学品；收录 MEK 加压反应室全部 21 条配方"),
+                                Component.literal("§8六面单向：输入 1 流体 + 1 化学品 + 1 物品（只进不出）"),
+                                Component.literal("§8输出 1 物品 + 1 化学品（只出不进）；收录 MEK 加压反应室全部 21 条配方"),
                                 Component.literal("§8工时 ×0.85；352 FE/t，储电 150000 FE")))
                         .build())
                 .machineSettings(() -> settings)
@@ -193,25 +193,25 @@ public final class AdvancedPressurizedChamberMachine {
     }
 
     /**
-     * 物品槽：对外六面 BOTH（任何角度都能进出），配方逻辑 IO 按用途。
+     * 物品槽：六面单向 capabilityIO = recipeIO；输出槽 GUI 也禁止放入。
      */
     private static ItemSlotCapabilityTraitDefinition itemTrait(String name, IO recipeIO) {
         ItemSlotCapabilityTraitDefinition trait = new ItemSlotCapabilityTraitDefinition();
         trait.setName(name);
         trait.setSlotSize(1);
         trait.setRecipeHandlerIO(recipeIO);
-        trait.setGuiIO(IO.BOTH);
-        trait.getCapabilityIO().setAllIO(IO.BOTH);
+        trait.setGuiIO(recipeIO == IO.IN ? IO.BOTH : IO.OUT);
+        trait.getCapabilityIO().setAllIO(recipeIO);
         if (recipeIO == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
 
-    /** 流体罐：1 格，配方只吃输入；对外六面 BOTH。 */
+    /** 流体罐：1 格，只进不出。 */
     private static FluidTankCapabilityTraitDefinition fluidTrait(String name) {
         FluidTankCapabilityTraitDefinition trait = new FluidTankCapabilityTraitDefinition();
         trait.setName(name);
@@ -219,24 +219,24 @@ public final class AdvancedPressurizedChamberMachine {
         trait.setCapacity(TANK_CAPACITY);
         trait.setRecipeHandlerIO(IO.IN);
         trait.setGuiIO(IO.BOTH);
-        trait.getCapabilityIO().setAllIO(IO.BOTH);
+        trait.getCapabilityIO().setAllIO(IO.IN);
         return trait;
     }
 
-    /** 化学品罐：1 格，配方 IO 按用途；对外六面 BOTH。 */
+    /** 化学品罐：1 格，六面单向 capabilityIO = recipeIO；输出槽 GUI 也禁止放入。 */
     private static ChemicalTankCapabilityTraitDefinition chemTrait(String name, IO recipeIO) {
         ChemicalTankCapabilityTraitDefinition trait = new ChemicalTankCapabilityTraitDefinition();
         trait.setName(name);
         trait.setTankSize(1);
         trait.setCapacity(CHEM_CAPACITY);
         trait.setRecipeHandlerIO(recipeIO);
-        trait.setGuiIO(IO.BOTH);
-        trait.getCapabilityIO().setAllIO(IO.BOTH);
+        trait.setGuiIO(recipeIO == IO.IN ? IO.BOTH : IO.OUT);
+        trait.getCapabilityIO().setAllIO(recipeIO);
         if (recipeIO == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }

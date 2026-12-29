@@ -3,6 +3,8 @@
   "values": [
     "kubejs:water_ice",
     "kubejs:mid_water_ice",
-    "kubejs:deep_water_ice"
+    "kubejs:deep_water_ice",
+    "kubejs:mars_glacier_ice",
+    "kubejs:mars_glacier_ice_deep"
   ]
 }

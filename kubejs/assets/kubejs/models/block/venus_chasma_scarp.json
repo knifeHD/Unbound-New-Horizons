@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/venus_chasma_scarp",
+    "particle": "kubejs:block/venus_chasma_scarp"
+  }
+}

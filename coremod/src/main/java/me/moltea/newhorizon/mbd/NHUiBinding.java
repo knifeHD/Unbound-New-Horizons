@@ -36,7 +36,9 @@ public final class NHUiBinding {
             return;
         }
         final ResourceLocation id = machine.getDefinition().id();
-        if (!"new_horizoncore".equals(id.getNamespace())) {
+        // 2026-12-26：精英高端系列注册在 unbound 命名空间，界面绑定同样要走这里
+        if (!"new_horizoncore".equals(id.getNamespace())
+                && !"unbound".equals(id.getNamespace())) {
             return;
         }
         switch (id.getPath()) {
@@ -58,17 +60,32 @@ public final class NHUiBinding {
             case "advanced_arc_furnace" -> arcFurnace(ui, machine);
             case "advanced_fluid_solidifier" -> fluidSolidifier(ui, machine);
             case "basic_filling_machine", "advanced_filling_machine" -> fillingMachine(ui, machine);
+            // 精英高端系列（unbound 命名空间，2026-12-26）
+            case "elite_high_lathe" -> advancedSingleblock(ui, machine, false);
+            case "elite_high_press" -> advancedSingleblock(ui, machine, false);
+            case "elite_high_laser_cutter" -> advancedSingleblock(ui, machine, true);
+            case "elite_high_arc_furnace" -> arcFurnace(ui, machine);
+            case "elite_high_fluid_solidifier" -> fluidSolidifier(ui, machine);
+            case "elite_high_filling_machine" -> fillingMachine(ui, machine);
+            case "elite_high_electrolyzer" -> EliteHighElectrolyzerMachine.bindMachineUi(ui, machine);
+            case "elite_high_chemical_oxidizer" -> EliteHighChemicalOxidizerMachine.bindMachineUi(ui, machine);
+            case "elite_high_pressurized_chamber" -> EliteHighPressurizedChamberMachine.bindMachineUi(ui, machine);
+            case "elite_high_rotary_condenser" -> { /* MBD2 按 trait 名自动绑定（与高级旋转冷凝器同构） */ }
             case "advanced_electrolyzer" -> AdvancedElectrolyzerMachine.bindMachineUi(ui, machine);
             case "advanced_chemical_oxidizer" -> AdvancedChemicalOxidizerMachine.bindMachineUi(ui, machine);
             case "advanced_pressurized_chamber" -> AdvancedPressurizedChamberMachine.bindMachineUi(ui, machine);
+            case "early_rocket_fuel_synthesizer" -> EarlyRocketFuelSynthesizerMachine.bindMachineUi(ui, machine);
             case "vacuum_gas_turbine" -> VacuumGasTurbineMachine.bindMachineUi(ui, machine);
+            case "rocket_fuel_turbine_generator" -> RocketFuelTurbineGeneratorMachine.bindMachineUi(ui, machine);
             // 氧气立场发生器（2026-12-13）：能量/氧气/化学品/进度/按钮全部绑定
             case "oxygen_field_generator" -> OxygenFieldMachine.bindMachineUi(ui, machine);
             // 依赖接口的多方块机器（2026-12-14 定稿）：GUI 只显示状态，不画格子
             // 物品/流体全走结构接口吞吐，主控画格子会和接口槽冲突 → 纯状态页
             case "htr", "implosion_compressor", "chemical_reactor",
                  "aluminothermic_reactor", "electron_beam_melter",
-                 "tree_cultivation_yard" -> mbdStatus(ui, machine);
+                 "tree_cultivation_yard", "rocket_assembly_workshop",
+                 "atmospheric_condenser", "industrial_vacuum_freezer",
+                 "bio_greenhouse", "bio_reactor", "tail_gas_scrubber" -> mbdStatus(ui, machine);
             // 月球基地维生舱：氧气罐/燃料罐/能量条/状态行（纯流体，无物品格）
             case "lunar_habitat_core", "lunar_corridor" -> habitat(ui, machine);
             default -> {
@@ -85,7 +102,7 @@ public final class NHUiBinding {
     private static void habitat(UI ui, MBDMachine machine) {
         // 能量：两个 MV 能量进口合计（条 + 行）
         List<ForgeEnergyCapabilityTrait> energy =
-                UiBind.energyTraits(machine, NHMvPorts.ENERGY_IN);
+                UiBind.energyTraits(machine, NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN, NHHvPorts.ENERGY_IN);
         UiBind.bindBar(ui, HabitatRecipes.ENERGY_BAR,
                 () -> capInt(UiBind.sumStored(energy)),
                 () -> capInt(UiBind.sumCapacity(energy)));
@@ -98,11 +115,11 @@ public final class NHUiBinding {
 
         // 流体进口：第一个 = 氧气、第二个 = 燃料（每个 MV 流体口 1 罐）
         UiBind.bindFluidSlots(ui, HabitatRecipes.FLUID_SLOT_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN, NHHvPorts.FLUID_IN));
 
         // 化学品进口：MEK 气管氧气（MV + LV 化学品口合并）；没放口时槽自动隐藏
         UiBind.bindChemSlots(ui, HabitatRecipes.CHEM_SLOT_PREFIX,
-                UiBind.chemTraits(machine, NHMvPorts.CHEM_IN, NHLvPorts.CHEM_IN));
+                UiBind.chemTraits(machine, NHMvPorts.CHEM_IN, NHLvPorts.CHEM_IN, NHHvPorts.CHEM_IN));
 
         // 状态行：0 待机 / 1 运行中 / 2 缺料等待（服务端取状态，同步到客户端译码）
         UiBind.bindRow(ui, HabitatRecipes.ROW_STATUS, new IntSupplier[]{
@@ -147,7 +164,7 @@ public final class NHUiBinding {
     private static void mbdStatus(UI ui, MBDMachine machine) {
         // 能量口合计（MV + LV 合并计数）：条 + 行
         List<ForgeEnergyCapabilityTrait> energy = UiBind.energyTraits(
-                machine, NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN);
+                machine, NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN, NHHvPorts.ENERGY_IN);
         UiBind.bindBar(ui, MachineUiBuilder.ENERGY_BAR,
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumStored(energy)),
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumCapacity(energy)));
@@ -169,18 +186,42 @@ public final class NHUiBinding {
             case 2 -> Component.translatable("gui.new_horizoncore.mbd.status.waiting");
             default -> Component.translatable("gui.new_horizoncore.mbd.status.idle");
         });
-        // 电子束熔炼炉：维度硬门槛提示写在 hint 行（非月球红字，月球正常 hint）。
-        if (machine.getDefinition().id().equals(ElectronBeamMelterMachine.ID)) {
-            UiBind.bindLocalRow(ui, MachineUiBuilder.ROW_HINT, () -> {
-                var level = machine.getLevel();
-                boolean onMoon = level != null
-                        && ElectronBeamEvents.MOON.equals(level.dimension().location());
-                return onMoon
-                        ? Component.translatable("gui.new_horizoncore.electron_beam_melter.hint")
-                        : Component.translatable(ElectronBeamEvents.DENY_HINT_KEY)
-                                .withStyle(net.minecraft.ChatFormatting.RED);
-            });
-        }
+        // hint 行：优先显示运行等待原因（红字，如缺输出口/缺原料/电路不匹配），否则正常 hint；
+        // 电子束熔炼炉非月球维度优先显示维度门槛红字警告。
+        final String hintKey = "gui.new_horizoncore." + machine.getDefinition().id().getPath() + ".hint";
+        UiBind.bindLocalRow(ui, MachineUiBuilder.ROW_HINT, () -> {
+            if (LineDimensionGate.isGated(machine)) {
+                Component deny = LineDimensionGate.denyComponent(machine);
+                if (deny != null) {
+                    return deny;
+                }
+                if (machine.getDefinition().id().equals(ElectronBeamMelterMachine.ID)) {
+                    // 放行维度：提示行仍走原 hint 文案
+                }
+            }
+            RecipeLogic logic = machine.getRecipeLogic();
+            // 火箭组装车间（2026-12-27）：配方满进度仍在等待 = 输出口放不下成品 → 固定显示「输出堵塞」红字
+            if (logic != null && logic.isWaiting() && logic.getProgressPercent() >= 0.999F
+                    && machine.getDefinition().id().equals(RocketAssemblyWorkshopMachine.ID)) {
+                return Component.translatable(
+                                "gui.new_horizoncore.rocket_assembly_workshop.output_blocked")
+                        .withStyle(net.minecraft.ChatFormatting.RED);
+            }
+            if (logic != null && logic.isWaiting()) {
+                Component reason = logic.getWaitingReason();
+                if (reason != null && !reason.getString().isEmpty()) {
+                    return reason.copy().withStyle(net.minecraft.ChatFormatting.RED);
+                }
+            }
+            // 2026-12-28：运行中把当前配方的概率产出显示在提示行（与 Jade / JEI 同源）
+            if (logic != null && logic.isWorking()) {
+                Component chance = RecipeChanceInfo.asComponent(logic.getLastRecipe());
+                if (chance != null) {
+                    return chance.copy().withStyle(net.minecraft.ChatFormatting.GOLD);
+                }
+            }
+            return Component.translatable(hintKey);
+        });
     }
 
     /** 运行态：0 待机 / 1 运行中 / 2 缺料等待。 */
@@ -222,19 +263,19 @@ public final class NHUiBinding {
                 UiBind.fmt(v[0]), UiBind.fmt(v[1])));
         // 物品进 / 出（只读展示）
         UiBind.bindItemSlotsReadOnly(ui, MachineUiBuilder.ITEM_IN_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN, NHLvPorts.ITEM_IN));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN, NHLvPorts.ITEM_IN, NHHvPorts.ITEM_IN));
         UiBind.bindItemSlotsReadOnly(ui, MachineUiBuilder.ITEM_OUT_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT, NHLvPorts.ITEM_OUT));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT, NHLvPorts.ITEM_OUT, NHHvPorts.ITEM_OUT));
         // 流体进 / 出
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_IN_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN, NHHvPorts.FLUID_IN));
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_OUT_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT, NHLvPorts.FLUID_OUT));
-        // 化学品进（接口 2 罐）/ 出（LV + MV 合并，化学釜 LV 化学品口也要显示）
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT, NHLvPorts.FLUID_OUT, NHHvPorts.FLUID_OUT));
+        // 化学品进（接口 2 罐）/ 出（LV + MV + HV 合并）
         UiBind.bindChemSlots(ui, MachineUiBuilder.CHEM_IN_PREFIX,
-                UiBind.chemTraits(machine, NHMvPorts.CHEM_IN, NHLvPorts.CHEM_IN));
+                UiBind.chemTraits(machine, NHMvPorts.CHEM_IN, NHLvPorts.CHEM_IN, NHHvPorts.CHEM_IN));
         UiBind.bindChemSlots(ui, MachineUiBuilder.CHEM_OUT_PREFIX,
-                UiBind.chemTraits(machine, NHMvPorts.CHEM_OUT, NHLvPorts.CHEM_OUT));
+                UiBind.chemTraits(machine, NHMvPorts.CHEM_OUT, NHLvPorts.CHEM_OUT, NHHvPorts.CHEM_OUT));
         // 进度行
         UiBind.bindRow(ui, MachineUiBuilder.ROW_PROGRESS, new IntSupplier[]{
                 () -> progressPercent(machine),
@@ -257,15 +298,16 @@ public final class NHUiBinding {
     // ═══════════════ 焦化机 ═══════════════
 
     private static void coking(UI ui, MBDMachine machine) {
-        bindEnergyPorts(ui, machine, NHMvPorts.ENERGY_IN, true);
+        bindEnergyPorts(ui, machine, true,
+                NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN, NHHvPorts.ENERGY_IN);
         UiBind.bindItemSlots(ui, MachineUiBuilder.ITEM_IN_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN, NHLvPorts.ITEM_IN, NHHvPorts.ITEM_IN));
         UiBind.bindItemSlots(ui, MachineUiBuilder.ITEM_OUT_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT, NHLvPorts.ITEM_OUT, NHHvPorts.ITEM_OUT));
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_IN_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN, NHHvPorts.FLUID_IN));
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_OUT_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT, NHLvPorts.FLUID_OUT, NHHvPorts.FLUID_OUT));
         UiBind.bindRow(ui, MachineUiBuilder.ROW_PROGRESS, new IntSupplier[]{
                 () -> progressPercent(machine),
         }, v -> Component.translatable("gui.new_horizoncore.row.progress", v[0]));
@@ -274,7 +316,8 @@ public final class NHUiBinding {
     // ═══════════════ 真空加热器 ═══════════════
 
     private static void vacuumCombustor(UI ui, MBDMachine machine) {
-        bindEnergyPorts(ui, machine, NHMvPorts.ENERGY_IN, true);
+        bindEnergyPorts(ui, machine, true,
+                NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN, NHHvPorts.ENERGY_IN);
         // 热量条：主控 csp_heat_out（FE 族 trait 当热量用）
         ForgeEnergyCapabilityTrait heat = UiBind.controllerTrait(
                 machine, ForgeEnergyCapabilityTrait.class, VacuumCombustorMachine.TRAIT_HEAT);
@@ -288,13 +331,13 @@ public final class NHUiBinding {
         }, v -> Component.translatable("gui.new_horizoncore.row.heat",
                 UiBind.fmt(v[0]), UiBind.fmt(v[1])));
         UiBind.bindItemSlots(ui, MachineUiBuilder.ITEM_IN_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_IN, NHLvPorts.ITEM_IN, NHHvPorts.ITEM_IN));
         UiBind.bindItemSlots(ui, MachineUiBuilder.ITEM_OUT_PREFIX,
-                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT));
+                UiBind.itemTraits(machine, NHMvPorts.ITEM_OUT, NHLvPorts.ITEM_OUT, NHHvPorts.ITEM_OUT));
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_IN_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN, NHHvPorts.FLUID_IN));
         UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_OUT_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT, NHLvPorts.FLUID_OUT, NHHvPorts.FLUID_OUT));
         UiBind.bindRow(ui, MachineUiBuilder.ROW_PROGRESS, new IntSupplier[]{
                 () -> progressPercent(machine),
         }, v -> Component.translatable("gui.new_horizoncore.row.progress", v[0]));
@@ -308,7 +351,8 @@ public final class NHUiBinding {
 
     private static void cspTower(UI ui, MBDMachine machine) {
         bindSteamTank(ui, machine, CspTowerMachine.TRAIT_STEAM);
-        bindEnergyPorts(ui, machine, NHMvPorts.ENERGY_IN, false);
+        bindEnergyPorts(ui, machine, false,
+                NHMvPorts.ENERGY_IN, NHLvPorts.ENERGY_IN, NHHvPorts.ENERGY_IN);
     }
 
     /** 主控蒸汽罐：条 + 大罐 + 数值行（罐本体点击/悬停提示由 FluidSlot 自带）。 */
@@ -347,7 +391,8 @@ public final class NHUiBinding {
         }, v -> Component.translatable("gui.new_horizoncore.row.buffer",
                 UiBind.fmt(v[0]), UiBind.fmt(v[1])));
         // 蒸汽进口（接口上的罐，可能 2 个：求和展示）
-        List<FluidStorage> steam = UiBind.fluidTanks(machine, NHMvPorts.FLUID_IN);
+        List<FluidStorage> steam = UiBind.fluidTanks(machine,
+                NHMvPorts.FLUID_IN, NHLvPorts.FLUID_IN, NHHvPorts.FLUID_IN);
         UiBind.bindFluidSlots(ui, MachineUiBuilder.STEAM_PREFIX, steam);
         UiBind.bindRow(ui, MachineUiBuilder.ROW_STEAM, new IntSupplier[]{
                 () -> (int) Math.min(Integer.MAX_VALUE, fluidAmount(steam)),
@@ -355,7 +400,7 @@ public final class NHUiBinding {
         }, v -> Component.translatable("gui.new_horizoncore.row.steam",
                 UiBind.fmt(v[0]), UiBind.fmt(v[1])));
         // 输出口合计
-        bindOutRow(ui, machine, NHMvPorts.ENERGY_OUT);
+        bindOutRow(ui, machine, NHMvPorts.ENERGY_OUT, NHLvPorts.ENERGY_OUT, NHHvPorts.ENERGY_OUT);
     }
 
     // ═══════════════ 太阳能阵列 ═══════════════
@@ -377,7 +422,7 @@ public final class NHUiBinding {
                 Component.translatable("gui.new_horizoncore.row.power",
                         machine.getLevel() == null ? 0
                                 : SolarArrayMachine.fePerTick(machine.getLevel(), machine.getPos())));
-        bindOutRow(ui, machine, NHMvPorts.ENERGY_OUT);
+        bindOutRow(ui, machine, NHMvPorts.ENERGY_OUT, NHLvPorts.ENERGY_OUT, NHHvPorts.ENERGY_OUT);
         // 旧说明文字保留在最后一行
         UiBind.bindLocalRow(ui, MachineUiBuilder.ROW_HINT, () ->
                 Component.translatable("gui.new_horizoncore.solar_array.hint"));
@@ -447,7 +492,7 @@ public final class NHUiBinding {
 
     // ═══════════════ 电弧炉（基础/高级，2026-12-11）═══════════════
 
-    /** 电弧炉：物品进×3 + 物品出×3 + 流体格×3（主控单罐 3 格），单方块。 */
+    /** 电弧炉：物品进×6 + 物品出×3 + 流体格×3（主控单罐 3 格），单方块。 */
     private static void arcFurnace(UI ui, MBDMachine machine) {
         ForgeEnergyCapabilityTrait fe = UiBind.controllerTrait(
                 machine, ForgeEnergyCapabilityTrait.class, AdvancedCircuitMachines.TRAIT_ENERGY);
@@ -562,9 +607,9 @@ public final class NHUiBinding {
     // ═══════════════ 复用小件 ═══════════════
 
     /** 能量口合计：条（可选）+ 数值行。 */
-    private static void bindEnergyPorts(UI ui, MBDMachine machine,
-                                        ResourceLocation portId, boolean withBar) {
-        List<ForgeEnergyCapabilityTrait> ports = UiBind.energyTraits(machine, portId);
+    private static void bindEnergyPorts(UI ui, MBDMachine machine, boolean withBar,
+                                        ResourceLocation... portIds) {
+        List<ForgeEnergyCapabilityTrait> ports = UiBind.energyTraits(machine, portIds);
         UiBind.bindRow(ui, MachineUiBuilder.ROW_ENERGY, new IntSupplier[]{
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumStored(ports)),
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumCapacity(ports)),
@@ -585,8 +630,8 @@ public final class NHUiBinding {
     }
 
     /** 输出口合计行（无数值行条）。 */
-    private static void bindOutRow(UI ui, MBDMachine machine, ResourceLocation portId) {
-        List<ForgeEnergyCapabilityTrait> ports = UiBind.energyTraits(machine, portId);
+    private static void bindOutRow(UI ui, MBDMachine machine, ResourceLocation... portIds) {
+        List<ForgeEnergyCapabilityTrait> ports = UiBind.energyTraits(machine, portIds);
         UiBind.bindRow(ui, MachineUiBuilder.ROW_OUT, new IntSupplier[]{
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumStored(ports)),
                 () -> (int) Math.min(Integer.MAX_VALUE, UiBind.sumCapacity(ports)),

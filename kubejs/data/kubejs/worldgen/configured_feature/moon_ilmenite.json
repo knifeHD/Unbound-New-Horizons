@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 48,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "unbound:ilmenite_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "unbound:ilmenite_ore",
+          "Properties": {
+            "host": "1"
+          }
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mare_basalt"
+        }
+      }
+    ]
+  }
+}

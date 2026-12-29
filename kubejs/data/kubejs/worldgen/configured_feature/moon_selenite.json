@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "size": 36,
+    "discard_chance_on_air_exposure": 0.0,
+    "targets": [
+      {
+        "state": {
+          "Name": "unbound:selenite_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mare_basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "unbound:selenite_ore",
+          "Properties": {
+            "host": "1"
+          }
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_rock"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/yttrium",
+  "products": [
+    {
+      "item": "abyssia:yttrium_powder",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_yttrium"
+  },
+  "processing_steps": 40
+}

@@ -1,0 +1,684 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 8,
+    "targets": [
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:dirt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:terracotta"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:base_stone_overworld"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:tag_match",
+          "tag": "minecraft:base_stone_nether"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:grass_block"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:dirt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:coarse_dirt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:podzol"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:mycelium"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:rooted_dirt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:moss_block"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:mud"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:red_sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:gravel"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:sandstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:red_sandstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:stone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:granite"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:diorite"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:andesite"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:tuff"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:deepslate"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:terracotta"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_regolith"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moonstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mare_basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:orange_glass_soil"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:impact_glass"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "kubejs:frost_regolith"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mars_sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:dark_dune_sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mars_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mars_strata_dark"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mars_strata_light"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:hematite_gravel"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:fire_opal"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mercury_regolith"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mercury_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:scorched_crust"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:hollow_salt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:golden_sulfide"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:io_basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:io_sulfur"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:io_red_sulfur"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:lava_crust"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:so2_frost"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:fumarole"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:ash_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:deep_basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:deep_magma"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:ember_crust"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:ember_obsidian"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:forge_ash"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:forge_slag"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:gilded_slag"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mycel_crimson"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mycel_warped"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mycel_flesh"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:soul_ash"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:soul_cinder"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:rime_crust"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:giant_bone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:glow_thread"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:weeping_glass"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:geode_rind"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:dead_crystal"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:netherrack"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:soul_sand"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:soul_soil"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:blackstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:rubble_galena"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "minecraft:end_stone"
+        }
+      }
+    ]
+  }
+}

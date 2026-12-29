@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/venus_lava_ropy",
+    "particle": "kubejs:block/venus_lava_ropy"
+  }
+}

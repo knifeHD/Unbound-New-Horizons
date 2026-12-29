@@ -1,0 +1,38 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 15134967,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "sky_color": 13031914,
+    "ambient_sound": {
+      "sound_id": "unbound:ambience.mars.polar_cap.loop"
+    }
+  },
+  "carvers": {
+    "air": [
+      "kubejs:mars_ore_tunnels",
+      "kubejs:mars_ore_chambers"
+    ],
+    "liquid": []
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "unbound:dry_ice_spike"
+    ],
+    [],
+    [],
+    []
+  ],
+  "spawners": {},
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.0
+}

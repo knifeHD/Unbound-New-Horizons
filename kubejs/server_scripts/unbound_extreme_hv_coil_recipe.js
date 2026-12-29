@@ -4,7 +4,7 @@
 //
 //   两步：
 //     ① 石墨电极 kubejs:graphite_electrode →(高级冲压机)→ 石墨烯线 kubejs:graphene_wire
-//        —— 无模具，1 电极 → 1 线；200t / 320 FE·t（高级冲压标准）
+//        —— 无模具，1 电极 → 1 线；160t / 320 FE·t（高级冲压标准，2026-12-20 冲压机工时 ×0.8）
 //     ② 石墨烯线×4 + 铝线×4 + 718合金板×1 + 四氟乙烯 30mB
 //        →(高级装配机)→ 极高压线圈×1；600t / 320 FE·t（30 秒）
 //   ⚠ 四氟乙烯是【MEK 化学品】unbound:tetrafluoroethylene，走 inputs.mek_chemical，
@@ -31,7 +31,7 @@ ServerEvents.recipes(event => {
 	event.custom({
 		type: 'new_horizoncore:advanced_pressing',
 		priority: 0,
-		duration: 200,
+		duration: 160,
 		inputs: {
 			item: [{ content: { item: ELECTRODE, count: 1 } }],
 			forge_energy: [{ content: 320, perTick: true }]
@@ -61,5 +61,5 @@ ServerEvents.recipes(event => {
 		}
 	}).id('unbound:advanced_assembling/extreme_hv_coil')
 
-	console.info('[极高压线圈] 高级冲压：石墨电极→石墨烯线(200t)；高级装配：石墨烯线×4+铝线×4+718板×1+四氟乙烯30mB→极高压线圈(600t/320FE·t)')
+	console.info('[极高压线圈] 高级冲压：石墨电极→石墨烯线(160t)；高级装配：石墨烯线×4+铝线×4+718板×1+四氟乙烯30mB→极高压线圈(600t/320FE·t)')
 })

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/common_alloy718_casing_side_single",
+    "north": "new_horizoncore:block/atmospheric_condenser_front",
+    "south": "new_horizoncore:block/common_alloy718_casing_side_single",
+    "east": "new_horizoncore:block/common_alloy718_casing_side_single",
+    "west": "new_horizoncore:block/common_alloy718_casing_side_single",
+    "up": "new_horizoncore:block/common_alloy718_casing_top_plain",
+    "down": "new_horizoncore:block/common_alloy718_casing_bottom_plain"
+  }
+}

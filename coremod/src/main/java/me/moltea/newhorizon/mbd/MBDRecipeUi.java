@@ -1,5 +1,7 @@
 package me.moltea.newhorizon.mbd;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import com.lowdragmc.lowdraglib2.gui.texture.ColorRectTexture;
 import com.lowdragmc.lowdraglib2.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib2.gui.texture.SpriteTexture;
@@ -70,6 +72,11 @@ public final class MBDRecipeUi {
     /** JEI 分类宽度被 MBD2 写死为 176（MBDRecipeType.getUiSize），根节点不得超过此值。 */
     private static final float JEI_WIDTH = 176.0F;
 
+    /** 宽版配方页（如火箭组装车间）：配方类型 id → 该分类在 JEI 中应使用的宽度（由 MBDRecipeTypeWideUiMixin 读回）。 */
+    private static final Map<ResourceLocation, Integer> WIDE_JEI_WIDTH = new ConcurrentHashMap<>();
+
+    private static final int DEFAULT_COLS = 3;
+
     /** 面板配色（原版 GUI 灰 + 高光/阴影描边，尺寸自适应不变形）。 */
     private static final int PANEL_BG = 0xFFC6C6C6;
     private static final int PANEL_LIGHT = 0xFFFFFFFF;
@@ -102,16 +109,28 @@ public final class MBDRecipeUi {
                           float outX, float contentH) {
     }
 
-    private static Layout layoutOf(Spec spec) {
+    /** 注册某配方类型的 JEI 分类宽度（宽版配方页；MBD2 只按该宽度分发 JEI 点击热区）。 */
+    public static void registerWideJeiWidth(ResourceLocation recipeTypeId, int width) {
+        if (recipeTypeId != null && width > (int) JEI_WIDTH) {
+            WIDE_JEI_WIDTH.put(recipeTypeId, width);
+        }
+    }
+
+    /** MBD2 MBDRecipeType.getUiSize() 覆写用：返回该配方类型的自定义 JEI 宽度，未注册返回 0。 */
+    public static int wideJeiWidth(ResourceLocation recipeTypeId) {
+        return recipeTypeId == null ? 0 : WIDE_JEI_WIDTH.getOrDefault(recipeTypeId, 0);
+    }
+
+    private static Layout layoutOf(Spec spec, int maxCols, float minWidth) {
         int itemIn = Math.max(0, spec.itemIn());
         int itemOut = Math.max(0, spec.itemOut());
         int tankIn = Math.max(0, spec.fluidIn()) + Math.max(0, spec.chemIn());
         int tankOut = Math.max(0, spec.fluidOut()) + Math.max(0, spec.chemOut());
 
-        float inItemsW = itemIn == 0 ? 0.0F : cols(itemIn) * SLOT + (cols(itemIn) - 1) * SLOT_GAP;
-        float inTanksW = tankIn == 0 ? 0.0F : cols(tankIn) * TANK_W + (cols(tankIn) - 1) * SLOT_GAP;
-        float outItemsW = itemOut == 0 ? 0.0F : cols(itemOut) * SLOT + (cols(itemOut) - 1) * SLOT_GAP;
-        float outTanksW = tankOut == 0 ? 0.0F : cols(tankOut) * TANK_W + (cols(tankOut) - 1) * SLOT_GAP;
+        float inItemsW = itemIn == 0 ? 0.0F : cols(itemIn, maxCols) * SLOT + (cols(itemIn, maxCols) - 1) * SLOT_GAP;
+        float inTanksW = tankIn == 0 ? 0.0F : cols(tankIn, maxCols) * TANK_W + (cols(tankIn, maxCols) - 1) * SLOT_GAP;
+        float outItemsW = itemOut == 0 ? 0.0F : cols(itemOut, maxCols) * SLOT + (cols(itemOut, maxCols) - 1) * SLOT_GAP;
+        float outTanksW = tankOut == 0 ? 0.0F : cols(tankOut, maxCols) * TANK_W + (cols(tankOut, maxCols) - 1) * SLOT_GAP;
 
         // v3 关键：物品与罐上下堆叠、共用列区，区宽取较大值而非相加，保证总宽 ≤176。
         float inW = Math.max(inItemsW, inTanksW);
@@ -120,21 +139,26 @@ public final class MBDRecipeUi {
         float inX = PAD;
         float arrowX = inX + Math.max(inW, SLOT) + SECTOR_GAP;
         float outX = arrowX + ARROW_W + SECTOR_GAP;
-        float width = Math.max(JEI_WIDTH, outX + Math.max(outW, SLOT) + PAD);
+        float width = Math.max(minWidth, outX + Math.max(outW, SLOT) + PAD);
 
         // 区高 = 物品行数 + 罐行数（中间留 SECTOR_GAP 分隔）；左右取较大者。
-        float inH = regionH(itemIn, tankIn);
-        float outH = regionH(itemOut, tankOut);
+        float inH = regionH(itemIn, tankIn, maxCols);
+        float outH = regionH(itemOut, tankOut, maxCols);
         float contentH = Math.max(inH, outH);
         // 底部状态区占两行：一行放「持续时间 + 耗电(import)」，另一行放「发电(export)」。
         float height = TOP + contentH + 4.0F + STATUS_H * 2.0F + 4.0F;
         return new Layout(width, height, inX, arrowX, outX, contentH);
     }
 
+    /** 宽版布局的最终宽度（用于注册 JEI 分类宽度，必须与模板根节点一致）。 */
+    public static int widePageWidth(Spec spec, int maxCols) {
+        return (int) Math.ceil(layoutOf(spec, maxCols, 0.0F).width());
+    }
+
     /** 一个输入/输出区的高度：物品行 + 罐行，中间留一道间隔。 */
-    private static float regionH(int itemCount, int tankCount) {
-        int itemRows = rows(itemCount);
-        int tankRows = rows(tankCount);
+    private static float regionH(int itemCount, int tankCount, int maxCols) {
+        int itemRows = rows(itemCount, maxCols);
+        int tankRows = rows(tankCount, maxCols);
         float h = itemRows * (SLOT + SLOT_GAP);
         if (tankRows > 0) {
             if (itemRows > 0) {
@@ -146,24 +170,37 @@ public final class MBDRecipeUi {
     }
 
     /** 罐区起始 Y：物品行下方（若无物品行则从 TOP 起）。 */
-    private static float tankTop(int itemCount) {
-        int itemRows = rows(itemCount);
+    private static float tankTop(int itemCount, int maxCols) {
+        int itemRows = rows(itemCount, maxCols);
         return TOP + itemRows * (SLOT + SLOT_GAP) + (itemRows > 0 ? SECTOR_GAP : 0.0F);
     }
 
-    private static int rows(int count) {
-        return count == 0 ? 0 : (count + 2) / 3;
+    private static int rows(int count, int maxCols) {
+        return count == 0 ? 0 : (count + maxCols - 1) / maxCols;
     }
 
-    private static int cols(int count) {
-        return Math.min(3, Math.max(1, count));
+    private static int cols(int count, int maxCols) {
+        return Math.min(maxCols, Math.max(1, count));
     }
 
     /**
      * JEI 配方页：输入区（左）→ 箭头 / 能量 / 时长（中）→ 输出区（右）。
      */
     public static UITemplate page(Spec spec) {
-        Layout L = layoutOf(spec);
+        return buildPage(spec, DEFAULT_COLS, JEI_WIDTH);
+    }
+
+    /**
+     * 宽版配方页（2026-12-27 火箭组装车间专用，同模板多列）：列数可配（如 4 列），
+     * 根节点宽度按内容算出（>176），必须同步 {@link #registerWideJeiWidth} 让 JEI 分类尺寸一致，
+     * 否则 leftPos 为负、槽位点击热区又会错位。
+     */
+    public static UITemplate pageWide(Spec spec, int maxCols, float width) {
+        return buildPage(spec, maxCols, width);
+    }
+
+    private static UITemplate buildPage(Spec spec, int maxCols, float minWidth) {
+        Layout L = layoutOf(spec, maxCols, minWidth);
         UIElement root = new UIElement();
         root.layout(layout -> layout.width(L.width()).height(L.height()));
         root.style(style -> style.backgroundTexture(new ColorRectTexture(PANEL_BG)));
@@ -198,18 +235,18 @@ public final class MBDRecipeUi {
             ItemSlot slot = new ItemSlot();
             slot.setId("@item_import_" + i);
             vanillaSlot(slot);
-            absolute(slot, x + (i % 3) * (SLOT + SLOT_GAP),
-                    TOP + (i / 3) * (SLOT + SLOT_GAP), SLOT, SLOT);
+            absolute(slot, x + (i % maxCols) * (SLOT + SLOT_GAP),
+                    TOP + (i / maxCols) * (SLOT + SLOT_GAP), SLOT, SLOT);
             root.addChild(slot);
         }
-        float inTankY = tankTop(spec.itemIn());
+        float inTankY = tankTop(spec.itemIn(), maxCols);
         int tankInIdx = 0;
         for (int i = 0; i < spec.fluidIn(); i++, tankInIdx++) {
             FluidSlot tank = new FluidSlot();
             tank.setId("@fluid_import_" + i);
             tank.amountLabel.setDisplay(false);
-            absolute(tank, x + (tankInIdx % 3) * (TANK_W + SLOT_GAP),
-                    inTankY + (tankInIdx / 3) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
+            absolute(tank, x + (tankInIdx % maxCols) * (TANK_W + SLOT_GAP),
+                    inTankY + (tankInIdx / maxCols) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
             root.addChild(tank);
         }
         for (int i = 0; i < spec.chemIn(); i++, tankInIdx++) {
@@ -217,8 +254,8 @@ public final class MBDRecipeUi {
             tank.setId("@mek_chemical_import_" + i);
             tank.setFillDirection(FillDirection.DOWN_TO_UP);
             tank.amountLabel.setDisplay(false);
-            absolute(tank, x + (tankInIdx % 3) * (TANK_W + SLOT_GAP),
-                    inTankY + (tankInIdx / 3) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
+            absolute(tank, x + (tankInIdx % maxCols) * (TANK_W + SLOT_GAP),
+                    inTankY + (tankInIdx / maxCols) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
             root.addChild(tank);
         }
 
@@ -255,18 +292,18 @@ public final class MBDRecipeUi {
             ItemSlot slot = new ItemSlot();
             slot.setId("@item_export_" + i);
             vanillaSlot(slot);
-            absolute(slot, x + (i % 3) * (SLOT + SLOT_GAP),
-                    TOP + (i / 3) * (SLOT + SLOT_GAP), SLOT, SLOT);
+            absolute(slot, x + (i % maxCols) * (SLOT + SLOT_GAP),
+                    TOP + (i / maxCols) * (SLOT + SLOT_GAP), SLOT, SLOT);
             root.addChild(slot);
         }
-        float outTankY = tankTop(spec.itemOut());
+        float outTankY = tankTop(spec.itemOut(), maxCols);
         int tankOutIdx = 0;
         for (int i = 0; i < spec.fluidOut(); i++, tankOutIdx++) {
             FluidSlot tank = new FluidSlot();
             tank.setId("@fluid_export_" + i);
             tank.amountLabel.setDisplay(false);
-            absolute(tank, x + (tankOutIdx % 3) * (TANK_W + SLOT_GAP),
-                    outTankY + (tankOutIdx / 3) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
+            absolute(tank, x + (tankOutIdx % maxCols) * (TANK_W + SLOT_GAP),
+                    outTankY + (tankOutIdx / maxCols) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
             root.addChild(tank);
         }
         for (int i = 0; i < spec.chemOut(); i++, tankOutIdx++) {
@@ -274,8 +311,8 @@ public final class MBDRecipeUi {
             tank.setId("@mek_chemical_export_" + i);
             tank.setFillDirection(FillDirection.DOWN_TO_UP);
             tank.amountLabel.setDisplay(false);
-            absolute(tank, x + (tankOutIdx % 3) * (TANK_W + SLOT_GAP),
-                    outTankY + (tankOutIdx / 3) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
+            absolute(tank, x + (tankOutIdx % maxCols) * (TANK_W + SLOT_GAP),
+                    outTankY + (tankOutIdx / maxCols) * (TANK_H + SLOT_GAP), TANK_W, TANK_H);
             root.addChild(tank);
         }
 

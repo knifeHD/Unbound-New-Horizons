@@ -1,0 +1,63 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 42,
+    "targets": [
+      {
+        "state": {
+          "Name": "mekanism:tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "mekanism:tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moonstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "mekanism:tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mare_basalt"
+        }
+      },
+      {
+        "state": {
+          "Name": "mekanism:deepslate_tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moon_rock"
+        }
+      },
+      {
+        "state": {
+          "Name": "mekanism:deepslate_tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:moonstone"
+        }
+      },
+      {
+        "state": {
+          "Name": "mekanism:deepslate_tin_ore"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "unbound:mare_basalt"
+        }
+      }
+    ]
+  }
+}

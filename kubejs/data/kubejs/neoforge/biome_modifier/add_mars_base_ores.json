@@ -1,0 +1,28 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:mars_biomes",
+  "features": [
+    "kubejs:mars_base_coal",
+    "kubejs:mars_base_coal_assoc",
+    "kubejs:mars_base_coal_indicator",
+    "kubejs:mars_base_iron",
+    "kubejs:mars_base_iron_assoc",
+    "kubejs:mars_base_iron_indicator",
+    "kubejs:mars_base_copper",
+    "kubejs:mars_base_copper_assoc",
+    "kubejs:mars_base_copper_indicator",
+    "kubejs:mars_base_gold",
+    "kubejs:mars_base_gold_assoc",
+    "kubejs:mars_base_gold_indicator",
+    "kubejs:mars_base_redstone",
+    "kubejs:mars_base_redstone_assoc",
+    "kubejs:mars_base_redstone_indicator",
+    "kubejs:mars_base_lapis",
+    "kubejs:mars_base_lapis_assoc",
+    "kubejs:mars_base_lapis_indicator",
+    "kubejs:mars_base_diamond",
+    "kubejs:mars_base_diamond_assoc",
+    "kubejs:mars_base_diamond_indicator"
+  ],
+  "step": "underground_ores"
+}

@@ -6,6 +6,10 @@
     "unbound:mars_dunes",
     "unbound:mars_plains"
   ],
-  "features": "kubejs:mars_vanadium",
+  "features": [
+    "kubejs:mars_vanadium",
+    "kubejs:mars_vanadium_assoc",
+    "kubejs:mars_vanadium_indicator"
+  ],
   "step": "underground_ores"
 }

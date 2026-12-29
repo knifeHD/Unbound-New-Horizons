@@ -95,9 +95,11 @@ ServerEvents.tags('item', event => {
 		'mekanism:diversion_transporter', 'mekanism:restrictive_transporter',
 		// 2026-12-15 用户定稿：铅/铀/锡统一保留 MEK，相关矿石/粗矿/锭/粉/块全部解除 JEI 隐藏。
 		// 钢/青铜/精炼黑曜石/萤石仍维持隐藏（非本轮统一范围）。
-		'mekanism:ingot_steel',
+		// 2026-12-20 矿辞统一：青铜标准 = MEK → block_bronze 解除隐藏（标准方块要可见）；
+		// 钢标准 = IE → MEK 钢锭/粒/粉/块仍隐藏（副物品，旧存档可用切石机 1:1 换 IE 钢）。
+		'mekanism:ingot_steel', 'mekanism:nugget_steel',
 		'mekanism:dust_steel',
-		'mekanism:block_steel', 'mekanism:block_bronze',
+		'mekanism:block_steel',
 		'mekanism:block_refined_obsidian', 'mekanism:block_refined_glowstone'
 	]
 	MEK_HIDDEN.forEach(id => event.add('c:hidden_from_recipe_viewers', id))

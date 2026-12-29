@@ -37,7 +37,8 @@ import net.minecraft.world.level.material.Fluids;
  *
  * <p>数值必须与方块实体常量同步，改那边记得改这里：
  * <ul>
- *   <li>{@code IceMelterBlockEntity}：100t / 512 FE·t，出水量 1000 / 1500 / 2000mB</li>
+ *   <li>{@code IceMelterBlockEntity}：基础 100t / 512 FE·t（3 种水冰 → 水）；
+ *       精英 70t / 1408 FE·t·路 ×4 路并行，编程电路 1~8 共 8 条配方（水 / KubeJS 融水）</li>
  *   <li>{@code ElectrodePressBlockEntity}：200t / 1024 FE·t，8 焦炭粉 + 500mB 杂酚油 → 1 锭</li>
  * </ul>
  */
@@ -49,15 +50,19 @@ public final class NHHardcodedJeiPlugin implements IModPlugin {
     private static final ResourceLocation PANEL =
             ResourceLocation.fromNamespaceAndPath("unbound", "textures/gui/jei_assembler_panel.png");
 
-    /** 水冰熔水。 */
+    /** 水冰熔水（基础档）。 */
     public static final RecipeType<IceMelt> ICE_MELTING = new RecipeType<>(
             ResourceLocation.fromNamespaceAndPath("new_horizoncore", "ice_melting"), IceMelt.class);
+    /** 精英水冰熔水（HV 档：1408 FE/t·路，70t，4 路并行）。 */
+    public static final RecipeType<IceMelt> ELITE_ICE_MELTING = new RecipeType<>(
+            ResourceLocation.fromNamespaceAndPath("new_horizoncore", "elite_ice_melting"), IceMelt.class);
     /** 电极成型。 */
     public static final RecipeType<ElectrodePress> ELECTRODE_PRESS = new RecipeType<>(
             ResourceLocation.fromNamespaceAndPath("new_horizoncore", "electrode_pressing"), ElectrodePress.class);
 
-    /** 水冰 → 水。 */
-    public record IceMelt(ItemStack input, int water, int ticks, int fePerTick) {
+    /** 冰 → 水 / 融水；circuit = 精英档编程电路编号（基础档为 0）。 */
+    public record IceMelt(int circuit, ItemStack input, net.minecraft.world.level.material.Fluid fluid,
+                          int amount, int ticks, int fePerTick) {
     }
 
     /** 再生燃料电池发电子（trait 驱动，本无配方表，这里只为 JEI 展示）。 */
@@ -82,7 +87,10 @@ public final class NHHardcodedJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IJeiHelpers helpers = registration.getJeiHelpers();
         registration.addRecipeCategories(
-                new IceMeltCategory(helpers),
+                new IceMeltCategory(helpers, ICE_MELTING, "jei.new_horizoncore.ice_melting",
+                        "new_horizoncore:ice_melter", 8000),
+                new IceMeltCategory(helpers, ELITE_ICE_MELTING, "jei.new_horizoncore.elite_ice_melting",
+                        "new_horizoncore:elite_ice_melter", 32000),
                 new PressCategory(helpers),
                 new FuelCellCategory(helpers));
     }
@@ -90,9 +98,21 @@ public final class NHHardcodedJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(ICE_MELTING, List.of(
-                new IceMelt(stack("kubejs:water_ice"), 1000, 100, 512),
-                new IceMelt(stack("kubejs:mid_water_ice"), 1500, 100, 512),
-                new IceMelt(stack("kubejs:deep_water_ice"), 2000, 100, 512)));
+                new IceMelt(0, stack("kubejs:water_ice"), Fluids.WATER, 1000, 100, 512),
+                new IceMelt(0, stack("kubejs:mid_water_ice"), Fluids.WATER, 1500, 100, 512),
+                new IceMelt(0, stack("kubejs:deep_water_ice"), Fluids.WATER, 2000, 100, 512)));
+
+        // 与 IceMelterBlockEntity.eliteRecipes() 一一对应
+        net.minecraft.world.level.material.Fluid melt = fluid("kubejs:meltwater");
+        registration.addRecipes(ELITE_ICE_MELTING, List.of(
+                new IceMelt(1, stack("kubejs:water_ice"), Fluids.WATER, 1000, 70, 1408),
+                new IceMelt(2, stack("kubejs:mid_water_ice"), Fluids.WATER, 1500, 70, 1408),
+                new IceMelt(3, stack("kubejs:deep_water_ice"), Fluids.WATER, 2000, 70, 1408),
+                new IceMelt(4, stack("kubejs:mars_glacier_ice"), melt, 1000, 70, 1408),
+                new IceMelt(5, stack("kubejs:mars_glacier_ice_deep"), melt, 2000, 70, 1408),
+                new IceMelt(6, stack("kubejs:water_ice"), melt, 500, 70, 1408),
+                new IceMelt(7, stack("kubejs:mid_water_ice"), melt, 1000, 70, 1408),
+                new IceMelt(8, stack("kubejs:deep_water_ice"), melt, 1500, 70, 1408)));
 
         registration.addRecipes(ELECTRODE_PRESS, List.of(
                 new ElectrodePress(stack("kubejs:dust_dense_coking_coal"), 8, 500,
@@ -106,6 +126,7 @@ public final class NHHardcodedJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalyst(stack("new_horizoncore:ice_melter"), ICE_MELTING);
+        registration.addRecipeCatalyst(stack("new_horizoncore:elite_ice_melter"), ELITE_ICE_MELTING);
         registration.addRecipeCatalyst(stack("new_horizoncore:electrode_press"), ELECTRODE_PRESS);
         registration.addRecipeCatalyst(stack("new_horizoncore:regen_fuel_cell"), FUEL_CELL);
     }
@@ -176,21 +197,29 @@ public final class NHHardcodedJeiPlugin implements IModPlugin {
     }
 
     private static final class IceMeltCategory extends Base<IceMelt> {
-        IceMeltCategory(IJeiHelpers helpers) {
-            super(helpers, ICE_MELTING, "jei.new_horizoncore.ice_melting", "new_horizoncore:ice_melter");
+        private final int tankScale;
+
+        IceMeltCategory(IJeiHelpers helpers, RecipeType<IceMelt> type, String titleKey,
+                        String iconId, int tankScale) {
+            super(helpers, type, titleKey, iconId);
+            this.tankScale = tankScale;
         }
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, IceMelt recipe, IFocusGroup focuses) {
             builder.addInputSlot(18, 18).addItemStack(recipe.input());
-            builder.addOutputSlot(112, 10).setFluidRenderer(8000, false, 18, 54)
-                    .addFluidStack(Fluids.WATER, recipe.water());
+            builder.addOutputSlot(112, 10).setFluidRenderer(tankScale, false, 18, 54)
+                    .addFluidStack(recipe.fluid(), recipe.amount());
         }
 
         @Override
         public void draw(IceMelt recipe, IRecipeSlotsView slots, GuiGraphics graphics,
                          double mouseX, double mouseY) {
             drawArrow(graphics, 74, 26);
+            if (recipe.circuit() > 0) {
+                graphics.drawString(Minecraft.getInstance().font,
+                        Component.literal("编程电路 " + recipe.circuit()), 10, 56, 0xFF8A4B00, false);
+            }
             drawStats(graphics, recipe.ticks(), recipe.fePerTick());
         }
     }

@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "unbound:mars_polar_cap",
+    "unbound:mars_canyons",
+    "unbound:mars_dunes",
+    "unbound:mars_plains",
+    "unbound:mars_polar_glacier",
+    "unbound:mars_polar_spiral",
+    "unbound:mars_polar_tongue",
+    "unbound:mars_polar_polygon",
+    "unbound:mars_impact_basin",
+    "unbound:mars_lava_plain",
+    "unbound:mars_caldera",
+    "unbound:mars_dry_valley",
+    "unbound:mars_outflow",
+    "unbound:mars_delta",
+    "unbound:mars_paleo_shore",
+    "unbound:mars_lakebed",
+    "unbound:mars_yardang",
+    "unbound:mars_gravel_desert",
+    "unbound:mars_chaos",
+    "unbound:mars_landslide",
+    "unbound:mars_mesa",
+    "unbound:mars_olympus"
+  ]
+}

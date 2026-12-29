@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/gold",
+  "products": [
+    {
+      "item": "mekanism:dust_gold",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_gold"
+  },
+  "processing_steps": 40
+}

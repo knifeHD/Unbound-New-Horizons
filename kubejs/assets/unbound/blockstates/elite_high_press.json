@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_press"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_press"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_press"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_press"
+    }
+  }
+}

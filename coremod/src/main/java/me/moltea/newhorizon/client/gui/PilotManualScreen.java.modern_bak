@@ -1,0 +1,2310 @@
+package me.moltea.newhorizon.client.gui;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * 航天飞行员手册 · 全屏动态 HUD 版（2026-12-25）。
+ *
+ * <p>蓝皮翻页书 + 动态 HUD：太空动态背景、书页翻页动画、开普勒轨道演示、Δv 火箭方程计算器、
+ * 霍曼转移窗口演示、手操/程序 HUD 图解（可悬停热点）、部件卡片、星图与机动节点互动演示、
+ * 公式速查。Esc 或右上角 × 关闭；←/→、A/D、空格翻页；右侧书签可点击跳章。</p>
+ */
+public class PilotManualScreen extends Screen {
+
+    private static final int VW = 1000, VH = 640;
+    // 书框 & 页面
+    private static final double BX0 = 54, BY0 = 48, BX1 = 946, BY1 = 606;
+    private static final double LX0 = 74, LY0 = 66, LX1 = 486, LY1 = 588;
+    private static final double RX0 = 514, RY0 = 66, RX1 = 926, RY1 = 588;
+    private static final double SPINE = 500;
+
+    // 配色（纸面）
+    private static final int C_INK = 0xFF2B2B24;
+    private static final int C_INK2 = 0xFF5E5746;
+    private static final int C_ACC = 0xFF2C5C8A;
+    private static final int C_ACC_L = 0xFF4676A4;
+    private static final int C_ORA = 0xFF985828;
+    private static final int C_GRN = 0xFF4E6B3A;
+    private static final int C_RED = 0xFF993C30;
+    private static final int C_GOLD = 0xFF856528;
+    private static final int C_LINE = 0xFFAC9C78;
+    private static final int C_PANEL = 0x142C5C8A;
+    private static final int C_PANEL2 = 0x0F000000;
+    // 封面/HUD
+    private static final int C_HUD = 0xFF8FB4C2;
+    private static final int C_HUD_D = 0xFF4A6E85;
+    private static final int C_GOLD_HI = 0xFFE0C68C;
+    private static final int C_KSP_GRN = 0xFF7C8F55;
+    private static final int C_KSP_AMB = 0xFFB58A3C;
+    private static final int C_KSP_RED = 0xFFA64B3C;
+
+    private static final String[] TAB_NAMES = {
+            "目录", "轨道", "Δv", "全流程", "窗口", "火箭", "燃料", "手操 HUD",
+            "电脑 HUD", "部件", "星图", "机动节点", "宇航员"
+    };
+    private static final int MAX_SPREAD = 13;
+
+    private GuiGraphics g;
+    private double tAll;
+    private float sc = 1f, ox, oy;
+    private int lastMx, lastMy;
+    private double mvx = -1, mvy = -1;
+    private long openNs = System.nanoTime();
+
+    // 翻页动画
+    private int spread = 0;
+    private int flipDir = 0;
+    private long flipStartNs = -1;
+    private long spreadEnterNs = System.nanoTime();
+
+    private final Map<String, String[]> wrapCache = new HashMap<>();
+
+    // 交互状态
+    private int drag = -1;                 // 1 轨道速度滑条 / 2 Δv 装载滑条 / 3 窗口偏差滑条
+    private int orbitBody = 0;             // 0 地球 1 月球 2 火星 3 金星
+    private double orbitX = 0.72;          // v / v_c
+    private int dvStage = 0;
+    private boolean dvHydrolox = false;
+    private double dvFill = 1.0;
+    private int winTarget = 0;             // 0 火星 1 金星
+    private double winErr = 0.0;           // 窗口相位偏差（度）
+    private int hudHot = 0;                // 手操 HUD 热点 0..8
+    private int compKey = 0;               // 电脑键 0..6 (1~7)
+    private int compCard = 0;              // 部件卡片
+    private int nodeStep = 0;
+    private boolean nodeAuto = false;
+    private long nodeAutoNs = System.nanoTime();
+    private boolean smOrbit = true, smPred = true, smNode = true;
+
+    public PilotManualScreen() {
+        super(Component.literal("航天飞行员手册"));
+    }
+
+    public void open() {
+        Minecraft.getInstance().setScreen(this);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 主渲染
+    // ══════════════════════════════════════════════════════════════════════
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        this.g = g;
+        this.lastMx = mouseX;
+        this.lastMy = mouseY;
+        this.tAll = (System.nanoTime() - openNs) / 1.0e9;
+        this.sc = Math.min(this.width / (float) VW, this.height / (float) VH);
+        this.ox = (this.width - VW * sc) * 0.5f;
+        this.oy = (this.height - VH * sc) * 0.5f;
+        this.mvx = (mouseX - ox) / sc;
+        this.mvy = (mouseY - oy) / sc;
+
+        g.pose().pushPose();
+        g.pose().translate(ox, oy, 0);
+        g.pose().scale(sc, sc, 1f);
+
+        drawSpace(g);
+        drawBookBase(g);
+        if (spread == 0) {
+            drawCover(g);
+        } else {
+            drawSpread(g, spread);
+        }
+        drawTabs(g);
+        drawTopBar(g);
+        drawFlipOverlay(g);
+        g.pose().popPose();
+        this.g = null;
+    }
+
+    private double mxV(double mx) { return (mx - ox) / sc; }
+    private double myV(double my) { return (my - oy) / sc; }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 背景 / 书框 / 顶栏 / 书签
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void drawSpace(GuiGraphics g) {
+        vgrad(g, 0, 0, VW, VH, 0xFF05070C, 0xFF0E1724, 14);
+        // 淡淡的星云
+        dot(g, 160 + 30 * Math.sin(tAll * 0.07), 120, 190, 0x102C5C8A);
+        dot(g, 860, 520 + 20 * Math.cos(tAll * 0.05), 230, 0x0E1D3A5A);
+        dot(g, 500, 320, 420, 0x08000000);
+        // 星点（确定性 + 闪烁）
+        for (int i = 0; i < 120; i++) {
+            double x = frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453) * VW;
+            double y = frac(Math.sin(i * 78.233 + 1.7) * 12543.1231) * VH;
+            double ph = frac(Math.sin(i * 3.17) * 9151.73) * 6.283;
+            double sp = 0.5 + frac(Math.sin(i * 5.71) * 3121.3) * 2.2;
+            double tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(tAll * sp + ph));
+            double size = (i % 9 == 0) ? 2.0 : 1.2;
+            int a = (int) (50 + 150 * tw);
+            int col = (i % 7 == 0) ? argb(a, 230, 216, 178) : argb(a, 190, 204, 220);
+            g.fill((int) x, (int) y, (int) (x + size), (int) (y + size), col);
+        }
+        // 旋转的轨道弧线
+        for (int i = 0; i < 3; i++) {
+            double rr = 260 + i * 95;
+            ring(g, 500, 330, rr, rr * 0.42, argb(26 - i * 6, 110, 190, 255), 1.0);
+            double ang = tAll * (0.06 + i * 0.02) + i * 2.1;
+            dot(g, 500 + Math.cos(ang) * rr, 330 + Math.sin(ang) * rr * 0.42, 2.4, argb(190, 140, 225, 255));
+        }
+        // 扫描线
+        double sy = (tAll * 26) % (VH + 60) - 30;
+        vgrad(g, 0, sy, VW, sy + 26, 0x00000000, 0x187FE3FF, 4);
+        // 四角 HUD 括号
+        hudCorner(g, 10, 8, 1, 1);
+        hudCorner(g, VW - 10, 8, -1, 1);
+        hudCorner(g, 10, VH - 8, 1, -1);
+        hudCorner(g, VW - 10, VH - 8, -1, -1);
+    }
+
+    private void hudCorner(GuiGraphics g, double x, double y, int sx, int sy) {
+        g.fill((int) x, (int) y, (int) (x + 28 * sx), (int) y + 2 * (sy > 0 ? 1 : 0) + (sy < 0 ? 1 : 0), C_HUD_D);
+        g.fill((int) x, (int) y, (int) x + 2, (int) (y + 16 * sy), C_HUD_D);
+    }
+
+    private void drawBookBase(GuiGraphics g) {
+        // 书影
+        for (int i = 6; i >= 1; i--) {
+            g.fill((int) (BX0 - i), (int) (BY0 + 6 + i), (int) (BX1 + i), (int) (BY1 + 12 + i), argb(14 + i * 4, 0, 0, 0));
+        }
+        // 皮面外框（渐变）
+        vgrad(g, BX0 - 8, BY0 - 8, BX1 + 8, BY1 + 8, 0xFF2A4767, 0xFF132339, 12);
+        outline(g, BX0 - 8, BY0 - 8, BX1 - BX0 + 16, BY1 - BY0 + 16, 0xFF0B141F, 2);
+        outline(g, BX0 - 3, BY0 - 3, BX1 - BX0 + 6, BY1 - BY0 + 6, 0xFF6C89A5, 1);
+        // 纸页底（左右两页）：泛黄工程图纸
+        vgrad(g, LX0, LY0, LX1, LY1, 0xFFEDE0BA, 0xFFD8C490, 10);
+        vgrad(g, RX0, RY0, RX1, RY1, 0xFFEDE0BA, 0xFFD8C490, 10);
+        // 图纸网格（细线，横向 20 / 纵向 20，每隔 5 格加粗）
+        for (int i = 0; i * 20 < LX1 - LX0 - 24; i++) {
+            int gx = (int) LX0 + 12 + i * 20;
+            int gc = (i % 5 == 0) ? 0x1E2C5C8A : 0x0C2C5C8A;
+            g.fill(gx, (int) LY0 + 8, gx + 1, (int) LY1 - 8, gc);
+            g.fill((int) (RX1 - 12 - i * 20), (int) RY0 + 8, (int) (RX1 - 12 - i * 20) + 1, (int) RY1 - 8, gc);
+        }
+        for (int i = 0; i * 20 < LY1 - LY0 - 24; i++) {
+            int gy = (int) LY0 + 12 + i * 20;
+            int gc = (i % 5 == 0) ? 0x1E2C5C8A : 0x0C2C5C8A;
+            g.fill((int) LX0 + 8, gy, (int) LX1 - 8, gy + 1, gc);
+            g.fill((int) RX0 + 8, gy, (int) RX1 - 8, gy + 1, gc);
+        }
+        // 纸页边线 & 书脊阴影
+        outline(g, LX0, LY0, LX1 - LX0, LY1 - LY0, 0xFF9B8A62, 1);
+        outline(g, RX0, RY0, RX1 - RX0, RY1 - RY0, 0xFF9B8A62, 1);
+        // 工程图纸双线内框 + 角标
+        for (double[] p : new double[][]{{LX0, LY0, LX1, LY1}, {RX0, RY0, RX1, RY1}}) {
+            outline(g, p[0] + 10, p[1] + 8, p[2] - p[0] - 20, p[3] - p[1] - 16, 0x9A2C5C8A, 1);
+            outline(g, p[0] + 13, p[1] + 11, p[2] - p[0] - 26, p[3] - p[1] - 22, 0x332C5C8A, 1);
+            // 图框角上的短线（制图规范感）
+            g.fill((int) p[0] + 10, (int) p[1] + 20, (int) p[0] + 26, (int) p[1] + 21, 0x9A2C5C8A);
+            g.fill((int) p[2] - 26, (int) p[3] - 29, (int) p[2] - 10, (int) p[3] - 28, 0x9A2C5C8A);
+        }
+        vgrad(g, SPINE - 14, LY0, SPINE, LY1, 0x00000000, 0x33000000, 8);
+        vgrad(g, SPINE, RY0, SPINE + 14, RY1, 0x3A000000, 0x00000000, 8);
+        g.fill((int) SPINE - 1, (int) LY0, (int) SPINE + 1, (int) LY1, 0xFF132D5C);
+        // 纸页四角 HUD 小括号
+        pageCorner(g, LX0 + 5, LY0 + 5, 1, 1, 0x882F7BE0);
+        pageCorner(g, LX1 - 5, LY1 - 5, -1, -1, 0x882F7BE0);
+        pageCorner(g, RX0 + 5, RY0 + 5, 1, 1, 0x882F7BE0);
+        pageCorner(g, RX1 - 5, RY1 - 5, -1, -1, 0x882F7BE0);
+    }
+
+    private void pageCorner(GuiGraphics g, double x, double y, int sx, int sy, int col) {
+        g.fill((int) Math.min(x, x + 14 * sx), (int) y, (int) Math.max(x, x + 14 * sx), (int) y + 1, col);
+        g.fill((int) x, (int) Math.min(y, y + 14 * sy), (int) x + 1, (int) Math.max(y, y + 14 * sy), col);
+    }
+
+    private void drawTabs(GuiGraphics g) {
+        double x0 = BX1 + 9;
+        double y0 = 74;
+        for (int i = 0; i < MAX_SPREAD; i++) {
+            double y = y0 + i * 35;
+            boolean cur = (spread == i + 1);
+            boolean hov = in(mvx, mvy, x0, y, 36, 29);
+            int fill = cur ? 0xFFD8BF88 : (hov ? 0xFF34577C : 0xFF1E3654);
+            int edge = cur ? 0xFF6A5220 : 0xFF56728C;
+            g.fill((int) x0, (int) y, (int) (x0 + 32), (int) (y + 27), fill);
+            outline(g, x0, y, 32, 27, edge, 1);
+            String num = String.valueOf(i + 1);
+            int tc = cur ? 0xFF2A2418 : 0xFFD6DCE2;
+            g.drawString(font, num, (int) (x0 + 16 - font.width(num) / 2.0), (int) (y + 10), tc, false);
+            if (hov || cur) {
+                // 悬停提示条
+                String nm = TAB_NAMES[i];
+                int tw = font.width(nm) + 12;
+                double tx = x0 - 8 - tw;
+                g.fill((int) tx, (int) (y + 6), (int) (tx + tw), (int) (y + 21), 0xE6101C2A);
+                outline(g, tx, y + 6, tw, 15, C_HUD_D, 1);
+                g.drawString(font, nm, (int) (tx + 6), (int) (y + 10), C_HUD, false);
+            }
+        }
+    }
+
+    private void drawTopBar(GuiGraphics g) {
+        // 标题条
+        g.fill(18, 14, 430, 40, 0xA60E1A28);
+        outline(g, 18, 14, 412, 26, 0xFF4A627C, 1);
+        g.fill(18, 14, 22, 40, C_GOLD_HI);
+        g.drawString(font, "UNBOUND 宇航局 · 航天飞行员手册", 30, 23, 0xFFE6DDC6, false);
+        // 章节名
+        String ch = spread == 0 ? "封面" : ("第 " + spread + " 章 · " + TAB_NAMES[spread - 1]);
+        g.drawString(font, ch, 760 - font.width(ch), 23, 0xFFB9C4CE, false);
+        // 右上角关闭按钮 ×
+        boolean hov = in(mvx, mvy, 952, 10, 34, 30);
+        g.fill(952, 10, 986, 40, hov ? 0xFF8E3A30 : 0xB0132132);
+        outline(g, 952, 10, 34, 30, hov ? 0xFFD8BEB8 : 0xFF6C86A0, 1);
+        String x = "×";
+        g.drawString(font, x, 969 - font.width(x) / 2, 20, 0xFFFFFFFF, false);
+    }
+
+    private void drawFlipOverlay(GuiGraphics g) {
+        if (flipStartNs < 0) {
+            return;
+        }
+        double p = (System.nanoTime() - flipStartNs) / 2.6e8;
+        if (p >= 1.0 || flipDir == 0) {
+            flipStartNs = -1;
+            return;
+        }
+        double e = 1.0 - Math.pow(1.0 - p, 3.0);
+        if (flipDir > 0) {
+            double crease = RX1 - (RX1 - SPINE) * e;
+            vgrad(g, crease, RY0 + 2, RX1, RY1 - 2, 0xFFFBF4E2, 0xFFE8DBBE, 8);
+            g.fill((int) crease, (int) (RY0 + 2), (int) crease + 2, (int) (RY1 - 2), 0xFF9C8C68);
+            vgrad(g, crease - 16, RY0 + 2, crease, RY1 - 2, 0x55000000, 0x00000000, 6);
+        } else {
+            double crease = LX0 + (SPINE - LX0) * e;
+            vgrad(g, LX0, LY0 + 2, crease, LY1 - 2, 0xFFE8DBBE, 0xFFFBF4E2, 8);
+            g.fill((int) crease - 2, (int) (LY0 + 2), (int) crease, (int) (LY1 - 2), 0xFF9C8C68);
+            vgrad(g, crease, LY0 + 2, crease + 16, LY1 - 2, 0x00000000, 0x55000000, 6);
+        }
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 翻页 & 输入
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void goTo(int idx, int dir) {
+        idx = Mth.clamp(idx, 0, MAX_SPREAD);
+        if (idx == spread) {
+            return;
+        }
+        flipDir = dir == 0 ? (idx > spread ? 1 : -1) : dir;
+        flipStartNs = System.nanoTime();
+        spread = idx;
+        spreadEnterNs = System.nanoTime();
+        drag = -1;
+        if (!(spread == 12 && nodeAuto)) {
+            nodeAuto = false;
+        }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            onClose();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT || keyCode == GLFW.GLFW_KEY_D || keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+            goTo(spread + 1, 1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_A || keyCode == GLFW.GLFW_KEY_PAGE_UP) {
+            goTo(spread - 1, -1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_SPACE) {
+            goTo(spread + 1, 1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_HOME) {
+            goTo(0, -1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_END) {
+            goTo(MAX_SPREAD, 1);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseClicked(double mx, double my, int button) {
+        double vx = mxV(mx), vy = myV(my);
+        if (button == 0) {
+            // 右上角 ×
+            if (in(vx, vy, 952, 10, 34, 30)) {
+                onClose();
+                return true;
+            }
+            // 书签
+            double tx0 = BX1 + 9, ty0 = 74;
+            for (int i = 0; i < MAX_SPREAD; i++) {
+                if (in(vx, vy, tx0, ty0 + i * 35, 36, 29)) {
+                    goTo(i + 1, 0);
+                    return true;
+                }
+            }
+            // 翻页：左右边缘或底部/顶部箭头
+            if (vx < BX0 && vy > BY0 && vy < BY1) {
+                if (in(vx, vy, 10, 270, 40, 100)) { goTo(spread - 1, -1); return true; }
+            }
+            if (in(vx, vy, 40, BY1 + 10, 200, 22)) {
+                // 下边提示条左半：无操作（避免误触）
+            }
+            if (in(vx, vy, 22, BY1 + 12, 26, 24) || in(vx, vy, 452, 602, 22, 22)) {
+                goTo(spread - 1, -1);
+                return true;
+            }
+            if (in(vx, vy, 526, 602, 22, 22) || in(vx, vy, 952, BY1 + 12, 26, 24)) {
+                goTo(spread + 1, 1);
+                return true;
+            }
+            // 左右页边缘点击翻页（外侧 34 宽）
+            if (vy > LY0 && vy < LY1) {
+                if (vx >= BX0 && vx < LX0 - 2) { goTo(spread - 1, -1); return true; }
+                if (vx > RX1 + 2 && vx <= BX1) { goTo(spread + 1, 1); return true; }
+            }
+            // 各页交互
+            if (spread == 1) {
+                for (int i = 0; i < MAX_SPREAD; i++) {
+                    if (in(vx, vy, RX0 + 22, 150 + i * 30, 360, 26)) {
+                        goTo(i + 1, 0);
+                        return true;
+                    }
+                }
+            } else if (spread == 2) {
+                // 预设按钮 + 滑条
+                for (int i = 0; i < 3; i++) {
+                    if (in(vx, vy, RX0 + 28 + i * 92, 500, 84, 22)) {
+                        orbitX = switch (i) { case 0 -> 1.0; case 1 -> 0.72; default -> 1.47; };
+                        return true;
+                    }
+                }
+                if (in(vx, vy, RX0 + 40, ORB_SL_Y - 10, 320, 22)) {
+                    drag = 1;
+                    updateSlider(vx, vy);
+                    return true;
+                }
+                for (int i = 0; i < 4; i++) {
+                    if (in(vx, vy, RX0 + 28 + i * 92, 156, 84, 22)) {
+                        orbitBody = i;
+                        return true;
+                    }
+                }
+            } else if (spread == 3) {
+                for (int i = 0; i < 3; i++) {
+                    if (in(vx, vy, RX0 + 26 + i * 96, 150, 88, 24)) {
+                        dvStage = i;
+                        return true;
+                    }
+                }
+                if (in(vx, vy, RX0 + 26, 184, 142, 24)) {
+                    dvHydrolox = false;
+                    return true;
+                }
+                if (in(vx, vy, RX0 + 176, 184, 142, 24)) {
+                    dvHydrolox = true;
+                    return true;
+                }
+                if (in(vx, vy, DV_SL_X0 - 14, DV_SL_Y - 10, DV_SL_X1 - DV_SL_X0 + 28, 22)) {
+                    drag = 2;
+                    updateSlider(vx, vy);
+                    return true;
+                }
+            } else if (spread == 5) {
+                for (int i = 0; i < 2; i++) {
+                    if (in(vx, vy, RX0 + 30 + i * 110, 150, 100, 24)) {
+                        winTarget = i;
+                        winErr = Mth.clamp(winErr, -90, 90);
+                        return true;
+                    }
+                }
+                if (in(vx, vy, WIN_SL_X0 - 14, WIN_SL_Y - 10, WIN_SL_X1 - WIN_SL_X0 + 28, 22)) {
+                    drag = 3;
+                    updateSlider(vx, vy);
+                    return true;
+                }
+                if (in(vx, vy, RX0 + 290, 150, 108, 24)) {
+                    winErr = 0.0;
+                    return true;
+                }
+            } else if (spread == 8) {
+                int hit = hudHotAt(vx, vy);
+                if (hit >= 0) {
+                    hudHot = hit;
+                    return true;
+                }
+            } else if (spread == 9) {
+                for (int i = 0; i < 7; i++) {
+                    if (in(vx, vy, LX0 + 28 + i * 50, 500, 44, 26)) {
+                        compKey = i;
+                        return true;
+                    }
+                }
+            } else if (spread == 10) {
+                for (int i = 0; i < COMP_COUNT; i++) {
+                    int cx = i % 2, cy = i / 2;
+                    if (in(vx, vy, LX0 + 22 + cx * 190, 166 + cy * 56, 180, 50)) {
+                        compCard = i;
+                        return true;
+                    }
+                }
+            } else if (spread == 11) {
+                if (in(vx, vy, LX0 + 22, 512, 96, 24)) { smOrbit = !smOrbit; return true; }
+                if (in(vx, vy, LX0 + 126, 512, 96, 24)) { smPred = !smPred; return true; }
+                if (in(vx, vy, LX0 + 230, 512, 110, 24)) { smNode = !smNode; return true; }
+            } else if (spread == 12) {
+                for (int i = 0; i < 5; i++) {
+                    if (in(vx, vy, LX0 + 22 + i * 74, 500, 68, 26)) {
+                        nodeStep = i;
+                        nodeAuto = false;
+                        return true;
+                    }
+                }
+                if (in(vx, vy, LX0 + 22, 536, 120, 24)) {
+                    nodeAuto = !nodeAuto;
+                    nodeAutoNs = System.nanoTime();
+                    return true;
+                }
+                if (in(vx, vy, LX0 + 152, 536, 96, 24)) {
+                    nodeStep = (nodeStep + 1) % 5;
+                    nodeAuto = false;
+                    return true;
+                }
+            }
+        } else if (button == 1) {
+            if (spread > 0) {
+                goTo(spread - 1, -1);
+                return true;
+            }
+        }
+        return super.mouseClicked(mx, my, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (drag > 0 && button == 0) {
+            updateSlider(mxV(mx), myV(my));
+            return true;
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(double mx, double my, int button) {
+        if (button == 0 && drag > 0) {
+            drag = -1;
+            return true;
+        }
+        return super.mouseReleased(mx, my, button);
+    }
+
+    private void updateSlider(double vx, double vy) {
+        if (drag == 1) {
+            orbitX = Mth.clamp(0.35 + (vx - ORB_SL_X0) / (ORB_SL_X1 - ORB_SL_X0) * 1.20, 0.35, 1.55);
+        } else if (drag == 2) {
+            dvFill = Mth.clamp((vx - DV_SL_X0) / (DV_SL_X1 - DV_SL_X0), 0.15, 1.0);
+        } else if (drag == 3) {
+            winErr = Mth.clamp(-90.0 + (vx - WIN_SL_X0) / (WIN_SL_X1 - WIN_SL_X0) * 180.0, -90.0, 90.0);
+        }
+    }
+
+    // 滑条/按钮几何常量
+    private static final double ORB_SL_X0 = 590, ORB_SL_X1 = 874;
+    private static final double ORB_SL_Y = 556;
+    private static final double DV_SL_X0 = 590, DV_SL_X1 = 874, DV_SL_Y = 396;
+    private static final double WIN_SL_X0 = 590, WIN_SL_X1 = 874, WIN_SL_Y = 522;
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 封面
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void drawCover(GuiGraphics g) {
+        double x0 = LX0, y0 = BY0 + 6, x1 = RX1, y1 = BY1 - 4;
+        vgrad(g, x0, y0, x1, y1, 0xFF2B4A6E, 0xFF15283F, 16);
+        // 皮革纹理细线
+        for (int i = 0; i < 26; i++) {
+            double y = y0 + 10 + i * 21;
+            g.fill((int) x0, (int) y, (int) x1, (int) y + 1, 0x0EFFFFFF);
+        }
+        outline(g, x0, y0, x1 - x0, y1 - y0, 0xFF0B141F, 3);
+        outline(g, x0 + 14, y0 + 14, x1 - x0 - 28, y1 - y0 - 28, 0xFFB69A5E, 1);
+        outline(g, x0 + 19, y0 + 19, x1 - x0 - 38, y1 - y0 - 38, 0x66D9AE52, 1);
+        // 书脊压线
+        for (int i = 0; i < 5; i++) {
+            g.fill((int) (x0 + 7 + i * 3), (int) y0 + 12, (int) (x0 + 8 + i * 3), (int) y1 - 12, 0x33000000);
+        }
+        // 动态轨道环 + 火箭
+        double cx = 500, cy = 300;
+        for (int i = 0; i < 3; i++) {
+            double rr = 150 + i * 46;
+            ring(g, cx, cy, rr, rr * 0.36, argb(70 - i * 14, 255, 214, 108), 1.4);
+            double a = tAll * (0.25 + i * 0.08) + i * 2.0;
+            dot(g, cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.36 + 16, 3.2, C_GOLD_HI);
+        }
+        // 火箭剪影
+        drawRocket(g, cx, cy - 58, 1.55, 0xFFE0C68C, 0xFFC99A5A, tAll);
+        // 星星闪烁
+        for (int i = 0; i < 22; i++) {
+            double sx = x0 + 60 + frac(Math.sin(i * 9.3 + 2.2) * 4000) * (x1 - x0 - 120);
+            double sy = y0 + 30 + frac(Math.sin(i * 5.7 + 1.1) * 7000) * 160;
+            double tw = 0.4 + 0.6 * (0.5 + 0.5 * Math.sin(tAll * (0.8 + (i % 5) * 0.3) + i));
+            g.fill((int) sx, (int) sy, (int) sx + 2, (int) sy + 2, argb((int) (80 + 130 * tw), 255, 230, 170));
+        }
+        // 标题（大字）
+        bigText(g, "航天飞行员手册", 500, 92, 3.05f, 0xFFEAD9A8, 0xFF04122A);
+        bigText(g, "ASTRONAUT PILOT MANUAL", 500, 142, 1.35f, 0xFFD5DCE3, 0xFF04122A);
+        // 副标题
+        centerText(g, "UNBOUND 宇航局 · 飞行员训练教材 · EV 修订版", 500, 470, 0xFFCFD6DA);
+        centerText(g, "从开普勒轨道到火星金星往返 —— 图文 + 可交互演示", 500, 488, 0xFFAEBACA);
+        // 打开提示（呼吸闪烁）
+        double pulse = 0.55 + 0.45 * Math.sin(tAll * 3.0);
+        int pc = argb((int) (120 + 135 * pulse), 255, 224, 150);
+        g.fill(330, 520, 670, 548, 0xAA081A36);
+        outline(g, 330, 520, 340, 28, pc, 1);
+        centerText(g, "按 → / D 或点击右侧翻页开始阅读", 500, 530, pc);
+        centerText(g, "Esc 或右上角 × 关闭", 500, 574, 0xFF9FB6D8);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 内容分发
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void drawSpread(GuiGraphics g, int s) {
+        // 左右页眉
+        drawPageHeaders(g, s);
+        switch (s) {
+            case 1 -> spreadToc(g);
+            case 2 -> spreadOrbit(g);
+            case 3 -> spreadDv(g);
+            case 4 -> spreadFlow(g);
+            case 5 -> spreadWindow(g);
+            case 6 -> spreadRockets(g);
+            case 7 -> spreadFuel(g);
+            case 8 -> spreadManualHud(g);
+            case 9 -> spreadComputer(g);
+            case 10 -> spreadParts(g);
+            case 11 -> spreadStarMap(g);
+            case 12 -> spreadNode(g);
+            case 13 -> spreadAstronaut(g);
+            default -> {
+            }
+        }
+        // 底部翻页栏
+        double dy = BY1 + 5;
+        boolean prevH = spread > 0;
+        boolean nextH = spread < MAX_SPREAD;
+        drawArrowBtn(466, dy + 5, -1, prevH);
+        drawArrowBtn(512, dy + 5, 1, nextH);
+        String pg = String.format(Locale.ROOT, "%02d / %02d", spread, MAX_SPREAD);
+        g.drawString(font, pg, (int) (500 - font.width(pg) / 2.0), (int) (dy + 15), 0xFFBFD6F5, false);
+        String hint = "←/→ 或 A/D 翻页 · 书签跳章 · Esc/× 关闭";
+        g.drawString(font, hint, 58, (int) (dy + 15), 0xFF7F9CC4, false);
+        String hint2 = "带下划线的按钮/滑条/键盘帽可点击拖动";
+        g.drawString(font, hint2, 944 - font.width(hint2), (int) (dy + 15), 0xFF7F9CC4, false);
+    }
+
+    private void drawPageHeaders(GuiGraphics g, int s) {
+        // 左页页眉
+        g.drawString(font, "第 " + s + " 章", (int) LX0 + 22, (int) LY0 + 12, C_GOLD, false);
+        g.fill((int) LX0 + 22, (int) LY0 + 24, (int) LX1 - 22, (int) LY0 + 25, C_LINE);
+        g.drawString(font, TAB_NAMES[s - 1], (int) LX1 - 22 - font.width(TAB_NAMES[s - 1]), (int) LY0 + 12, C_INK2, false);
+        // 右页页眉
+        String rh = "航天飞行员手册 · " + TAB_NAMES[s - 1];
+        g.drawString(font, rh, (int) RX1 - 22 - font.width(rh), (int) RY0 + 12, C_INK2, false);
+        g.fill((int) RX0 + 22, (int) RY0 + 24, (int) RX1 - 22, (int) RY0 + 25, C_LINE);
+    }
+
+    private void drawArrowBtn(double x, double y, int dir, boolean enabled) {
+        boolean hov = enabled && in(mvx, mvy, x - 2, y - 2, 26, 20);
+        int col = enabled ? (hov ? 0xFFE0C68C : 0xFFBFD6F5) : 0xFF3E5270;
+        g.fill((int) x, (int) y, (int) x + 22, (int) y + 16, 0x99102038);
+        outline(g, x, y, 22, 16, col, 1);
+        String s = dir < 0 ? "<" : ">";
+        g.drawString(font, s, (int) (x + 11 - font.width(s) / 2.0), (int) (y + 4), col, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 1 章 目录
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void spreadToc(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "欢迎登机，飞行员", x, y, 1.55f, C_INK);
+        y += 26;
+        y = para(g, "这是一本会动的飞行手册。你不需要先成为物理学家——每一章都先用大白话讲清楚「是什么、为什么、怎么操作」，再配上可点击、可拖动的动态示意图。",
+                x, y, 366, 12, C_INK2);
+        y += 8;
+        y = heading(g, "怎么翻", x, y);
+        y = bullet(g, "← / →、A / D、空格：上一页 / 下一页", x, y);
+        y = bullet(g, "右侧蓝色书签：点击直接跳章", x, y);
+        y = bullet(g, "Esc 或右上角 ×：合上手册", x, y);
+        y = bullet(g, "页面里的按钮、滑条、键帽都能点/拖", x, y);
+        y += 6;
+        y = heading(g, "先记三句话", x, y);
+        y = para(g, "① 轨道不是「往上飞」，而是「横着飞得够快，一直掉不到地上」。\n② Δv 是火箭的「路费」，每一项操作都在花它；花完就回不来。\n③ 星图里放好机动节点后，记得按 Enter 确认——没确认的节点只是草稿。",
+                x, y, 366, 12, C_INK);
+        y += 8;
+        boxed(g, "手册里的蓝条/键帽/滑条是互动控件", x, y, 366, "看到蓝色按钮、黄色滑条或描边键帽，都可以用鼠标点一下或拖动。", C_ACC);
+
+        // 右页目录
+        double rx = RX0 + 22;
+        bigTextLeft(g, "目录", rx, 122, 1.55f, C_INK);
+        g.drawString(font, "点击任意一行直接跳转", (int) (rx + 70), 134, C_INK2, false);
+        for (int i = 0; i < MAX_SPREAD; i++) {
+            double ry = 154 + i * 30;
+            boolean hov = in(mvx, mvy, rx, ry, 366, 26) && spread > 0;
+            if (hov) {
+                g.fill((int) rx, (int) ry, (int) rx + 366, (int) ry + 26, 0x221B5FBF);
+            }
+            String num = String.format(Locale.ROOT, "%02d", i + 1);
+            g.drawString(font, num, (int) rx + 4, (int) ry + 7, C_GOLD, false);
+            g.drawString(font, TAB_NAMES[i], (int) rx + 34, (int) ry + 7, C_INK, false);
+            String page = "P" + (i + 1);
+            g.drawString(font, page, (int) (rx + 360 - font.width(page)), (int) ry + 7, C_INK2, false);
+            g.fill((int) rx + 26, (int) ry + 21, (int) rx + 360, (int) ry + 22, 0x224A5D78);
+        }
+        // 图例
+        double ly = 558;
+        g.drawString(font, "图例：", (int) rx, (int) ly, C_INK2, false);
+        drawShipDot(rx + 48, ly + 4, C_ORA);
+        g.drawString(font, "飞船", (int) rx + 56, (int) ly, C_INK2, false);
+        ring(g, rx + 98, ly + 4, 7, 7, C_ACC, 1.2);
+        g.drawString(font, "轨道", (int) rx + 110, (int) ly, C_INK2, false);
+        ring(g, rx + 152, ly + 4, 7, 7, C_GOLD, 1.4);
+        g.drawString(font, "天体", (int) rx + 164, (int) ly, C_INK2, false);
+        keycap(g, "Enter", rx + 204, ly - 6, C_GRN);
+        g.drawString(font, "确认", (int) rx + 240, (int) ly, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 2 章 开普勒轨道
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] BODY_NAMES = {"地球", "月球", "火星", "金星"};
+    private static final double[] BODY_MU = {398600.4418, 4902.8, 42828.37, 324858.6};
+    private static final double[] BODY_R = {6371.0, 1737.4, 3389.5, 6051.8};
+    private static final double[] BODY_ALT = {200.0, 100.0, 200.0, 250.0};
+
+    private void spreadOrbit(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "什么是开普勒轨道？", x, y, 1.55f, C_INK);
+        y += 26;
+        y = para(g, "扔一块石头，它会往下掉。让它横着飞得更快，它一边「往下掉」一边向前跑——只要横着跑得足够快，地面因为地球是圆的也在往下弯，它就永远掉不到地上，这就是轨道。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        y = bullet(g, "开普勒第一定律：轨道是椭圆，天体在椭圆的一个焦点上。", x, y);
+        y = bullet(g, "第二定律：离天体越近飞得越快，越远越慢（同样时间扫过同样面积）。", x, y);
+        y = bullet(g, "第三定律：离得越远，绕一圈的时间越长（T 随 a^(3/2) 变大）。", x, y);
+        y += 6;
+        y = formula(g, "圆轨道速度  v_c = √(μ / r)", x, y);
+        y = formula(g, "逃逸速度    v_esc = √(2μ / r) = 1.414 × v_c", x, y);
+        y = formula(g, "轨道周期    T = 2π√(a³ / μ)    （a = 半长轴）", x, y);
+        y += 4;
+        y = para(g, "μ 是天体的引力常数（KM³/S²），r 是到天体中心的距离（KM）。速度不够 → 椭圆或掉回来；刚好到 v_esc → 一去不回；超过 → 双曲线逃逸。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        y = para(g, "参考圆轨道 / 逃逸速度（KM/S）：", x, y, 366, 12, C_INK);
+        y = para(g, "地球 200KM  7.79 / 11.01 ｜ 月球 100KM  1.63 / 2.31\n火星 200KM  3.46 / 4.89  ｜ 金星 250KM  7.18 / 10.15",
+                x, y, 366, 12, C_INK2);
+
+        // 右页：可交互轨道演示
+        double rx = RX0 + 24;
+        bigTextLeft(g, "互动演示：给速度，看轨道", rx, 122, 1.35f, C_INK);
+        for (int i = 0; i < 4; i++) {
+            boolean on = orbitBody == i;
+            btnBox(g, BODY_NAMES[i], RX0 + 28 + i * 92, 156, 84, 22, on);
+        }
+        double mu = BODY_MU[orbitBody], r0 = BODY_R[orbitBody] + BODY_ALT[orbitBody], vc = Math.sqrt(mu / r0);
+        double vr = orbitX;
+        // 计算轨道参数
+        boolean escape = vr >= 1.415;
+        boolean collide = false;
+        double e = 0, a = r0, rp = r0, periodMin = 0;
+        if (!escape) {
+            e = (1 - vr * vr) / (1 + vr * vr);
+            if (e < 0) e = 0;
+            rp = r0 * (1 - e) / (1 + e);
+            a = (r0 + rp) * 0.5;
+            periodMin = 2 * Math.PI * Math.sqrt(a * a * a / mu) / 60.0;
+            collide = rp < BODY_R[orbitBody] + 15;
+        } else {
+            e = vr * vr - 1.0;
+        }
+        double cx = 720, cy = 322, planetR = 26;
+        double scale = 150.0 / r0; // r0 -> 150px
+        // 参考网格
+        ring(g, cx, cy, 170, 170, 0x1A1B5FBF, 1);
+        // 天体
+        dot(g, cx, cy, planetR, 0xFF4A6E96);
+        dot(g, cx - 7, cy - 7, planetR * 0.42, 0x44FFFFFF);
+        g.drawString(font, BODY_NAMES[orbitBody], (int) cx - 12, (int) (cy + planetR + 4), C_INK2, false);
+
+        int orbCol = escape ? C_RED : (collide ? C_ORA : C_ACC);
+        double shipAng = 0;
+        double shipR = r0 * scale;
+        if (!escape) {
+            double cxE = cx + (r0 - a) * scale; // 椭圆中心（焦点在 cx）
+            double rxE = a * scale;
+            double ryE = a * Math.sqrt(Math.max(0.0, 1 - e * e)) * scale;
+            ringE(g, cxE, cy, rxE, ryE, orbCol, 1.6);
+            // 近心点 / 远心点
+            dot(g, cx + r0 * scale, cy, 3, C_ORA);
+            g.drawString(font, "起点", (int) (cx + r0 * scale + 6), (int) (cy - 14), C_ORA, false);
+            double cxP = cx + (r0 - 2 * a) * scale;
+            dot(g, cxP, cy, 3, C_GRN);
+            g.drawString(font, "近点 " + Math.max(0, Math.round(rp - BODY_R[orbitBody])) + "km", (int) (cxP - 40), (int) (cy + 10), C_GRN, false);
+            // 飞船按开普勒方程运动（Mean anomaly 匀速）
+            double n = Math.sqrt(mu / (a * a * a));
+            double M = n * tAll * 0.22;
+            double E = M;
+            for (int k = 0; k < 6; k++) {
+                E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+            }
+            double nuX = Math.cos(E) - e;
+            double nuY = Math.sqrt(1 - e * e) * Math.sin(E);
+            double sx = cxE + nuX * a * scale;
+            double sy = cy - nuY * a * scale;
+            // 近点更快：轨迹尾点
+            for (int k = 1; k <= 5; k++) {
+                double Ek = E - k * 0.045;
+                double tx = cxE + (Math.cos(Ek) - e) * a * scale;
+                double ty = cy - Math.sqrt(1 - e * e) * Math.sin(Ek) * a * scale;
+                dot(g, tx, ty, 2.0, argb(120 - k * 20, 188, 90, 22));
+            }
+            dot(g, sx, sy, 4.2, C_ORA);
+            ring(g, sx, sy, 7, 7, 0x99BC5A16, 1);
+        } else {
+            // 双曲线：r(ν) = vr² r0 / (1 + (vr²-1) cosν)
+            double p = vr * vr * r0 * scale;
+            double nuMax = Math.acos(-1.0 / e) - 0.10;
+            double prevX = 0, prevY = 0;
+            boolean first = true;
+            for (int i = 0; i <= 70; i++) {
+                double nu = -nuMax + 2 * nuMax * i / 70.0;
+                double rr = p / (1 + e * Math.cos(nu));
+                if (rr < 0 || rr > 460) { first = true; continue; }
+                double px = cx + rr * Math.cos(nu);
+                double py = cy - rr * Math.sin(nu);
+                if (!first && px > 520 && px < 930 && py > 150 && py < 490) {
+                    seg(g, prevX, prevY, px, py, orbCol, 1.6);
+                }
+                prevX = px; prevY = py; first = false;
+            }
+            // 飞船沿双曲线向外走（循环）
+            double nu = Mth.clamp((tAll * 0.35) % 1.0 * 2 - 1, -0.6, 0.9) * nuMax;
+            double rr = p / (1 + e * Math.cos(nu));
+            if (rr > 0 && rr < 440) {
+                dot(g, cx + rr * Math.cos(nu), cy - rr * Math.sin(nu), 4.2, C_ORA);
+            }
+            // 箭头向外
+            arrow(g, cx + 210, cy - 150, cx + 268, cy - 196, C_RED, 1.4);
+            g.drawString(font, "逃逸：不再回来", (int) cx + 174, (int) cy - 212, C_RED, false);
+        }
+        // 速度读数
+        String state = escape ? "逃逸 / 双曲线（一去不回）" : (collide ? "会撞上天体：需要更大速度" : (Math.abs(vr - 1.0) < 0.02 ? "圆轨道" : "椭圆轨道（闭合）"));
+        g.drawString(font, String.format(Locale.ROOT, "v = %.2f × v_c = %.2f km/s", vr, vr * vc), (int) rx, 200, C_INK, false);
+        g.drawString(font, state, (int) rx, 214, escape ? C_RED : (collide ? C_ORA : C_GRN), false);
+        String info = escape ? String.format(Locale.ROOT, "离心率 e=%.2f · 速度超过逃逸速度 %.0f%%", e, (vr / 1.414 - 1) * 100)
+                : String.format(Locale.ROOT, "离心率 e=%.2f · 周期 %.1f 分钟 · 近点 %s km", e, periodMin, Math.max(0, Math.round(rp - BODY_R[orbitBody])));
+        g.drawString(font, info, (int) rx, 468, C_INK2, false);
+        // 滑条
+        drawSlider(g, RX0 + 40, ORB_SL_Y, 320, (orbitX - 0.35) / 1.20, C_ACC);
+        g.drawString(font, "慢（会掉回来）", (int) RX0 + 40, (int) ORB_SL_Y - 16, C_INK2, false);
+        g.drawString(font, "v_c", (int) (RX0 + 40 + 320 * (1.0 - 0.35) / 1.20 - 6), (int) ORB_SL_Y - 16, C_GRN, false);
+        g.drawString(font, "逃逸", (int) (RX0 + 40 + 320 * (1.414 - 0.35) / 1.20 - 8), (int) ORB_SL_Y - 16, C_RED, false);
+        g.drawString(font, "→ 拖动黄色滑块，改变横向速度 v / v_c（0.35 ~ 1.55）", (int) RX0 + 40, (int) ORB_SL_Y + 18, C_INK2, false);
+        btnBox(g, "圆轨道", RX0 + 28, 500, 84, 22, Math.abs(orbitX - 1.0) < 0.02);
+        btnBox(g, "椭圆", RX0 + 120, 500, 84, 22, Math.abs(orbitX - 0.72) < 0.02);
+        btnBox(g, "逃逸", RX0 + 212, 500, 84, 22, orbitX > 1.414);
+        g.drawString(font, "蓝色圆球＝天体，橙点＝你的飞船（靠近时明显更快）", (int) rx, 540, C_INK2, false);
+        g.drawString(font, "游戏内星图与电脑用同一套公式，并叠加真实星历与行星引力。", (int) rx, 554, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 3 章 Δv 与火箭方程
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final double[] DV_DRY = {30600, 11715, 6500};
+    private static final double[] DV_PROP = {683387, 77877, 10876};
+    private static final double[] DV_ISP = {316.0 * 1.68, 680.0, 1800.0};
+    private static final double[] DV_THRUST = {11600e3 * 2.5, 2399e3 * 4.5, 613800 * 1.4};
+    private static final String[] DV_NAME = {"一级", "二级", "返回器"};
+    private static final double G0 = 9.80665;
+
+    private double dvOf(int i, double fill, boolean hydrolox) {
+        double upper = 0;
+        for (int j = i + 1; j < 3; j++) {
+            upper += DV_DRY[j] + DV_PROP[j];
+        }
+        double m0 = DV_DRY[i] + DV_PROP[i] + upper;
+        double m1 = m0 - DV_PROP[i] * fill;
+        double isp = DV_ISP[i] * (hydrolox ? 1.30 : 1.0);
+        return isp * G0 * Math.log(m0 / m1);
+    }
+
+    private double dvBurnTime(int i, double fill, boolean hydrolox) {
+        double isp = DV_ISP[i] * (hydrolox ? 1.30 : 1.0);
+        double mdot = DV_THRUST[i] / (isp * G0);
+        return DV_PROP[i] * fill / mdot;
+    }
+
+    private void spreadDv(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "Δv：火箭的「路费」", x, y, 1.55f, C_INK);
+        y += 26;
+        y = para(g, "Δv（读作 delta-v）是火箭能改变自身速度多少，单位 m/s。变轨、加速、减速、转向、着陆……每一项操作都要花掉一部分 Δv。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        y = formula(g, "火箭方程  Δv = Isp × g0 × ln(m0 / m1)", x, y);
+        y = formula(g, "质量流率  dm/dt = F / (Isp × g0)", x, y);
+        y = formula(g, "点火时间  t = 推进剂质量 / ṁ", x, y);
+        y += 4;
+        y = para(g, "Isp 比冲（秒）：发动机「省油」程度，越大越省；g0 = 9.81 m/s²；m0 是点火前总质量，m1 是烧完后质量；F 是推力。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        y = heading(g, "为什么抛级能多出 Δv？", x, y);
+        y = para(g, "空箱子也是重量。把烧空的级（干重）和多余燃料箱扔掉，剩下的发动机推更轻的箭，ln(m0/m1) 变大，同样的发动机就能多给速度。所以电脑会按「角色」把富余的级尽早抛掉，而不是一口气烧干。",
+                x, y, 366, 12, C_INK);
+        y += 6;
+        y = heading(g, "Δv 都花在哪？", x, y);
+        y = bullet(g, "起飞爬升：克服重力 + 空气阻力 + 转向入轨（最贵，也最笨重）", x, y);
+        y = bullet(g, "转移注入：从停泊轨道加速飞向目标（最大的一笔）", x, y);
+        y = bullet(g, "中途修正：微调轨道，通常几十 m/s", x, y);
+        y = bullet(g, "捕获 / 离轨 / 着陆：减速进轨道、减速落下（真空也要反推）", x, y);
+        y = bullet(g, "返航：从目标表面/轨道回地球，再留再入修正余量", x, y);
+        y += 4;
+        y = para(g, "算例：Isp=300s，点火前 100t，烧完 60t → Δv = 300×9.81×ln(1.667) ≈ 1503 m/s。",
+                x, y, 366, 12, C_INK2);
+
+        // 右页：交互计算器
+        double rx = RX0 + 24;
+        bigTextLeft(g, "互动：Δv 计算器（质子号，真空）", rx, 122, 1.30f, C_INK);
+        for (int i = 0; i < 3; i++) {
+            btnBox(g, DV_NAME[i] + "  满装 " + Math.round(DV_DRY[i] / 1000) + "t/" + Math.round(DV_PROP[i] / 1000) + "t", RX0 + 26 + i * 96, 150, 88, 24, dvStage == i);
+        }
+        // 燃料切换按钮（实际用标签简写）
+        btnBox(g, "煤油 RP-1", RX0 + 26, 184, 142, 24, !dvHydrolox);
+        btnBox(g, "氢氧（真空 Isp×1.3）", RX0 + 176, 184, 142, 24, dvHydrolox);
+        double dv = dvOf(dvStage, dvFill, dvHydrolox);
+        double bt = dvBurnTime(dvStage, dvFill, dvHydrolox);
+        double upper = 0;
+        for (int j = dvStage + 1; j < 3; j++) upper += DV_DRY[j] + DV_PROP[j];
+        double m0 = DV_DRY[dvStage] + DV_PROP[dvStage] + upper;
+        double m1 = m0 - DV_PROP[dvStage] * dvFill;
+        double isp = DV_ISP[dvStage] * (dvHydrolox ? 1.30 : 1.0);
+        double mdot = DV_THRUST[dvStage] / (isp * G0);
+        // 大数字显示
+        panel(g, RX0 + 26, 218, 366, 62, 0x141B5FBF, 0xFF7FA6D8);
+        g.drawString(font, "本段可用 Δv", (int) RX0 + 38, 226, C_INK2, false);
+        bigTextLeft(g, String.format(Locale.ROOT, "%.0f m/s", dv), RX0 + 38, 240, 2.2f, C_ACC);
+        g.drawString(font, String.format(Locale.ROOT, "≈ %.2f km/s   ·   点火 %.0f 秒   ·   耗流 %.0f kg/s", dv / 1000, bt, mdot), (int) RX0 + 38, 270, C_INK2, false);
+        // 装载滑条
+        g.drawString(font, String.format(Locale.ROOT, "加注比例：%.0f%%（m0=%.1ft → m1=%.1ft，质量比 %.2f）", dvFill * 100, m0 / 1000, m1 / 1000, m0 / m1), (int) RX0 + 28, (int) DV_SL_Y - 16, C_INK, false);
+        drawSlider(g, DV_SL_X0, DV_SL_Y, DV_SL_X1 - DV_SL_X0, (dvFill - 0.15) / 0.85, C_ACC);
+        g.drawString(font, "← 拖动改变装载量（15%~100%）：推进剂越少，Δv 不是线性的！", (int) RX0 + 28, (int) DV_SL_Y + 18, C_INK2, false);
+        // 三段 Δv 条（满装对比）
+        double d1 = dvOf(0, 1, dvHydrolox), d2 = dvOf(1, 1, dvHydrolox), d3 = dvOf(2, 1, dvHydrolox);
+        double total = d1 + d2 + d3;
+        double by = 452, bw = 366;
+        g.drawString(font, String.format(Locale.ROOT, "整箭满装（%s）：%.0f m/s（≈%.1f km/s）", dvHydrolox ? "氢氧" : "煤油", total, total / 1000), (int) RX0 + 28, (int) (by - 18), C_INK, false);
+        double xx = RX0 + 26;
+        int[] cols = {0xFF1B5FBF, 0xFF587A62, 0xFFAD7A3A};
+        double[] ds = {d1, d2, d3};
+        for (int i = 0; i < 3; i++) {
+            double w = bw * ds[i] / total;
+            g.fill((int) xx, (int) by, (int) (xx + w), (int) (by + 22), cols[i]);
+            if (i == dvStage) {
+                outline(g, xx, by, w, 22, C_INK, 2);
+            }
+            String lb = DV_NAME[i] + " " + Math.round(ds[i] / 100) / 10.0 + "k";
+            if (w > 50) {
+                g.drawString(font, lb, (int) (xx + w / 2 - font.width(lb) / 2.0), (int) (by + 7), 0xFFFFFFFF, false);
+            }
+            xx += w;
+        }
+        g.drawString(font, "灰蓝＝一级入轨   绿＝二级转移   橙＝返回器（比例随燃料种类变化）", (int) RX0 + 28, (int) (by + 28), C_INK2, false);
+        g.drawString(font, "试试切换：氢氧让真空比冲 ×1.30，整箭 Δv 直接多约 30%。", (int) RX0 + 28, (int) (by + 42), C_INK2, false);
+        g.drawString(font, "注：游戏数值经过平衡（质子号一级比冲放大），这里用于演示算法。", (int) RX0 + 28, 552, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 4 章 从地面到外星的全流程
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] FLOW_STEPS = {
+            "① 起飞爬升", "② 入轨 200km", "③ 转移注入", "④ 中途修正", "⑤ 捕获 / 进轨", "⑥ 离轨 / 再入着陆", "⑦ 返航地球"
+    };
+    private static final String[] FLOW_DESC = {
+            "发动机全推力，程序自动压低速度、倾斜转弯（重力转弯），穿过最大动压区；逃逸塔在抛离前可用。",
+            "一级（及登月火箭二级）把速度抬到约 7.8 km/s、高度 200 km，转入圆轨道停泊。",
+            "选择目标（月球/火星/金星），在窗口对准后上面级点火加速，进入转移轨道。",
+            "滑行途中电脑安排小修正，把近点/落点误差压到最低；通常只需几十 m/s。",
+            "进入目标引力影响球后减速：有大气可借气动捕获再减速；真空天体靠反推进入环轨。",
+            "减速离轨，进入大气（地球/火星/金星）或真空反推（月球）。终端高度自动转入目标维度实机下降。",
+            "在目标轨道或表面选「返航」，注入返回地球；到地球再入，在 115/45km 附近抛掉多余级，返回舱伞降。"
+    };
+
+    private void spreadFlow(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "从地面到外星：七步", x, y, 1.55f, C_INK);
+        y += 26;
+        y = para(g, "不管去月球、火星还是金星，程序电脑都按同一条主线走。手操也建议对照这条线，知道自己在哪一步。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        for (int i = 0; i < FLOW_STEPS.length; i++) {
+            y = bulletBold(g, FLOW_STEPS[i], FLOW_DESC[i], x, y, 366);
+            y += 2;
+        }
+        y += 2;
+        y = heading(g, "虚空维度 vs 实体维度", x, y);
+        y = para(g, "深空和转移在「虚空维度」按真实轨道连续推进（可时间加速）；到达目标/地球后再转入星球维度由实体继续下降。转场高度：月球/火星等 1000m、金星 250m、地球 45km（卡门线 100km 起已在虚空烧蚀）。",
+                x, y, 366, 12, C_INK);
+        y += 6;
+        y = para(g, "地球 20km 以上入虚空（登月/质子号一致）；返回时同一套逻辑倒着走。", x, y, 366, 12, C_INK2);
+
+        // 右页：动画任务剖面
+        double rx = RX0 + 24;
+        bigTextLeft(g, "任务剖面（循环演示）", rx, 122, 1.35f, C_INK);
+        int step = (int) ((tAll / 2.2) % 7);
+        double cy = 372;
+        // 地球 & 目标
+        double eX = 588, mX = 850;
+        dot(g, eX, cy, 30, 0xFF44688F);
+        dot(g, eX - 8, cy - 8, 12, 0x55FFFFFF);
+        g.drawString(font, "地球", (int) eX - 12, (int) (cy + 34), C_INK2, false);
+        dot(g, mX, cy, 14, 0xFF9A6638);
+        dot(g, mX - 4, cy - 4, 5, 0x55FFFFFF);
+        g.drawString(font, "目标", (int) mX - 12, (int) (cy + 20), C_INK2, false);
+        // 停泊轨道（左）
+        ringE(g, eX, cy, 46, 30, C_ACC, 1.2);
+        // 转移轨道（大弧）
+        double[] px = new double[41], py = new double[41];
+        for (int i = 0; i <= 40; i++) {
+            double u = i / 40.0;
+            double xx = eX + 46 + (mX - eX - 46) * u;
+            double yy = cy - Math.sin(u * Math.PI) * 150 * (0.6 + 0.4 * u) - 6 * Math.sin(u * Math.PI * 2);
+            px[i] = xx; py[i] = yy;
+        }
+        for (int i = 0; i < 40; i++) {
+            seg(g, px[i], py[i], px[i + 1], py[i + 1], 0x99C8621A, 1.4);
+        }
+        // 捕获轨道（右）
+        ringE(g, mX, cy, 38, 24, 0xAA1B5FBF, 1.1);
+        // 飞船位置：按步
+        double sx, sy;
+        if (step == 0) { double u = (tAll / 2.2) % 1; sx = eX + 18 + u * 10; sy = cy - 4 - u * 44; }
+        else if (step == 1) { double a = tAll * 1.6; sx = eX + Math.cos(a) * 46; sy = cy - Math.sin(a) * 30; }
+        else if (step == 2 || step == 3 || step == 4) {
+            double u = step == 2 ? Mth.clamp((tAll % 2.2) / 2.2 * 1.6, 0, 1) : (step == 3 ? 0.45 + 0.1 * Math.sin(tAll * 3) : Mth.clamp(0.75 + ((tAll % 2.2) / 2.2) * 0.25, 0, 1));
+            int idx = Mth.clamp((int) Math.round(u * 40), 0, 40);
+            sx = px[idx]; sy = py[idx];
+        } else if (step == 5) { double u = ((tAll % 2.2) / 2.2); sx = mX - 38 + u * 30; sy = cy + 18 + u * 30; }
+        else { double u = ((tAll % 2.2) / 2.2); int idx = Mth.clamp(40 - (int) Math.round(u * 40), 0, 40); sx = px[idx]; sy = py[idx] - 8; }
+        dot(g, sx, sy, 4.5, C_ORA);
+        if (step == 0 || step == 2 || step == 5) {
+            double fa = tAll * 20;
+            dot(g, sx + Math.sin(fa) * 2, sy + 8, 3 + Math.sin(fa) * 1.2, 0x99FFB04A);
+        }
+        ring(g, sx, sy, 9, 9, 0x88BC5A16, 1);
+        // 步骤标签
+        g.drawString(font, "当前：" + FLOW_STEPS[step], (int) rx, 172, C_ACC, false);
+        // 底部步骤按钮（自动循环）
+        double by = 500;
+        for (int i = 0; i < 7; i++) {
+            boolean on = i == step;
+            g.fill((int) (RX0 + 22 + i * 48), (int) by, (int) (RX0 + 22 + i * 48 + 44), (int) (by + 20), on ? 0xFF1B5FBF : 0x181B5FBF);
+            outline(g, RX0 + 22 + i * 48, by, 44, 20, on ? C_INK : 0xFF9AB4D6, 1);
+            String lb = FLOW_STEPS[i].substring(0, 1);
+            g.drawString(font, lb, (int) (RX0 + 44 + i * 48 - font.width(lb) / 2.0), (int) (by + 6), on ? 0xFFFFFFFF : C_INK2, false);
+        }
+        g.drawString(font, FLOW_DESC[step], (int) rx, 530, C_INK, false);
+        // 换行说明（短）
+        para(g, "", rx, 552, 340, 11, C_INK2);
+        g.drawString(font, "每个程序都先算「够不够 Δv」；不够会直接拦截，不会让你飞到一半等死。", (int) rx, 560, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 5 章 霍曼转移与发射窗口
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] WIN_NAME = {"火星", "金星"};
+    private static final double[] WIN_R2 = {1.524, 0.723};       // AU
+    private static final double[] WIN_DAYS = {259.0, 146.0};     // 飞行天数
+    private static final double[] WIN_SYN = {780.0, 584.0};      // 会合周期（天）
+    private static final double[] WIN_PHASE = {44.0, -54.0};     // 理想相位（目标相对地球；负=目标在另一侧）
+    private static final double[] WIN_DV1 = {2.94, -2.50};       // km/s
+    private static final double[] WIN_DV2 = {2.66, -2.71};
+
+    private void spreadWindow(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "霍曼转移：最省油的两脚油门", x, y, 1.45f, C_INK);
+        y += 24;
+        y = para(g, "要让飞船从行星 A 到更远/更近的行星 B，最省 Δv 的经典做法是「半椭圆」：在 A 处加速一次进入椭圆，滑到远/近端再加速或减速一次，与 B 的圆轨道对接。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        y = formula(g, "a = (r1 + r2) / 2", x, y);
+        y = formula(g, "v_p = √(μ(2/r1 − 1/a))   v_a = √(μ(2/r2 − 1/a))", x, y);
+        y = formula(g, "Δv1 = v_p − v1     Δv2 = v2 − v_a", x, y);
+        y = formula(g, "飞行时间 t = π√(a³ / μ)  （半个周期）", x, y);
+        y += 4;
+        y = para(g, "以太阳 μ=1.327×10¹¹ km³/s²、地球公转 29.78 km/s 计算（理想共面圆轨道）：",
+                x, y, 366, 12, C_INK2);
+        y += 2;
+        // 表格
+        double ty = y;
+        String[][] rows = {
+                {"目标", "Δv1", "Δv2", "合计", "飞行", "相位"},
+                {"火星 1.52AU", "+2.94", "+2.66", "5.60", "259 天", "目标领先 44°"},
+                {"金星 0.72AU", "−2.50", "−2.71", "5.21", "146 天", "目标落后 54°"}
+        };
+        for (int i = 0; i < rows.length; i++) {
+            for (int j = 0; j < 6; j++) {
+                int col = i == 0 ? C_INK : C_INK2;
+                g.drawString(font, rows[i][j], (int) (x + j * 61), (int) (ty + i * 13), col, false);
+            }
+        }
+        seg(g, x, ty + 11, x + 366, ty + 11, C_LINE, 1);
+        y = ty + 44;
+        y = heading(g, "为什么需要发射窗口？", x, y);
+        y = para(g, "你在内圈跑得快，目标在外圈跑得慢。要让飞船到达时目标正好也在那个位置，出发时目标必须提前一个角度（相位角）。错过窗口就得等「会合周期」。",
+                x, y, 366, 12, C_INK);
+        y = formula(g, "理想相位 ≈ 180° − 360° × t / T目标", x, y);
+        y = formula(g, "会合周期 T会 = 1 / |1/T1 − 1/T2|", x, y);
+        y += 4;
+        y = para(g, "游戏内星图与电脑会按真实星历实时计算窗口；这里用简化圆轨道帮你理解「为什么」。",
+                x, y, 366, 12, C_INK2);
+
+        // 右页：互动窗口演示
+        double rx = RX0 + 24;
+        bigTextLeft(g, "互动：窗口偏差 → 要等多少天？", rx, 122, 1.30f, C_INK);
+        btnBox(g, "火星（259天）", RX0 + 30, 150, 100, 24, winTarget == 0);
+        btnBox(g, "金星（146天）", RX0 + 140, 150, 100, 24, winTarget == 1);
+        btnBox(g, "对齐窗口", RX0 + 290, 150, 108, 24, false);
+        double cx = 720, cy = 338;
+        double sunR = 15;
+        double r1px = 78, r2px = winTarget == 0 ? 142 : 48;
+        double drift = (winErr / 360.0) * 1.2 + tAll * 0.05;
+        double a1 = 0.6 + tAll * 0.16;
+        double a2 = a1 + Math.toRadians(WIN_PHASE[winTarget] + winErr);
+        // 太阳
+        dot(g, cx, cy, sunR, 0xFFC29A52);
+        dot(g, cx - 3, cy - 3, 5, 0x66FFFFFF);
+        ring(g, cx, cy, r1px, r1px, 0x553F7FD6, 1.0);
+        ring(g, cx, cy, r2px, r2px, 0x55C07A3A, 1.0);
+        // 转移椭圆（近日点在地球、远日点/近日点按目标）
+        double rT = (r1px + r2px) * 0.5;
+        ringE(g, cx + (r1px - rT), cy, rT, Math.sqrt(Math.max(0.0, rT * rT - Math.pow(rT - r1px + rT, 2) + Math.pow(rT - r1px, 2))), 0x99C8621A, 1.3);
+        // 地球与目标当前位置
+        double ex = cx + Math.cos(a1) * r1px, ey = cy - Math.sin(a1) * r1px;
+        double tx = cx + Math.cos(a2) * r2px, tgy = cy - Math.sin(a2) * r2px;
+        dot(g, ex, ey, 7, 0xFF44688F);
+        dot(g, tx, tgy, winTarget == 0 ? 8 : 6, winTarget == 0 ? 0xFF9A6638 : 0xFFB09254);
+        g.drawString(font, "地球", (int) ex - 10, (int) ey - 16, C_INK2, false);
+        g.drawString(font, WIN_NAME[winTarget], (int) tx - 10, (int) tgy - 17, C_INK2, false);
+        // 理想目标位置（虚线 + 空圈）
+        double idealA = a1 + Math.toRadians(WIN_PHASE[winTarget]);
+        double ix = cx + Math.cos(idealA) * r2px, iy = cy - Math.sin(idealA) * r2px;
+        ring(g, ix, iy, 9, 9, 0xCC1D7648, 1.4);
+        g.drawString(font, "理想", (int) ix + 10, (int) iy - 6, C_GRN, false);
+        // 飞船沿转移椭圆
+        double u = (tAll * 0.10) % 1.0;
+        double sa = Math.PI * u;
+        double sx = cx + (r1px - rT) + Math.cos(sa) * rT * (r2px >= r1px ? -1 : 1) * (r2px >= r1px ? -1 : 1);
+        // 简化：直接沿水平椭圆参数画
+        sx = cx + r1px + (r2px - r1px) * u - (r1px + r2px) * 0.0;
+        double sy = cy - Math.sin(u * Math.PI) * 26;
+        dot(g, sx, sy, 3.6, C_ORA);
+        // 读数
+        boolean open = Math.abs(winErr) < 7.0;
+        String st = open ? "√ 窗口打开，现在可以出发" : String.format(Locale.ROOT, "偏差 %.0f° → 还需等约 %.0f 天", winErr, Math.abs(winErr) / 360.0 * WIN_SYN[winTarget]);
+        panel(g, RX0 + 24, 434, 372, 54, open ? 0x181D7648 : 0x14AD3729, open ? 0xCC1D7648 : 0xCCAD3729);
+        g.drawString(font, st, (int) RX0 + 36, 442, open ? C_GRN : C_RED, false);
+        g.drawString(font, String.format(Locale.ROOT, "%s：Δv1 %+.2f，Δv2 %+.2f，合计 %.2f km/s · 飞行 %.0f 天 · 会合周期 %.0f 天",
+                WIN_NAME[winTarget], WIN_DV1[winTarget], WIN_DV2[winTarget],
+                Math.abs(WIN_DV1[winTarget]) + Math.abs(WIN_DV2[winTarget]), WIN_DAYS[winTarget], WIN_SYN[winTarget]),
+                (int) RX0 + 36, 458, C_INK, false);
+        g.drawString(font, String.format(Locale.ROOT, "当前相位（目标相对地球）：%.0f°   理想：%.0f°", WIN_PHASE[winTarget] + winErr, WIN_PHASE[winTarget]),
+                (int) RX0 + 36, 472, C_INK2, false);
+        g.drawString(font, "拖动滑条模拟「出发早了/晚了」；绿圈是目标应到的位置。", (int) RX0 + 36, 494, C_INK2, false);
+        drawSlider(g, WIN_SL_X0, WIN_SL_Y, WIN_SL_X1 - WIN_SL_X0, (winErr + 90) / 180.0, C_ACC);
+        g.drawString(font, "早到 −90°", (int) WIN_SL_X0, (int) WIN_SL_Y + 16, C_INK2, false);
+        g.drawString(font, "0（窗口）", (int) (WIN_SL_X0 + (WIN_SL_X1 - WIN_SL_X0) / 2 - 24), (int) WIN_SL_Y + 16, C_GRN, false);
+        g.drawString(font, "晚到 +90°", (int) WIN_SL_X1 - 40, (int) WIN_SL_Y + 16, C_INK2, false);
+        g.drawString(font, "返回/滑行时间可加速：电脑自动或手动按 . / , 调档。", (int) rx, 570, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 6 章 现有火箭
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void spreadRockets(GuiGraphics g) {
+        // 左页：质子号
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "质子号（三级，重型）", x, y, 1.45f, C_INK);
+        y += 24;
+        y = para(g, "目前的主力行星际火箭。煤油/氢氧通用，适合月球、火星、金星往返。必须安装 HV 级火箭电脑；可以安装对接机构与太阳能板。",
+                x, y, 366, 12, C_INK2);
+        y += 4;
+        // 三级表
+        String[][] rs = {
+                {"级", "干重", "推进剂", "真空Isp", "满装Δv"},
+                {"一级", "30.6t", "683.4t", "531s", "≈9.3km/s"},
+                {"二级", "11.7t", "77.9t", "680s", "≈8.3km/s"},
+                {"返回器", "6.5t", "10.9t", "1800s", "≈13.5km/s"}
+        };
+        double ty = y;
+        for (int i = 0; i < rs.length; i++) {
+            for (int j = 0; j < 5; j++) {
+                g.drawString(font, rs[i][j], (int) (x + j * 64), (int) (ty + i * 13), i == 0 ? C_INK : C_INK2, false);
+            }
+        }
+        seg(g, x, ty + 11, x + 340, ty + 11, C_LINE, 1);
+        y = ty + 48;
+        y = bullet(g, "整箭满装 Δv：煤油 ≈31.1 km/s；换氢氧 ≈40.4 km/s", x, y);
+        y = bullet(g, "程序分工：一级入轨 → 二级转移注入 → 三级/返回器捕获、离轨、着陆、送回地球", x, y);
+        y = bullet(g, "三级只送返回舱回地球：到大气层附近（≤115km）自动抛掉三级，返回舱单独再入伞降", x, y);
+        y = bullet(g, "抛级规则：按角色把富余的箱级尽早抛掉（氢氧富余多，真空效率高）", x, y);
+        y = bullet(g, "手动：任何阶段可抛三级变成「荷载段」；二级在转移注入后必须抛掉，不能带去目标星球", x, y);
+        y = bullet(g, "对接：质子号有对接口，虚空内按 G 对接/解除，T 交换燃料与电量；对接程序不主动抛级", x, y);
+        y = bullet(g, "在轨返航：已经在环轨上选返航＝直接返回注入/离轨再入，不再做表面起飞", x, y);
+        y += 4;
+        y = para(g, "外观变体：火星整流罩 / 金星整流罩两套载荷；逃逸塔抛离后自动换成无塔整箭模型。",
+                x, y, 366, 12, C_INK2);
+
+        // 右页：登月火箭
+        double rx = RX0 + 24;
+        bigTextLeft(g, "登月火箭（土星五号级，地月专精）", rx, 122, 1.35f, C_INK);
+        y = 150;
+        // 火箭剪影：质子号左、登月火箭右（画在右页两侧）
+        drawRocket(g, RX0 + 70, 360, 1.25, 0xFF3D5E86, 0xFFA9B8C8, tAll);
+        g.drawString(font, "质子号", (int) RX0 + 52, 498, C_INK2, false);
+        drawRocket(g, RX0 + 160, 352, 1.42, 0xFF454A52, 0xFFB4B8BC, tAll);
+        g.drawString(font, "登月火箭", (int) RX0 + 136, 512, C_INK2, false);
+        // 右侧规格文字
+        double tx = RX0 + 232;
+        int tyy = 158;
+        String[] bl = {
+                "一级：137t 干重 / 2150t 推进剂",
+                "      Isp 552/638s，满装≈11.8 km/s",
+                "      负责起飞→200km 入轨→地月注入",
+                "二级：40t / 170t，真空 Isp 500s",
+                "      捕获 0.82 + 下降 2.02 + 月面起飞 1.78",
+                "      + 返回地球 1.03 ≈ 5.7 km/s",
+                "返回舱：16t / 0.9t，Isp 620s",
+                "      末段修正≈0.3 km/s，开伞着陆",
+                "整箭满装 Δv ≈ 17.85 km/s",
+                "地月往返任务需求 ≈ 17.69 km/s（余量很紧！）",
+                "带逃逸塔；一级抛离后用 L 手动展开着陆腿",
+                "手动可分离：一级↔二级、二级↔驾驶舱",
+                "只能装 LV 级电脑（最远月球）。"
+        };
+        for (String s : bl) {
+            g.drawString(font, s, (int) tx, tyy, s.startsWith("一级") || s.startsWith("二级") || s.startsWith("返回舱") || s.startsWith("整箭") ? C_INK : C_INK2, false);
+            tyy += 13;
+        }
+        // 底部对比条
+        double by = 540;
+        g.drawString(font, "两型对比：", (int) rx, (int) by, C_INK, false);
+        g.fill((int) rx + 62, (int) by - 1, (int) rx + 150, (int) by + 9, 0xFF3D5E86);
+        g.drawString(font, "质子号：行星际 31.1/40.4", (int) rx + 156, (int) by, C_INK2, false);
+        g.fill((int) rx + 62, (int) by + 15, (int) rx + 128, (int) by + 25, 0xFF454A52);
+        g.drawString(font, "登月火箭：地月 17.85", (int) rx + 134, (int) by + 16, C_INK2, false);
+        g.drawString(font, "单位均为 km/s（煤油/氢氧满装，游戏平衡值）", (int) rx + 62, (int) by + 30, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 7 章 燃料与加注
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void spreadFuel(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "燃料：煤油 vs 氢氧", x, y, 1.55f, C_INK);
+        y += 26;
+        y = para(g, "目前两种燃料都能用同一枚火箭加注。区别很像「重卡柴油」和「高效氢燃料」：一个密度大、推力足；一个更轻、真空里更省。",
+                x, y, 366, 12, C_INK2);
+        y += 6;
+        // 煤油卡片
+        panel(g, x, y, 366, 78, C_PANEL, 0xFF8AA8D0);
+        g.drawString(font, "煤油 RP-1（unbound:rocket_fuel）", (int) x + 10, (int) y + 7, C_INK, false);
+        g.drawString(font, "1 桶 = 1000 mB = 1 个燃料槽单位，密度大、地面推力好。", (int) x + 10, (int) y + 22, C_INK2, false);
+        g.drawString(font, "海平面与真空比冲按发动机原值，不做加成。", (int) x + 10, (int) y + 36, C_INK2, false);
+        g.drawString(font, "适合：起飞级、上升段；或手头只有煤油时。", (int) x + 10, (int) y + 50, C_INK2, false);
+        y += 86;
+        panel(g, x, y, 366, 92, 0x141D7648, 0xFF7BB898);
+        g.drawString(font, "氢氧 Hydrolox（kubejs:hydrolox）", (int) x + 10, (int) y + 7, C_INK, false);
+        g.drawString(font, "真空比冲 ×1.30（+30%）；海平面不加成（按海平面 Isp 算）。", (int) x + 10, (int) y + 22, C_INK2, false);
+        g.drawString(font, "上面级/转移段收益最大：同一枚质子号整箭 Δv 约 31.1→40.4 km/s。", (int) x + 10, (int) y + 36, C_INK, false);
+        g.drawString(font, "代价：制造成本更高（高级电解分离器 + 化学反应釜）。", (int) x + 10, (int) y + 50, C_INK2, false);
+        g.drawString(font, "适合：火星/金星往返、需要余量的远航。", (int) x + 10, (int) y + 64, C_INK2, false);
+        y += 100;
+        y = heading(g, "加注与携带", x, y);
+        y = bullet(g, "地面：火箭核心方块有燃料槽，每槽 1 桶（1000mB）；少装 1 槽少 1/槽数 的总 Δv。", x, y);
+        y = bullet(g, "灌装机：给「火箭燃料加注器」装燃料（容量 30 B = 30,000 mB）。", x, y);
+        y = bullet(g, "飞行中：EVA 出舱后手持加注器，靠近火箭并面向箭体右键加注。", x, y);
+        y = bullet(g, "注意：电脑满装只按当前加注量算 Δv，不够会用红字拦截程序。", x, y);
+
+        // 右页：对比图
+        double rx = RX0 + 24;
+        bigTextLeft(g, "同一枚质子号：燃料对比", rx, 122, 1.35f, C_INK);
+        double dk = dvOf(0, 1, false) + dvOf(1, 1, false) + dvOf(2, 1, false);
+        double dh = dvOf(0, 1, true) + dvOf(1, 1, true) + dvOf(2, 1, true);
+        double bx = RX0 + 150, bw = 300;
+        double y1 = 180, y2 = 250;
+        g.drawString(font, "煤油", (int) RX0 + 70, (int) y1 + 8, C_INK, false);
+        g.fill((int) bx, (int) y1, (int) (bx + bw * 0.77), (int) (y1 + 24), 0xFF44688F);
+        g.drawString(font, String.format(Locale.ROOT, "%.1f km/s", dk / 1000), (int) (bx + bw * 0.77 + 6), (int) y1 + 8, C_INK, false);
+        g.drawString(font, "氢氧", (int) RX0 + 70, (int) y2 + 8, C_INK, false);
+        g.fill((int) bx, (int) y2, (int) (bx + bw), (int) (y2 + 24), 0xFF587A62);
+        g.drawString(font, String.format(Locale.ROOT, "%.1f km/s (+%.0f%%)", dh / 1000, (dh / dk - 1) * 100), (int) (bx + bw + 6), (int) y2 + 8, C_GRN, false);
+        // 分段对比条
+        g.drawString(font, "分阶段（满装，真空）：", (int) rx, 296, C_INK, false);
+        double[] kk = {dvOf(0, 1, false), dvOf(1, 1, false), dvOf(2, 1, false)};
+        double[] hh = {dvOf(0, 1, true), dvOf(1, 1, true), dvOf(2, 1, true)};
+        String[] nm = {"一级", "二级", "返回器"};
+        for (int i = 0; i < 3; i++) {
+            double yy = 318 + i * 42;
+            g.drawString(font, nm[i], (int) rx, (int) yy + 6, C_INK2, false);
+            g.fill((int) (rx + 46), (int) yy, (int) (rx + 46 + 220 * kk[i] / 14500), (int) (yy + 9), 0xFF44688F);
+            g.fill((int) (rx + 46), (int) (yy + 12), (int) (rx + 46 + 220 * hh[i] / 14500), (int) (yy + 21), 0xFF587A62);
+            g.drawString(font, String.format(Locale.ROOT, "煤油 %.2f  /  氢氧 %.2f km/s", kk[i] / 1000, hh[i] / 1000), (int) (rx + 272), (int) yy + 4, C_INK2, false);
+        }
+        // 耗流公式
+        double mdotK = DV_THRUST[0] / (DV_ISP[0] * G0);
+        double mdotH = DV_THRUST[0] / (DV_ISP[0] * 1.3 * G0);
+        g.drawString(font, "同样推力下，氢氧每秒少烧约 23% 的推进剂（但装载质量不变，烧得更久）：", (int) rx, 460, C_INK2, false);
+        g.drawString(font, String.format(Locale.ROOT, "一级：煤油 ≈%.0f kg/s → 氢氧 ≈%.0f kg/s（F = Isp·g0·dm/dt）", mdotK, mdotH), (int) rx, 474, C_INK, false);
+        // 油量动画罐
+        drawTank(g, RX0 + 60, 500, 34, 62, 0xFF44688F, frac((tAll * 0.18) % 1.0), "煤油");
+        drawTank(g, RX0 + 150, 500, 34, 62, 0xFF587A62, frac((tAll * 0.18) % 1.0 + 0.15), "氢氧");
+        g.drawString(font, "燃料越满，Δv 增长越小（对数）——别用「多装一点」硬凑远航，", (int) RX0 + 210, 518, C_INK, false);
+        g.drawString(font, "升级发动机比冲 / 抛掉空级，才是更有效的手段。", (int) RX0 + 210, 532, C_INK, false);
+        g.drawString(font, "EVA 加注：手持加注器靠近火箭，面向箭体右键。", (int) RX0 + 210, 554, C_INK2, false);
+    }
+
+    private void drawTank(GuiGraphics g, double x, double y, double w, double h, int col, double fill, String label) {
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), 0x22102040);
+        outline(g, x, y, w, h, C_INK, 1);
+        double fh = h * Mth.clamp(fill, 0, 1);
+        vgrad(g, x + 2, y + h - fh, x + w - 2, y + h - 2, lighten(col, 0.35), darken(col, 0.25), 6);
+        g.drawString(font, label, (int) (x + w / 2 - font.width(label) / 2.0), (int) (y + h + 5), C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 8 章 手操 HUD 图解
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] HUD_TITLE = {"分级 / Δv 卡", "油门条", "姿态球", "任务钟 / 高度 / 速度", "轨道椭圆图", "伞 / 热盾 / 温度", "撞击 / 节点 / 窗口", "模式 / 倾角 / 偏心率"};
+    private static final String[] HUD_DESC = {
+            "左侧竖排每一级的干重、推进剂条与「本段 Δv」。烧完/抛掉的级变暗或消失。",
+            "当前油门 0~100%；Z 加油门、X 收油门。空隙表示自动节流（如最大动压、节点点火）。",
+            "中间偏右的蓝/褐半球是姿态球（导航球）：蓝=天顶，褐=地面，中间白线是地平线；顶上的绿色数字是速度，N 键切换「地面/轨道」速度参考系。",
+            "右上/任务钟显示任务时间 T+；右侧高度带与垂直速度柱让你知道离地面/天体多高、是在上升还是下坠。",
+            "右侧轨道椭圆：Ap 远心点、Pe 近心点、小亮点是你的位置。绿色=闭合轨道，琥珀=亚轨道/会相撞，虚/开线=逃逸。",
+            "返回舱伞、防热大底与温度三条图标能量条：伞只能用一次（P），热盾会在再入时消耗，温度过高会损毁。",
+            "撞击倒计时（红）表示按当前轨道会撞上；节点（琥珀）显示 T-倒计时与剩余 Δv；没有节点时显示窗口倒计时。",
+            "底部「手动 / 自动 / 电脑」徽标：知道是谁在开车。下面两条刻度是轨道倾角 i 与偏心率 e。"
+    };
+
+    private void spreadManualHud(GuiGraphics g) {
+        // 左页：模拟 HUD + 热点
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "手操 HUD 图解", x, y, 1.55f, C_INK);
+        double hx = LX0 + 24, hy = 156, hw = 366, hh = 206;
+        // 画简易 HUD 外形
+        panel(g, hx, hy, hw, hh, 0xE610161D, 0xFF3C4A58);
+        // 顶部电脑条
+        g.fill((int) hx + 6, (int) hy + 5, (int) (hx + hw - 6), (int) hy + 26, 0xFF0C1118);
+        outline(g, hx + 6, hy + 5, hw - 12, 21, 0xFF42566A, 1);
+        g.drawString(font, "火箭电脑 / 模式", (int) hx + 12, (int) hy + 11, 0xFF9AA7B8, false);
+        // 左侧分级卡
+        g.fill((int) hx + 6, (int) hy + 30, (int) hx + 92, (int) (hy + hh - 6), 0xFF0C1118);
+        outline(g, hx + 6, hy + 30, 86, hh - 36, 0xFF33414F, 1);
+        g.drawString(font, "Δv 分级", (int) hx + 12, (int) hy + 35, 0xFFB58A3C, false);
+        for (int i = 0; i < 3; i++) {
+            double sy = hy + 50 + i * 34;
+            g.fill((int) hx + 10, (int) sy, (int) hx + 88, (int) sy + 28, 0xFF141F2A);
+            outline(g, hx + 10, sy, 78, 28, 0xFF33414F, 1);
+            g.drawString(font, "第" + (i + 1) + "级", (int) hx + 14, (int) sy + 4, 0xFFD6E2F0, false);
+            g.fill((int) hx + 40, (int) sy + 6, (int) hx + 84, (int) sy + 10, 0xFF6F8A4A);
+            g.drawString(font, String.format(Locale.ROOT, "%.1fk", 9.3 - i * 3.0), (int) hx + 14, (int) sy + 15, 0xFF6F8A4A, false);
+        }
+        // 油门条
+        g.fill((int) hx + 98, (int) hy + 32, (int) hx + 112, (int) (hy + hh - 26), 0xFF0C1118);
+        outline(g, hx + 98, hy + 32, 14, hh - 58, 0xFF33414F, 1);
+        double th = 0.45 + 0.35 * Math.sin(tAll * 0.9);
+        g.fill((int) hx + 100, (int) (hy + hh - 10 - (hh - 58) * th) + 3, (int) hx + 110, (int) (hy + hh - 29), 0xFF6F8A4A);
+        g.drawString(font, "油门", (int) hx + 96, (int) (hy + hh - 22), 0xFF9AA7B8, false);
+        // 导航球
+        double ncx = hx + 172, ncy = hy + 78, nr = 34;
+        dot(g, ncx, ncy, nr, 0xFF456A92);
+        dot(g, ncx, ncy + 2, nr - 2, 0xFF9C7B4E);
+        // 上半覆盖：画成上半蓝下半褐
+        g.fill((int) (ncx - nr), (int) (ncy - nr + 5), (int) (ncx + nr), (int) ncy - 2, 0xFF456A92);
+        g.fill((int) (ncx - nr), (int) ncy + 2, (int) (ncx + nr), (int) (ncy + nr - 5), 0xFF9C7B4E);
+        g.fill((int) (ncx - nr + 4), (int) ncy - 1, (int) (ncx + nr - 4), (int) ncy + 2, 0xFFF2F5F8);
+        outline(g, ncx - nr, ncy - nr, nr * 2, nr * 2, 0xFFD6E2F0, 1);
+        g.drawString(font, "1.63", (int) ncx - 10, (int) (ncy - nr - 13), 0xFF6F8A4A, false);
+        // 右侧仪器面板
+        g.fill((int) hx + 232, (int) hy + 30, (int) (hx + hw - 6), (int) (hy + hh - 6), 0xFF0C1118);
+        outline(g, hx + 232, hy + 30, hw - 238, hh - 36, 0xFF33414F, 1);
+        g.drawString(font, "T+ 00:04:12", (int) hx + 238, (int) hy + 36, 0xFFF2F5F8, false);
+        // 轨道图
+        ringE(g, hx + 300, hy + 110, 42, 26, 0xFF6F8A4A, 1.3);
+        dot(g, hx + 300, hy + 110, 10, 0xFF4A6E96);
+        dot(g, hx + 334, hy + 104, 3.2, 0xFFB58A3C);
+        g.drawString(font, "Ap", (int) hx + 290, (int) hy + 80, 0xFF9AA7B8, false);
+        g.drawString(font, "Pe", (int) hx + 258, (int) hy + 86, 0xFF9AA7B8, false);
+        // 撞击/节点芯片
+        g.fill((int) hx + 238, (int) hy + 148, (int) (hx + hw - 12), (int) hy + 162, 0xFF131C25);
+        outline(g, hx + 238, hy + 148, hw - 250, 14, 0xFF33414F, 1);
+        g.drawString(font, "T-02:10  节点 Δv 850", (int) hx + 244, (int) hy + 151, 0xFFB58A3C, false);
+        // 底部模式徽标
+        g.fill((int) hx + 238, (int) hy + 168, (int) hx + 290, (int) hy + 182, 0xFF131C25);
+        outline(g, hx + 238, hy + 168, 52, 14, 0xFF6F8A4A, 1);
+        g.drawString(font, "手动", (int) hx + 250, (int) hy + 171, 0xFF6F8A4A, false);
+        // 热点圈
+        double[][] hot = {{50, 62}, {73, 100}, {128, 56}, {190, 48}, {186, 72}, {180, 130}, {186, 128}, {160, 150}};
+        // 热点坐标（HUD 内局部）
+        double[][] hp = {{hx + 52, hy + 44}, {hx + 104, hy + 120}, {hx + 172, hy + 78}, {hx + 294, hy + 40},
+                {hx + 300, hy + 110}, {hx + 190, hy + 180}, {hx + 290, hy + 152}, {hx + 290, hy + 175}};
+        for (int i = 0; i < hp.length; i++) {
+            boolean on = hudHot == i + 1;
+            boolean hov = Math.hypot(mvx - hp[i][0], mvy - hp[i][1]) < 11;
+            dot(g, hp[i][0], hp[i][1], on || hov ? 8 : 6.5, on ? 0xFFB58A3C : (hov ? 0xFFE0C68C : 0xFF1B5FBF));
+            ring(g, hp[i][0], hp[i][1], 9, 9, 0xFFF2F5F8, 1);
+            String num = String.valueOf(i + 1);
+            g.drawString(font, num, (int) (hp[i][0] - font.width(num) / 2.0), (int) (hp[i][1] - 4), 0xFFFFFFFF, false);
+        }
+        // 热点说明
+        int hi = Mth.clamp(hudHot, 1, 8) - 1;
+        panel(g, LX0 + 24, 374, 366, 64, C_PANEL, 0xFF8AA8D0);
+        g.drawString(font, "热点 " + (hi + 1) + "：" + HUD_TITLE[hi], (int) LX0 + 34, 381, C_ACC, false);
+        para(g, HUD_DESC[hi], LX0 + 34, 395, 346, 11, C_INK);
+        g.drawString(font, "把鼠标移到左图 1~8 号圆点（或点击），这里会解释它。", (int) LX0 + 26, 444, C_INK2, false);
+        // 下方：速度模式与提示
+        double y2 = 462;
+        y2 = heading(g, "读数小抄", LX0 + 24, y2);
+        y2 = bullet(g, "绿色＝可用 / 正常，琥珀＝警告 / 节点，红色＝危险 / 撞击 / 中断", LX0 + 24, y2);
+        y2 = bullet(g, "T+ 是任务经过时间（不是现实时间，加速时也按任务秒走）", LX0 + 24, y2);
+        y2 = bullet(g, "N 键切换速度参考系：地面相对（SURF）↔ 轨道惯性（ORB）", LX0 + 24, y2);
+        g.drawString(font, "进度条/能量条：伞只能用一次，热盾会被再入烧蚀，温度过高会损坏结构。", (int) LX0 + 24, 538, C_INK2, false);
+        g.drawString(font, "屏幕里所有面板都跟随真实飞行数据；EVA 时自动切回原版 HUD。", (int) LX0 + 24, 552, C_INK2, false);
+
+        // 右页：按键表
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "手操按键（驾驶位）", rx, ry, 1.40f, C_INK);
+        ry += 24;
+        String[][] keys = {
+                {"W / S", "低头 / 抬头（俯仰）"}, {"A / D", "左 / 右偏航"},
+                {"Z / X", "油门 + / −（每 tick 2%，约 2 秒满）"}, {"空格", "分级：抛离下一级"},
+                {"C", "自动驾驶 AP 开关（待机或手动时）"}, {"L", "手动展开着陆腿（登月火箭）"},
+                {"P", "返回舱开伞（只能用一次）"}, {"G", "对接 / 解除对接（质子号）"},
+                {"T", "已对接时交换燃料与电量"}, {". / ,", "虚空时间加速 升档 / 降档"},
+                {"N", "切换速度参考：地面 ↔ 轨道"}, {"F5", "切换视角（第一/第三人称）"},
+                {"M", "打开 / 关闭星图"}, {"Shift×2", "太空/外星 EVA 离舱（两下）"},
+                {"T 或 /", "虚空聊天 / 指令（驾驶位时）"}, {"Esc / ×", "关闭手册或界面"}
+        };
+        for (int i = 0; i < keys.length; i++) {
+            int col = i % 2;
+            int row = i / 2;
+            double kx = rx + col * 188;
+            double ky = ry + row * 24;
+            keycap(g, keys[i][0], kx, ky, 0xFF3D5F86);
+            g.drawString(font, keys[i][1], (int) (kx + 52), (int) (ky + 5), C_INK2, false);
+        }
+        double ny = ry + 8 * 24 + 10;
+        ny = heading(g, "手操要点", rx, ny);
+        ny = bullet(g, "起飞：Z 把油门推到 100%，速度上来后用自己的判断或 C 让 AP 带你入轨；速度矢量跟住导航球中心（顺行）。", rx, ny);
+        ny = bullet(g, "大气层内：抬头过猛会失速/散架；速度过高+动压低时注意温度条。", rx, ny);
+        ny = bullet(g, "真空：先转到要去的方向再点火；没对准不要开油门（废 Δv）。", rx, ny);
+        ny = bullet(g, "着陆：先减速到接近 0 垂直速度，展开着陆腿（L），再慢慢放下；别横着砸地。", rx, ny);
+        ny = bullet(g, "手操没有程序保护：撞地就是撞地；拿不准就用电脑或先存档。", rx, ny);
+        g.drawString(font, "（虚空内 WASD 只控制火箭俯仰/偏航，镜头用鼠标；R 回正视角）", (int) rx, 566, C_INK2, false);
+    }
+
+    private int hudHotAt(double vx, double vy) {
+        if (spread != 8) {
+            return -1;
+        }
+        double hx = LX0 + 24, hy = 156;
+        double[][] hp = {{hx + 52, hy + 44}, {hx + 104, hy + 120}, {hx + 172, hy + 78}, {hx + 294, hy + 40},
+                {hx + 300, hy + 110}, {hx + 190, hy + 180}, {hx + 290, hy + 152}, {hx + 290, hy + 175}};
+        for (int i = 0; i < hp.length; i++) {
+            if (Math.hypot(vx - hp[i][0], vy - hp[i][1]) <= 12) {
+                return i + 1;
+            }
+        }
+        return -1;
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 9 章 电脑程序 HUD
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] COMP_KEY = {"1 入轨", "2 坐标", "3 星球", "4 起点", "5 星图", "6 执行/停止", "7 返航"};
+    private static final String[] COMP_DESC = {
+            "「入轨」：从当前地面起飞，把飞船送上环地球 200 km 圆轨道。程序会自动控制油门、转向、抛级。",
+            "「坐标」：指定目标经纬度，让飞船从轨道降落（或起飞后飞往）那个坐标。按 2 后会打开星图，在地球表面点选位置。",
+            "「星球」：选择月球、火星、金星等目标天体（按 3 打开星图点星球，或直接点 HUD 上的程序灶）。",
+            "「起点」：不重新起飞，直接从当前轨道状态开始执行程序（例如你已手动入轨，想让电脑接管后续）。",
+            "「星图」：打开星图选择目标（星球 / 坐标 / 另一架玩家飞行器作为对接目标）。",
+            "「执行 / 停止」：开始运行当前选定的程序；运行中再按即停止并退回待机（红色警告时=停止）。",
+            "「返航」：选择返航地球程序：在目标天体表面/轨道起飞 → 注入 → 地球再入着陆。已在环轨时直接返回注入，不再做表面起飞。"
+    };
+
+    private void spreadComputer(GuiGraphics g) {
+        // 左页：模拟电脑 HUD + 键帽
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "程序电脑 HUD 图解", x, y, 1.50f, C_INK);
+        double px = LX0 + 24, py = 156, pw = 366, ph = 156;
+        panel(g, px, py, pw, ph, 0xE60C1118, 0xFF42566A);
+        g.drawString(font, "火箭电脑", (int) px + 10, (int) py + 8, 0xFFF2F5F8, false);
+        g.fill((int) (px + pw - 76), (int) py + 5, (int) (px + pw - 8), (int) py + 19, 0x5533AA55);
+        outline(g, px + pw - 76, py + 5, 68, 14, 0xFF6F8A4A, 1);
+        g.drawString(font, "自动运行中", (int) (px + pw - 71), (int) py + 8, 0xFF6F8A4A, false);
+        // 任务瓦片
+        String[] tiles = {"入轨", "坐标", "星球", "对接", "返航"};
+        for (int i = 0; i < 5; i++) {
+            double tx = px + 8 + i * 42, ty = py + 24;
+            boolean on = i == 0;
+            g.fill((int) tx, (int) ty, (int) tx + 38, (int) ty + 30, on ? 0xFF12303A : 0xFF18212B);
+            outline(g, tx, ty, 38, 30, on ? 0xFF8FB4C2 : 0xFF33414F, 1);
+            g.drawString(font, tiles[i], (int) (tx + 19 - font.width(tiles[i]) / 2.0), (int) ty + 18, on ? 0xFFF2F5F8 : 0xFF7D8C9C, false);
+        }
+        // 6 步时间线
+        double tlX = px + 224, tlY = py + 40, step = 25;
+        g.fill((int) tlX, (int) tlY, (int) (tlX + step * 5), (int) tlY + 1, 0xFF243240);
+        int lit = (int) ((tAll / 0.7) % 6) + 1;
+        for (int i = 0; i < 6; i++) {
+            double nx = tlX + i * step;
+            boolean done = i < lit;
+            dot(g, nx, tlY, 6, done ? 0x553FA82A : 0xFF18222C);
+            ring(g, nx, tlY, 6, 6, done ? (i == lit - 1 ? 0xFFB58A3C : 0xFF3FA82A) : 0xFF33414F, 1);
+            if (done) dot(g, nx, tlY, 2, i == lit - 1 ? 0xFFB58A3C : 0xFF6F8A4A);
+        }
+        String[] steps = {"① 起飞", "② 入轨", "③ 等窗口", "④ 转移", "⑤ 捕获", "⑥ 离轨"};
+        g.drawString(font, steps[Math.min(lit - 1, 5)], (int) (tlX + 58), (int) tlY + 12, 0xFF8FB4C2, false);
+        g.drawString(font, "自动运行中：入轨 200 km … 等待转移窗口", (int) px + 8, (int) py + 62, 0xFF6F8A4A, false);
+        // 电池 + 太阳能
+        g.fill((int) px + 8, (int) py + 78, (int) px + 34, (int) py + 90, 0xFF18232D);
+        outline(g, px + 8, py + 78, 26, 12, 0xFF6F8A4A, 1);
+        g.fill((int) px + 10, (int) py + 80, (int) px + 26, (int) py + 88, 0xFF6F8A4A);
+        g.drawString(font, "电量 76.4%   太阳能展开·充电中（仅质子号）", (int) px + 42, (int) py + 81, 0xFF9AA7B8, false);
+        // 数字键帽（可点）
+        for (int i = 0; i < 7; i++) {
+            boolean on = compKey == i;
+            int kx = (int) LX0 + 28 + i * 50, ky = 500;
+            g.fill(kx, ky, kx + 44, ky + 26, on ? 0xFF2E4C6E : 0xFF132A4E);
+            outline(g, kx, ky, 44, 26, on ? 0xFFE0C68C : 0xFF5F86C4, 1);
+            String s = String.valueOf(i + 1);
+            g.drawString(font, s, kx + 22 - font.width(s) / 2, ky + 3, 0xFFE0C68C, false);
+            String lb = COMP_KEY[i].substring(2);
+            g.drawString(font, lb, kx + 22 - font.width(lb) / 2, ky + 14, 0xFFEAF3FF, false);
+        }
+        // 键说明
+        panel(g, LX0 + 24, 534, 366, 46, C_PANEL, 0xFF8AA8D0);
+        g.drawString(font, COMP_KEY[Mth.clamp(compKey, 0, 6)], (int) LX0 + 34, 540, C_ACC, false);
+        para(g, COMP_DESC[Mth.clamp(compKey, 0, 6)], LX0 + 34, 552, 346, 11, C_INK);
+        g.drawString(font, "点击左图 1~7 号键帽，查看每个键的作用（键盘上按数字键效果相同）。", (int) LX0 + 24, 488, C_INK2, false);
+        // 程序状态色
+        g.drawString(font, "状态徽标：待机(琥珀) · 自动运行中(青) · 完成(绿) · 容量不足/无法执行/失败/燃料中断(红)", (int) x, 478, C_INK2, false);
+        g.drawString(font, "电脑运行会耗电（逐格下降）；电量不够会中断，请带电池/太阳能。", (int) x, 464, C_INK2, false);
+
+        // 右页：程序规则
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "电脑自动程序：规则与分工", rx, ry, 1.35f, C_INK);
+        ry += 24;
+        ry = heading(g, "选程序 → 选目标 → 执行", rx, ry);
+        ry = bullet(g, "按键 1 入轨 / 2 坐标 / 3 星球 / 4 起点 / 5 星图 / 6 执行·停止 / 7 返航", rx, ry);
+        ry = bullet(g, "按 2、3、5 会自动打开星图：点星球=选目的地；点地球表面=选坐标点；点其他玩家飞行器=选对接目标。", rx, ry);
+        ry = bullet(g, "选好后按 6 「执行」。程序运行中再按 6 或对应键可停止；红色状态=程序已中断。", rx, ry);
+        ry += 4;
+        ry = heading(g, "Δv 随机应变", rx, ry);
+        ry = para(g, "程序先算「这次任务总共要多少 Δv」，再和你实际加注量比：不够就红字拦截，不会起飞。氢氧真空比冲高，富余的箱级会被尽早抛掉减重；对接程序不主动抛级，烧完为止。",
+                rx, ry, 366, 12, C_INK2);
+        ry += 4;
+        ry = heading(g, "每个程序都能完成目标", rx, ry);
+        ry = bullet(g, "月球：入轨 → 转移 → 捕获 → 离轨 → 动力下降；返回：月面起飞 → 注入 → 地球再入。", rx, ry);
+        ry = bullet(g, "火星/金星：入轨 → 转移 → 中途修正 → 捕获 → 离轨 → 大气再入（金星更久）→ 动力下降软着陆。", rx, ry);
+        ry = bullet(g, "质子号：三级负责捕获、离轨、着陆与送回地球；到地球大气层附近抛三级，返回舱单独再入伞降。三级也可手动抛成荷载段。", rx, ry);
+        ry = bullet(g, "登月火箭：一级入轨+注入；二级捕获/下降/月面起飞/返回；返回舱末段修正+开伞。手动可分级（一级↔二级、二级↔驾驶舱）。", rx, ry);
+        ry += 4;
+        ry = heading(g, "出问题时", rx, ry);
+        ry = bullet(g, "红色「燃料中断 / 容量不足」：程序退回手动。检查剩余 Δv、加注燃料或换氢氧。", rx, ry);
+        ry = bullet(g, "程序停止后：C 开自动驾驶或直接手操；仍可按 6 重新执行。", rx, ry);
+        ry = bullet(g, "离开座位或 EVA 会立即熄火并解除电脑；先回到驾驶位再继续。", rx, ry);
+        g.drawString(font, "想手动开？只要电脑处于待机（没按 6 执行），手动键一直有效。", (int) rx, 566, C_ACC);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 10 章 部件百科
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final int COMP_COUNT = 10;
+    private static final String[] PART_NAME = {"逃逸塔", "整流罩", "分级 / 发动机", "返回舱 / 荷载段", "火箭电脑", "着陆腿", "降落伞", "热盾 / RCS", "对接机构 / 太阳能", "燃料罐 / 加注器"};
+    private static final String[] PART_DESC = {
+            "逃逸塔：安装在载人火箭顶端。发射台或上升段（逃逸塔尚未抛离前）紧急情况下带着乘员舱迅速脱离；正常飞行中会按程序抛掉，抛离后实体自动换成「无塔整箭」模型（不重新建箭）。",
+            "整流罩：包住卫星/飞船载荷，穿过大气层时挡气流与热量。大气稀薄后与一级一起抛掉；火星/金星载荷有各自变体，但侧面与正面同一套材质、八边形封底完整。",
+            "分级 / 发动机：每级自带干重、推进剂与发动机。真空比冲决定太空里多省、海平面比冲决定起飞推力。分级＝把烧完或「富余」的级抛掉减重（空格键，电脑也会自动抛）。",
+            "返回舱 / 荷载段：乘员与货物的家。再入时靠防热大底迎风；返回舱有降落伞（P，仅一次）。质子号三级被抛离后，剩下的就是「荷载段」。",
+            "火箭电脑：LV 级只能给登月火箭用（最远月球）；HV 级给质子号用（月球/火星/金星）。选程序、解算 Δv、自动点火、抛级、再入、着陆。运行耗电；未执行时就是待机，可自由手动。",
+            "着陆腿：登月火箭二级/着陆段用。程序自动展开；手操时按 L 展开。落地前务必确认已展开，否则倾倒=任务失败。",
+            "降落伞：返回舱在大气层（地球/火星/金星）低空打开，只能开一次。开伞高度太低/垂直速度过大都会摔坏；程序会在 2000m 以下自动开伞。",
+            "热盾 / RCS：热盾用防热大底抵抗再入烧蚀；RCS 是姿态小推力，自动调姿、节点点火对准都靠它。再入时箭尖朝向相对来流反方向（底部迎风）。",
+            "对接机构 / 太阳能：质子号可在虚空与另一架飞行器对接（G），交换燃料与电量（T）；太阳能板在展开时给电池充电（需阳光），没电时优先收起/ conserve。",
+            "燃料罐 / 加注器：燃料罐是各级推进剂（煤油或氢氧，1 槽=1000mB）。加注器容量 30 B；灌装机装填，地面或 EVA 右键火箭加注。少装一槽，总 Δv 就少 1/槽数。"
+    };
+
+    private void spreadParts(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "部件百科", x, y, 1.55f, C_INK);
+        g.drawString(font, "点击左侧卡片查看说明", (int) LX0 + 24, 146, C_INK2, false);
+        for (int i = 0; i < COMP_COUNT; i++) {
+            int cx = i % 2, cy = i / 2;
+            double px = LX0 + 22 + cx * 190, py = 166 + cy * 56;
+            boolean on = compCard == i;
+            boolean hov = in(mvx, mvy, px, py, 180, 50);
+            g.fill((int) px, (int) py, (int) (px + 180), (int) (py + 50), on ? 0x2A1B5FBF : (hov ? 0x1A1B5FBF : 0x0D000000));
+            outline(g, px, py, 180, 50, on ? C_ACC : C_LINE, on ? 2 : 1);
+            // 小图标
+            drawPartIcon(g, i, px + 24, py + 25);
+            g.drawString(font, PART_NAME[i], (int) px + 46, (int) py + 9, on ? C_ACC : C_INK, false);
+            String num = "0" + (i + 1);
+            g.drawString(font, num, (int) px + 46, (int) py + 25, C_INK2, false);
+            String shortD = switch (i) {
+                case 0 -> "紧急逃生"; case 1 -> "保护载荷"; case 2 -> "推力与抛级"; case 3 -> "乘员/货物"; case 4 -> "自动驾驶";
+                case 5 -> "L 展开"; case 6 -> "P 开伞一次"; case 7 -> "再入与姿态"; case 8 -> "G 对接 / T 交换"; default -> "煤油 / 氢氧";
+            };
+            g.drawString(font, shortD, (int) px + 68, (int) py + 25, C_INK2, false);
+        }
+
+        // 右页：详情
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "0" + (compCard + 1) + " · " + PART_NAME[compCard], rx, ry, 1.50f, C_ACC);
+        ry += 30;
+        double[] box = drawPartBig(g, compCard, rx + 250, ry + 40);
+        // 大字说明绕开图（图占右上 110×110）
+        ry = para(g, PART_DESC[compCard], rx, ry, 240, 12, C_INK);
+        ry = Math.max(ry, ry + 0);
+        // 其余说明占下方全宽
+        double y2 = 330;
+        y2 = heading(g, "使用时记住", rx, y2);
+        String[] tips = switch (compCard) {
+            case 0 -> new String[]{"逃逸塔抛离后模型自动切换，不需要手搭", "发射台紧急逃生用；正常飞行别乱按", "登月火箭带逃逸塔；质子号整流罩包载荷"};
+            case 1 -> new String[]{"穿过大气后由程序自动抛掉", "整流罩内是载荷/飞船；别在稠密大气里提前抛", "质子号有火星/金星两套载荷变体"};
+            case 2 -> new String[]{"空格分级：抛掉当前级，下一级接手", "程序会按角色抛富余级（不要一口气烧干）", "氢氧比冲高，真空段富余更多；二级不能带到目标星球"};
+            case 3 -> new String[]{"质子号：三级抛掉后只剩荷载段/返回舱", "到大气层附近电脑自动抛三级，返回舱单独再入", "P 只能开一次伞；太低/太快会摔"};
+            case 4 -> new String[]{"LV 只能装登月火箭；HV 才能装质子号（EV 阶段新电脑）", "程序要执行才接管；待机时可手操", "运行耗电，质子号可展太阳能充电"};
+            case 5 -> new String[]{"登月火箭一级抛离后、进入二级才可手动展开", "着陆前必须确认展开；否则落地倾倒", "程序会在动力下降阶段自动展开"};
+            case 6 -> new String[]{"只有返回舱有伞；降落时 P 键开伞", "整趟飞行只能开一次", "程序再入在 2km 以下自动开伞"};
+            case 7 -> new String[]{"再入时箭尖朝来流反方向，让大底迎风", "温度过高会烧毁；RCS 也用于节点对准", "自动调姿会消耗少量 RCS/电量"};
+            case 8 -> new String[]{"质子号有对接口；登月火箭没有", "G 对接/解除，T 交换燃料与电量", "太阳能展开时给电池充电（质子号）；虚空对接只在虚空进行"};
+            default -> new String[]{"1 槽 = 1000mB；少装一槽少 1/槽数 总 Δv", "加注器 30 B：灌装机装满，EVA 靠近火箭右键", "氢氧：真空 Isp×1.3；煤油：无加成"};
+        };
+        for (String s : tips) {
+            y2 = bullet(g, s, rx, y2);
+        }
+        g.drawString(font, "手册只解释现有系统；具体数值以游戏内 HUD 与 JEI 为准。", (int) rx, 562, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 11 章 星图
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void spreadStarMap(GuiGraphics g) {
+        // 左页：简化星图 + 图层开关
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "星图怎么读？", x, y, 1.55f, C_INK);
+        g.drawString(font, "按 M 打开；左键拖动旋转、滚轮缩放", (int) x, 146, C_INK2, false);
+        double mx0 = LX0 + 24, my0 = 162, mw = 366, mh = 320;
+        vgrad(g, mx0, my0, mx0 + mw, my0 + mh, 0xFF060C18, 0xFF0C1E3A, 8);
+        outline(g, mx0, my0, mw, mh, 0xFF1E3A66, 1);
+        // 星点
+        for (int i = 0; i < 70; i++) {
+            double sx = mx0 + frac(Math.sin(i * 4.1 + 1.3) * 8000) * mw;
+            double sy = my0 + frac(Math.sin(i * 7.3 + 2.1) * 9000) * mh;
+            g.fill((int) sx, (int) sy, (int) sx + 1, (int) sy + 1, 0x99BBD6FF);
+        }
+        // 太阳/地球/目标
+        double cx = mx0 + 250, cy = my0 + 205;
+        dot(g, cx, cy, 9, 0xFFC2A052);
+        ring(g, cx, cy, 68, 68, 0x553F7FD6, 1);
+        ring(g, cx, cy, 118, 118, 0x55C07A3A, 1);
+        dot(g, cx - 68, cy, 7, 0xFF44688F);
+        g.drawString(font, "地球", (int) cx - 80, (int) cy + 10, 0x99D6E6FF, false);
+        double ta = 2.2 + tAll * 0.04;
+        dot(g, cx + Math.cos(ta) * 118, cy - Math.sin(ta) * 118, 7, 0xFF9A6638);
+        // 轨道
+        if (smOrbit) {
+            ring(g, cx, cy, 68, 68, 0xFF5F86A8, 1.4);
+            double sa = tAll * 0.35;
+            double sx = cx + Math.cos(sa) * 68, sy = cy - Math.sin(sa) * 68 * 0.42 - 20;
+            // 当前位置椭圆近似画法：改为绕地球的椭圆
+            ringE(g, cx - 68, cy, 64, 26, 0xFF5F86A8, 1.5);
+            double u = (tAll * 0.3) % (2 * Math.PI);
+            double px = cx - 68 + Math.cos(u) * 64, py = cy - Math.sin(u) * 26;
+            dot(g, px, py, 4, 0xFFB58A3C);
+            for (int k = 1; k < 9; k++) {
+                double uu = u - k * 0.07;
+                dot(g, cx - 68 + Math.cos(uu) * 64, cy - Math.sin(uu) * 26, 1.8, 0x664FA8FF);
+            }
+            g.drawString(font, "青＝当前轨道", (int) mx0 + 8, (int) my0 + 8, 0xFF7C9AB0, false);
+        }
+        if (smPred) {
+            // 节点后预报（黄色虚线弧）
+            double bx = cx - 68 + Math.cos(0.65) * 64, by = cy - Math.sin(0.65) * 26;
+            double ex = cx - 4, ey = cy - 96;
+            for (int i = 0; i < 26; i += 2) {
+                double u0 = i / 26.0, u1 = (i + 1) / 26.0;
+                double x0 = bx + (ex - bx) * u0, y0 = by - Math.sin(u0 * Math.PI * 0.9) * 60 + (ey - by) * u0;
+                double x1 = bx + (ex - bx) * u1, y1 = by - Math.sin(u1 * Math.PI * 0.9) * 60 + (ey - by) * u1;
+                seg(g, x0, y0, x1, y1, 0xFFC2A052, 1.6);
+            }
+            g.drawString(font, "黄＝节点后预报", (int) mx0 + 8, (int) my0 + 20, 0xFFC2A052, false);
+        }
+        if (smNode) {
+            double nx = cx - 68 + Math.cos(0.65) * 64, ny = cy - Math.sin(0.65) * 26;
+            ring(g, nx, ny, 8, 8, 0xFFFFFFFF, 2);
+            // 6 个手柄
+            double[] dxs = {1, -1, 0, 0, 0.7, -0.7};
+            double[] dys = {0, 0, 1, -1, 0.7, -0.7};
+            for (int i = 0; i < 6; i++) {
+                double hx = nx + dxs[i] * 26, hy = ny + dys[i] * 26;
+                seg(g, nx, ny, hx, hy, 0xAAFFFFFF, 1);
+                dot(g, hx, hy, 4, i < 2 ? 0xFF6F8A4A : (i < 4 ? 0xFF7C9AB0 : 0xFFE0C68C));
+            }
+            g.drawString(font, "拖手柄调 Δv（绿顺行/蓝法向/金径向）", (int) nx - 30, (int) ny - 42, 0xCCFFFFFF, false);
+            g.drawString(font, "白环＝机动节点", (int) mx0 + 8, (int) my0 + 32, 0xFFFFFFFF, false);
+        }
+        // 图例 / 开关按钮
+        btnBox(g, (smOrbit ? "[显示] " : "[隐藏] ") + "当前轨道", LX0 + 22, 500, 96, 24, smOrbit);
+        btnBox(g, (smPred ? "[显示] " : "[隐藏] ") + "节点预报", LX0 + 126, 500, 96, 24, smPred);
+        btnBox(g, (smNode ? "[显示] " : "[隐藏] ") + "机动节点", LX0 + 230, 500, 110, 24, smNode);
+        g.drawString(font, "点击按钮开关图层（书上互动演示；游戏里星图是实时三维的）", (int) LX0 + 24, 536, C_INK2, false);
+        g.drawString(font, "星图三要素：① 你的轨道（青） ② 节点后的新轨道（黄） ③ 节点（白环+6 手柄）", (int) LX0 + 24, 552, C_INK, false);
+        g.drawString(font, "红色＝按当前轨道会撞上；琥珀＝警告；星球名牌点一下可聚焦。", (int) LX0 + 24, 568, C_INK2, false);
+
+        // 右页：操作与读图
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "星图操作表", rx, ry, 1.45f, C_INK);
+        ry += 24;
+        String[][] ops = {
+                {"左键拖动", "旋转视角"}, {"滚轮", "缩放（不会钻进星球里）"},
+                {"点击星球", "聚焦看它（Tab 切换焦点）"}, {"F 键", "聚焦自己的火箭"},
+                {"点击轨道", "在轨道上放机动节点（起飞后）"}, {"拖手柄", "调 Δv 三方向分量（Shift 精调）"},
+                {"右键节点", "清除节点（或点清除按钮）"}, {"Enter", "确认节点：草稿→执行（必按！）"},
+                {"Backspace", "清除节点（确认前后都可）"}, {"V 键", "查看其他玩家轨道（多人）"},
+                {"M / Esc", "关闭星图"}, {"F2", "星图截图"}
+        };
+        for (int i = 0; i < ops.length; i++) {
+            double ky = ry + i * 24;
+            keycap(g, ops[i][0], rx, ky, 0xFF3D5F86);
+            g.drawString(font, ops[i][1], (int) (rx + 78), (int) (ky + 5), C_INK2, false);
+        }
+        double ny = ry + ops.length * 24 + 8;
+        ny = heading(g, "读图：飞行中先看什么？", rx, ny);
+        ny = bullet(g, "先看高亮轨道是不是「青色闭合椭圆」：闭合=在轨；开口=逃逸/亚轨道会掉。", rx, ny);
+        ny = bullet(g, "看 Ap（远心点）与 Pe（近心点）：圆化轨道要让两者接近；想脱离先抬近心点出大气。", rx, ny);
+        ny = bullet(g, "看撞击倒计时/红色标记：按当前轨迹会撞上的时间与位置，要赶紧抬高近心点。", rx, ny);
+        ny = bullet(g, "看节点预报（黄）：放节点后立刻能看到「按这个烧完会变成什么轨道」，再决定 Δv。", rx, ny);
+        ny = bullet(g, "看转移窗口：任务芯片/信息面板会提示窗口倒计时；等窗口打开再注入最省 Δv。", rx, ny);
+        ny = bullet(g, "信息面板（右上）有：高度、速度、Ap/Pe、偏心率、周期、剩余 Δv、发动机状态。", rx, ny);
+        ny = para(g, "星图只是「看与计划」；真正的点火由飞船在虚空/主世界里按物理执行——所以放好节点别忘了 Enter 确认。", rx, ny + 4, 366, 12, C_ACC);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 12 章 机动节点（互动流）
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static final String[] NODE_TITLE = {"① 放节点", "② 拖手柄", "③ Enter 确认", "④ 加速前往", "⑤ 到达点火"};
+    private static final String[] NODE_DESC = {
+            "起飞入轨后按 M 打开星图，点击青色轨道任意位置放一个节点（草稿）。此时只是本地草图，飞船不会做任何动作；拖视角也不会误触发。",
+            "拖动节点周围的 6 个手柄：绿=顺行/逆行（加速/减速），蓝=法向/反法向（改轨道倾角），金=径向/反径向（抬高/压低轨道）。右侧读数实时显示 Δv 与到达倒计时，黄色预报轨道跟着变。",
+            "调好后按 Enter 确认：节点变成「已确认」并发送给飞船。注意：每次修改节点后都要重新按 Enter；确认前 Backspace 或右键可清除草稿。",
+            "确认后系统会自动带着飞船沿轨道滑行/快进到节点前（减速到实时）；你也可以手动按 . / , 调时间加速，系统不会让你冲过节点。",
+            "到达节点前几秒，飞船用 RCS 自动对准节点方向，提前半个点火时长开始点火（给有限推力留提前量）；烧完剩余 Δv=0 后节点自动清除，预报轨道变成实际轨道。"
+    };
+
+    private void spreadNode(GuiGraphics g) {
+        // 左页：步骤按钮 + 说明 + 自动演示
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "机动节点：怎么用", x, y, 1.55f, C_INK);
+        g.drawString(font, "未按 Enter 确认前，节点只是草稿，不会点火", (int) x, 146, C_INK2, false);
+        double dy = 162;
+        for (int i = 0; i < 5; i++) {
+            double oy = dy + i * 44;
+            boolean on = nodeStep == i;
+            g.fill((int) x, (int) oy, (int) (x + 366), (int) (oy + 38), on ? 0x221B5FBF : 0x08000000);
+            outline(g, x, oy, 366, 38, on ? C_ACC : C_LINE, on ? 2 : 1);
+            g.drawString(font, NODE_TITLE[i], (int) x + 10, (int) oy + 5, on ? C_ACC : C_INK, false);
+            if (on) {
+                para(g, NODE_DESC[i], x + 10, oy + 17, 346, 10, C_INK2);
+            } else {
+                String s = NODE_DESC[i].length() > 34 ? NODE_DESC[i].substring(0, 34) + "…" : NODE_DESC[i];
+                g.drawString(font, s, (int) x + 10, (int) oy + 19, C_INK2, false);
+            }
+        }
+        // 底部步骤按钮 + 自动演示
+        for (int i = 0; i < 5; i++) {
+            btnBox(g, "①②③④⑤".substring(i, i + 1), LX0 + 22 + i * 74, 500, 68, 26, nodeStep == i);
+            // 数字用中文圈标不进子串长度？实际 "①②③④⑤" 每个字符 length 1
+        }
+        btnBox(g, nodeAuto ? "停止自动演示" : "自动演示", LX0 + 22, 536, 120, 24, nodeAuto);
+        btnBox(g, "下一步 →", LX0 + 152, 536, 96, 24, false);
+        g.drawString(font, "自动演示每 1.6 秒走一步；也可点步骤按钮或「下一步」。", (int) LX0 + 24, 568, C_INK2, false);
+        if (nodeAuto) {
+            long now = System.nanoTime();
+            if (now - nodeAutoNs > 1_600_000_000L) {
+                nodeAutoNs = now;
+                nodeStep = (nodeStep + 1) % 5;
+            }
+        }
+
+        // 右页：节点动画示意
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "节点示意（动画）", rx, ry, 1.40f, C_INK);
+        double mx0 = RX0 + 24, my0 = 160, mw = 366, mh = 250;
+        vgrad(g, mx0, my0, mx0 + mw, my0 + mh, 0xFF07101E, 0xFF0D2140, 8);
+        outline(g, mx0, my0, mw, mh, 0xFF1E3A66, 1);
+        double pcx = mx0 + 118, pcy = my0 + 138;
+        dot(g, pcx, pcy, 24, 0xFF44688F);
+        dot(g, pcx - 7, pcy - 7, 9, 0x55FFFFFF);
+        g.drawString(font, "地球", (int) pcx - 12, (int) pcy + 30, 0x99D6E6FF, false);
+        double cxE = mx0 + 205, cyE = my0 + 126, a = 105, b = 52;
+        ringE(g, cxE, cyE, a, b, 0xFF5F86A8, 1.5);
+        // 节点位置与飞船
+        double nu = 0.72;
+        double nx = cxE + Math.cos(nu) * a, ny = cyE - Math.sin(nu) * b;
+        double shipNu = Mth.clamp(0.72 - (0.35 - nodeStep * 0.1) - 0.06 * Math.sin(tAll * 0.8), -0.4, 0.72);
+        double sx = cxE + Math.cos(shipNu) * a, sy = cyE - Math.sin(shipNu) * b;
+        boolean confirmed = nodeStep >= 2;
+        boolean burning = nodeStep == 4;
+        // 节点后预报（黄）
+        if (nodeStep >= 1) {
+            ringE(g, cxE + 12, cyE - 10, a + 12, b + 16, 0x99F0C040, 1.2);
+        }
+        // 节点锚点
+        if (nodeStep >= 0) {
+            ring(g, nx, ny, 8, 8, confirmed ? 0xFF6F8A4A : 0xFFFFFFFF, 2);
+            double[] dxs = {1, -1, 0, 0, 0.7, -0.7};
+            double[] dys = {0, 0, 1, -1, 0.7, -0.7};
+            for (int i = 0; i < 6; i++) {
+                double hx = nx + dxs[i] * 24, hy = ny + dys[i] * 24;
+                seg(g, nx, ny, hx, hy, 0x88FFFFFF, 1);
+                dot(g, hx, hy, nodeStep == 1 ? 5.5 : 3.6, i < 2 ? 0xFF6F8A4A : (i < 4 ? 0xFF7C9AB0 : 0xFFE0C68C));
+            }
+            String lab = confirmed ? "节点 已确认 ✓" : "节点 草稿";
+            g.drawString(font, lab, (int) nx - 28, (int) ny - 44, confirmed ? 0xFF6F8A4A : 0xFFB58A3C, false);
+            g.drawString(font, String.format(Locale.ROOT, "T-%s  Δv 850 m/s", nodeStep >= 2 ? "00:46" : "00:52"), (int) nx - 40, (int) ny + 38, 0xCCFFFFFF, false);
+        }
+        // 飞船
+        dot(g, sx, sy, 4.5, confirmed ? 0xFFE0C68C : 0xFFB58A3C);
+        ring(g, sx, sy, 8, 8, 0x88FFD36B, 1);
+        if (nodeStep >= 3) {
+            // 加速箭头
+            for (int i = 0; i < 3; i++) {
+                double off = ((tAll * 1.2 + i * 0.33) % 1.0);
+                dot(g, sx + 10 + off * 34, sy - 6 - off * 8, 2.2, argb((int) (220 * (1 - off)), 127, 227, 255));
+            }
+            arrow(g, nx + 68, ny - 10, nx + 112, ny - 26, 0xFF8FB4C2, 1.6);
+            g.drawString(font, "自动加速 → 节点前减速回实时", (int) (nx + 12), (int) (ny - 44), 0xFF8FB4C2, false);
+        }
+        if (burning) {
+            // 点火火焰
+            for (int i = 0; i < 6; i++) {
+                double fa = tAll * 18 + i;
+                dot(g, sx - 6 - i * 1.5 - Math.sin(fa) * 2, sy + 8 + i * 2.0, 3.6 - i * 0.4, argb(200 - i * 25, 255, 150, 60));
+            }
+            arrow(g, sx + 8, sy - 10, sx + 46, sy - 26, 0xFFC99A5A, 2.0);
+            g.drawString(font, "RCS 已对准，提前点火", (int) sx + 4, (int) sy + 36, 0xFFE0C68C, false);
+        }
+        // 键盘提示
+        if (nodeStep == 2) {
+            double pulse = 0.6 + 0.4 * Math.sin(tAll * 6);
+            keycapFlash(g, "Enter", nx - 22, ny + 54, argb((int) (160 + 90 * pulse), 29, 118, 72));
+            g.drawString(font, "按 Enter 确认", (int) nx - 20 + 46, (int) ny + 60, C_GRN, false);
+        }
+        if (nodeStep == 1) {
+            g.drawString(font, "Shift 精调：4 → 0.5 m/s 每像素", (int) mx0 + 10, (int) (my0 + mh - 22), 0xCCFFFFFF, false);
+            g.drawString(font, "虚线手柄：绿顺行 · 蓝法向 · 金径向", (int) mx0 + 10, (int) (my0 + mh - 10), 0xCCFFFFFF, false);
+        }
+        // 右页下方：规则与公式
+        double y2 = 424;
+        y2 = heading(g, "记住这 4 条", RX0 + 24, y2);
+        y2 = bullet(g, "没按 Enter 的节点不存在于飞船：飞机会无视它直到确认（或关闭星图时不发送草稿）。", RX0 + 24, y2);
+        y2 = bullet(g, "确认后又拖手柄/点轨道：系统先撤销旧确认，需重新按 Enter。", RX0 + 24, y2);
+        y2 = bullet(g, "节点点火不需要你按油门：到点自动对准、自动油门、烧完自动停；你只需确保当前级还有燃料。", RX0 + 24, y2);
+        y2 = bullet(g, "点错/想取消：Backspace、右键节点、或信息面板「清除节点」。", RX0 + 24, y2);
+        g.drawString(font, "Δv 估算：Δv ≈ 换算到 m/s 的手柄读数；点火时长 t ≈ Δv ÷ 当前加速度 a。", (int) RX0 + 24, 548, C_INK2, false);
+        g.drawString(font, "节点点火期间不适用时间加速（实时执行）；提前量=半个点火时长 + 转向时间。", (int) RX0 + 24, 562, C_INK2, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 第 13 章 宇航员操作 & 速查
+    // ══════════════════════════════════════════════════════════════════════
+
+    private void spreadAstronaut(GuiGraphics g) {
+        double x = LX0 + 24, y = 122;
+        bigTextLeft(g, "离舱、回舱与生存", x, y, 1.55f, C_INK);
+        y += 26;
+        y = heading(g, "太空行走（EVA）", x, y);
+        y = bullet(g, "虚空维度：连按两下 Shift（左/右都可）→ 离开火箭进入太空", x, y);
+        y = bullet(g, "外星地表：连按两下 Shift → 出舱行走；主世界：三下 Shift", x, y);
+        y = bullet(g, "回舱：EVA 状态下靠近火箭 → 右键锁定 → 按空格确认（不能连按 Shift 回）", x, y);
+        y = bullet(g, "EVA 时恢复原版 MC HUD 与按键（WASD 移动、空格上浮、Shift 下降、鼠标转向）；回舱恢复火箭系统", x, y);
+        y = bullet(g, "离舱会立即自动熄火、解除电脑、清空节点——想继续飞，先回舱再重新执行", x, y);
+        y = bullet(g, "虚空驾驶位可按 T 或 / 打开聊天栏/输入指令（不离开座位）", x, y);
+        y += 4;
+        y = heading(g, "三项生存判定", x, y);
+        // 三个状态灯
+        drawStatusLamp(g, x, y + 4, "氧气", "宇航服本体", "O2 100%", C_GRN);
+        drawStatusLamp(g, x + 122, y + 4, "寒冷", "防寒 / 加热模块", "温度 20°C", C_GRN);
+        drawStatusLamp(g, x + 244, y + 4, "辐射", "控温模块", "0.12 mSv/h", C_GRN);
+        y += 52;
+        y = para(g, "缺哪一项就会每 2 秒左右掉血：没穿/implant 宇航服→缺氧；没装防寒/加热模块→冻伤；没装控温模块→辐射。外星地表与太空 EVA 都按这套判定。",
+                x, y, 366, 12, C_INK2);
+        y += 4;
+        y = heading(g, "驾驶位可随时做的应急操作", x, y);
+        y = bullet(g, "P 开伞：返回舱唯一一次降落伞，随时可按", x, y);
+        y = bullet(g, "L 展开着陆腿：登月火箭手动着陆用", x, y);
+        y = bullet(g, "M 星图 / C 自动驾驶 AP：程序停了可切 AP 或手操", x, y);
+        y = bullet(g, "燃油/氧化剂不足：先别乱点，回到停泊轨道或地表再处理", x, y);
+        g.drawString(font, "EVA 期间无法用火箭操作键；想开火箭必须回舱。", (int) x, 566, C_INK2, false);
+
+        // 右页：公式速查 + 排障
+        double rx = RX0 + 24, ry = 122;
+        bigTextLeft(g, "公式速查卡", rx, ry, 1.50f, C_INK);
+        ry += 26;
+        ry = formula(g, "圆轨道速度  v_c = √(μ / r)", rx, ry);
+        ry = formula(g, "逃逸速度    v_esc = √(2μ / r) = 1.414 v_c", rx, ry);
+        ry = formula(g, "轨道周期    T = 2π√(a³ / μ)", rx, ry);
+        ry = formula(g, "火箭方程    Δv = Isp·g0·ln(m0 / m1)", rx, ry);
+        ry = formula(g, "质量流率    dm/dt = F / (Isp·g0)", rx, ry);
+        ry = formula(g, "点火时长    t = m推进剂 / (dm/dt)", rx, ry);
+        ry = formula(g, "霍曼      a=(r1+r2)/2 ；t=π√(a³/μ)", rx, ry);
+        ry = formula(g, "理想相位 ≈ 180° − 360°·t/T目标", rx, ry);
+        ry = formula(g, "会合周期  T会 = 1 / |1/T1 − 1/T2|", rx, ry);
+        ry += 4;
+        ry = para(g, "常量：g0=9.81m/s²；地球 μ=398600、月球 4903、火星 42828、金星 324859 km³/s²。1 km/s = 1000 m/s。",
+                rx, ry, 366, 12, C_INK2);
+        ry += 6;
+        ry = heading(g, "常见问题速查", rx, ry);
+        ry = bullet(g, "「燃料不足 / 容量不足」被拦截：实际 Δv 不够。少装载荷、换氢氧、或减少级间浪费。", rx, ry);
+        ry = bullet(g, "节点放了没反应：没按 Enter 确认；或确认后又改了节点。", rx, ry);
+        ry = bullet(g, "程序突然停了：燃料中断或电量耗尽，退回手动；剩余级继续可手操。", rx, ry);
+        ry = bullet(g, "一直绕圈错过窗口：开时间加速（电脑自动或 . / ,），看 HUD 窗口倒计时。", rx, ry);
+        ry = bullet(g, "着陆翻倒：忘按 L 展腿、下降太快、或横速太大。先减速再垂直落地。", rx, ry);
+        ry = bullet(g, "EVA 回不去：必须靠近火箭右键锁定再空格确认；三下 Shift 已取消。", rx, ry);
+        ry += 4;
+        boxed(g, "飞行安全三原则", rx, ry, 366, "① 先看 Δv 预算再点火  ② 不确定就用电脑/存档  ③ 抛级前确认下一级正常", C_ACC);
+        ry += 34;
+        centerText(g, "—— 祝任务顺利，飞行员 ——", 720, 566, C_GOLD);
+    }
+
+    private void drawStatusLamp(GuiGraphics g, double x, double y, String name, String module, String val, int col) {
+        panel(g, x, y, 114, 42, 0x101B5FBF, 0xFF8AA8D0);
+        dot(g, x + 12, y + 12, 5, col);
+        g.drawString(font, name, (int) x + 22, (int) y + 4, C_INK, false);
+        g.drawString(font, module, (int) x + 6, (int) y + 17, C_INK2, false);
+        g.drawString(font, val, (int) x + 6, (int) y + 29, col, false);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════
+    // 绘图原语
+    // ══════════════════════════════════════════════════════════════════════
+
+    private static double frac(double v) {
+        return v - Math.floor(v);
+    }
+
+    private static int argb(int a, int r, int gr, int b) {
+        return ((a & 0xFF) << 24) | ((r & 0xFF) << 16) | ((gr & 0xFF) << 8) | (b & 0xFF);
+    }
+
+    private static int lighten(int c, double f) {
+        int a = (c >>> 24) & 0xFF, r = (c >> 16) & 0xFF, gr = (c >> 8) & 0xFF, b = c & 0xFF;
+        return argb(a, (int) Math.min(255, r + (255 - r) * f), (int) Math.min(255, gr + (255 - gr) * f), (int) Math.min(255, b + (255 - b) * f));
+    }
+
+    private static int darken(int c, double f) {
+        int a = (c >>> 24) & 0xFF, r = (c >> 16) & 0xFF, gr = (c >> 8) & 0xFF, b = c & 0xFF;
+        return argb(a, (int) (r * (1 - f)), (int) (gr * (1 - f)), (int) (b * (1 - f)));
+    }
+
+    private static int mixCol(int c1, int c2, double f) {
+        int a1 = (c1 >>> 24) & 0xFF, r1 = (c1 >> 16) & 0xFF, g1 = (c1 >> 8) & 0xFF, b1 = c1 & 0xFF;
+        int a2 = (c2 >>> 24) & 0xFF, r2 = (c2 >> 16) & 0xFF, g2 = (c2 >> 8) & 0xFF, b2 = c2 & 0xFF;
+        return argb((int) (a1 + (a2 - a1) * f), (int) (r1 + (r2 - r1) * f), (int) (g1 + (g2 - g1) * f), (int) (b1 + (b2 - b1) * f));
+    }
+
+    private void vgrad(GuiGraphics g, double x1, double y1, double x2, double y2, int cTop, int cBot, int steps) {
+        double h = (y2 - y1) / steps;
+        for (int i = 0; i < steps; i++) {
+            int c = mixCol(cTop, cBot, (i + 0.5) / steps);
+            double ya = y1 + i * h, yb = (i == steps - 1) ? y2 : y1 + (i + 1) * h;
+            g.fill((int) x1, (int) Math.round(ya), (int) Math.round(x2), (int) Math.round(yb), c);
+        }
+    }
+
+    private void outline(GuiGraphics g, double x, double y, double w, double h, int col, double th) {
+        int t = Math.max(1, (int) Math.round(th));
+        g.fill((int) x, (int) y, (int) (x + w), (int) y + t, col);
+        g.fill((int) x, (int) (y + h - t), (int) (x + w), (int) (y + h), col);
+        g.fill((int) x, (int) y, (int) x + t, (int) (y + h), col);
+        g.fill((int) (x + w - t), (int) y, (int) (x + w), (int) (y + h), col);
+    }
+
+    private void panel(GuiGraphics g, double x, double y, double w, double h, int fill, int border) {
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), fill);
+        outline(g, x, y, w, h, border, 1);
+    }
+
+    private void seg(GuiGraphics g, double x1, double y1, double x2, double y2, int col, double th) {
+        double dx = x2 - x1, dy = y2 - y1;
+        int n = (int) Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)));
+        n = Math.max(1, Math.min(n, 2000));
+        int size = Math.max(1, (int) Math.round(th));
+        for (int i = 0; i <= n; i++) {
+            double u = i / (double) n;
+            int px = (int) Math.round(x1 + dx * u - size * 0.5);
+            int py = (int) Math.round(y1 + dy * u - size * 0.5);
+            g.fill(px, py, px + size, py + size, col);
+        }
+    }
+
+    private void arrow(GuiGraphics g, double x1, double y1, double x2, double y2, int col, double th) {
+        seg(g, x1, y1, x2, y2, col, th);
+        double a = Math.atan2(y2 - y1, x2 - x1);
+        double len = 7 + th * 2;
+        seg(g, x2, y2, x2 - Math.cos(a - 0.5) * len, y2 - Math.sin(a - 0.5) * len, col, th);
+        seg(g, x2, y2, x2 - Math.cos(a + 0.5) * len, y2 - Math.sin(a + 0.5) * len, col, th);
+    }
+
+    private void dot(GuiGraphics g, double cx, double cy, double r, int col) {
+        int rr = (int) Math.ceil(r);
+        for (int dy = -rr; dy <= rr; dy++) {
+            int w = (int) Math.sqrt(Math.max(0, r * r - dy * dy));
+            g.fill((int) Math.round(cx - w), (int) Math.round(cy + dy), (int) Math.round(cx + w) + 1, (int) Math.round(cy + dy) + 1, col);
+        }
+    }
+
+    private void ring(GuiGraphics g, double cx, double cy, double rx, double ry, int col, double th) {
+        if (rx <= 0 || ry <= 0) {
+            return;
+        }
+        double prevX = cx + rx, prevY = cy;
+        int n = 64;
+        for (int i = 1; i <= n; i++) {
+            double a = i * 2 * Math.PI / n;
+            double x = cx + Math.cos(a) * rx, y = cy - Math.sin(a) * ry;
+            seg(g, prevX, prevY, x, y, col, th);
+            prevX = x; prevY = y;
+        }
+    }
+
+    /** 椭圆环：中心 (cx,cy)，水平半轴 rx，垂直半轴 ry（焦点在中心的左右） */
+    private void ringE(GuiGraphics g, double cx, double cy, double rx, double ry, int col, double th) {
+        ring(g, cx, cy, rx, ry, col, th);
+    }
+
+    private void drawShipDot(double cx, double cy, int col) {
+        dot(g, cx, cy, 4, col);
+        ring(g, cx, cy, 6, 6, col, 1);
+    }
+
+    // ── 文本 ─────────────────────────────────────────────────────────────
+
+    private void bigText(GuiGraphics g, String s, double cx, double y, float scale, int col, int shadow) {
+        g.pose().pushPose();
+        g.pose().translate(cx, y, 0);
+        g.pose().scale(scale, scale, 1f);
+        int w = font.width(s);
+        if (shadow != 0) {
+            g.drawString(font, s, -w / 2 + 2, 2, shadow, false);
+        }
+        g.drawString(font, s, -w / 2, 0, col, false);
+        g.pose().popPose();
+    }
+
+    private void bigTextLeft(GuiGraphics g, String s, double x, double y, float scale, int col) {
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1f);
+        g.drawString(font, s, 0, 0, col, false);
+        g.pose().popPose();
+    }
+
+    private void centerText(GuiGraphics g, String s, double cx, double y, int col) {
+        g.drawString(font, s, (int) Math.round(cx - font.width(s) / 2.0), (int) Math.round(y), col, false);
+    }
+
+    /** 自动换行（按字符宽度），带缓存。 */
+    private List<String> wrap(String text, double maxW) {
+        String key = ((int) maxW) + "|" + text;
+        String[] cached = wrapCache.get(key);
+        if (cached != null) {
+            return java.util.Arrays.asList(cached);
+        }
+        List<String> out = new ArrayList<>();
+        for (String raw : text.split("\n", -1)) {
+            if (raw.isEmpty()) {
+                out.add("");
+                continue;
+            }
+            StringBuilder line = new StringBuilder();
+            int lineW = 0;
+            for (int i = 0; i < raw.length(); i++) {
+                char ch = raw.charAt(i);
+                String s = String.valueOf(ch);
+                int cw = font.width(s);
+                if (lineW + cw > maxW && line.length() > 0) {
+                    // 行首不放标点
+                    if ("，。；：、！？）》」”’".indexOf(ch) >= 0 && line.length() > 1) {
+                        line.append(ch);
+                        out.add(line.toString());
+                        line.setLength(0);
+                        lineW = 0;
+                        continue;
+                    }
+                    out.add(line.toString());
+                    line.setLength(0);
+                    lineW = 0;
+                }
+                line.append(ch);
+                lineW += cw;
+            }
+            if (line.length() > 0) {
+                out.add(line.toString());
+            }
+        }
+        String[] arr = out.toArray(new String[0]);
+        wrapCache.put(key, arr);
+        return java.util.Arrays.asList(arr);
+    }
+
+    /** 段落（自动换行），返回结束 y。 */
+    private double para(GuiGraphics g, String text, double x, double y, double maxW, double lineH, int col) {
+        for (String line : wrap(text, maxW)) {
+            g.drawString(font, line, (int) Math.round(x), (int) Math.round(y), col, false);
+            y += lineH;
+        }
+        return y;
+    }
+
+    private double heading(GuiGraphics g, String s, double x, double y) {
+        g.fill((int) x, (int) y + 3, (int) x + 3, (int) y + 12, C_ACC);
+        g.drawString(font, s, (int) x + 8, (int) y + 1, C_ACC, false);
+        return y + 15;
+    }
+
+    private double bullet(GuiGraphics g, String s, double x, double y) {
+        return bulletBold(g, null, s, x, y, 350);
+    }
+
+    private double bulletBold(GuiGraphics g, String bold, String s, double x, double y, double maxW) {
+        dot(g, x + 3, y + 6, 2.2, C_ACC);
+        String full = bold == null ? s : bold + "  " + s;
+        List<String> lines = wrap(full, maxW - 12);
+        for (int i = 0; i < lines.size(); i++) {
+            String line = lines.get(i);
+            if (i == 0 && bold != null && line.startsWith(bold)) {
+                g.drawString(font, bold, (int) x + 11, (int) y, C_INK, false);
+                String rest = line.substring(bold.length()).trim();
+                g.drawString(font, rest, (int) x + 11 + font.width(bold) + 5, (int) y, C_INK2, false);
+            } else {
+                g.drawString(font, line, (int) x + 11, (int) y, C_INK2, false);
+            }
+            y += 12;
+        }
+        return y;
+    }
+
+    private double formula(GuiGraphics g, String s, double x, double y) {
+        double w = font.width(s) + 16;
+        g.fill((int) x, (int) y, (int) (x + w), (int) y + 15, 0x161B5FBF);
+        g.fill((int) x, (int) y, (int) x + 3, (int) y + 15, C_ACC);
+        g.drawString(font, s, (int) x + 9, (int) y + 4, C_INK, false);
+        return y + 18;
+    }
+
+    private void boxed(GuiGraphics g, String title, double x, double y, double w, String text, int accent) {
+        List<String> lines = wrap(text, w - 18);
+        double h = 22 + lines.size() * 11;
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), 0x121B5FBF);
+        outline(g, x, y, w, h, accent, 1);
+        g.fill((int) x, (int) y, (int) x + 3, (int) (y + h), accent);
+        g.drawString(font, title, (int) x + 9, (int) y + 5, accent, false);
+        double ty = y + 18;
+        for (String line : lines) {
+            g.drawString(font, line, (int) x + 9, (int) ty, C_INK2, false);
+            ty += 11;
+        }
+    }
+
+    private void btnBox(GuiGraphics g, String label, double x, double y, double w, double h, boolean active) {
+        boolean hov = in(mvx, mvy, x, y, w, h);
+        int fill = active ? 0xFF32536F : (hov ? 0xFF3D5F80 : 0xFF1F3247);
+        int edge = active ? 0xFFE0C68C : (hov ? 0xFF9BB4C8 : 0xFF5A748E);
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + h), fill);
+        outline(g, x, y, w, h, edge, 1);
+        String s = label;
+        if (font.width(s) > w - 6) {
+            s = font.plainSubstrByWidth(s, (int) w - 8);
+        }
+        g.drawString(font, s, (int) (x + w / 2 - font.width(s) / 2.0), (int) (y + (h - 8) / 2 + 1), 0xFFECE6D6, false);
+    }
+
+    private void drawSlider(GuiGraphics g, double x, double y, double w, double frac, int col) {
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + 4), 0xFFB9C7DC);
+        outline(g, x, y, w, 4, 0xFF4A5D78, 1);
+        double kx = x + Mth.clamp(frac, 0, 1) * w;
+        g.fill((int) x, (int) y, (int) kx, (int) (y + 4), col);
+        g.fill((int) (kx - 5), (int) (y - 5), (int) (kx + 5), (int) (y + 9), 0xFFD9BE84);
+        outline(g, kx - 5, y - 5, 10, 14, 0xFF5C4A22, 1);
+    }
+
+    /** 键帽：返回宽度。 */
+    private double keycap(GuiGraphics g, String key, double x, double y, int col) {
+        int w = Math.max(20, font.width(key) + 10);
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + 15), 0xFF1C2E44);
+        outline(g, x, y, w, 15, col, 1);
+        g.drawString(font, key, (int) (x + 5), (int) (y + 4), 0xFFE8E1CF, false);
+        return w;
+    }
+
+    private void keycapFlash(GuiGraphics g, String key, double x, double y, int col) {
+        int w = font.width(key) + 14;
+        g.fill((int) x, (int) y, (int) (x + w), (int) (y + 18), 0xCC12233E);
+        outline(g, x, y, w, 18, col, 2);
+        g.drawString(font, key, (int) x + 7, (int) y + 5, 0xFFEAF3FF, false);
+    }
+
+    private static boolean in(double x, double y, double rx, double ry, double rw, double rh) {
+        return x >= rx && x <= rx + rw && y >= ry && y <= ry + rh;
+    }
+
+    // ── 小图标 ───────────────────────────────────────────────────────────
+
+    private void drawRocket(GuiGraphics g, double cx, double topY, double scale, int body, int fin, double t) {
+        // 箭体从 topY 向下画
+        double bodyW = 14 * scale, bodyH = 86 * scale;
+        double noseH = 22 * scale;
+        // 鼻锥
+        for (int i = 0; i < (int) noseH; i++) {
+            double k = i / noseH;
+            double w = bodyW * (0.12 + 0.88 * k);
+            g.fill((int) (cx - w / 2), (int) (topY + i), (int) (cx + w / 2), (int) (topY + i) + 1, body);
+        }
+        g.fill((int) (cx - bodyW / 2), (int) (topY + noseH), (int) (cx + bodyW / 2), (int) (topY + noseH + bodyH), body);
+        // 高光与阴影
+        g.fill((int) (cx - bodyW / 2 + 2), (int) (topY + noseH), (int) (cx - bodyW / 2 + 5), (int) (topY + noseH + bodyH), lighten(body, 0.35));
+        g.fill((int) (cx + bodyW / 2 - 4), (int) (topY + noseH), (int) (cx + bodyW / 2), (int) (topY + noseH + bodyH), darken(body, 0.30));
+        // 分级线
+        for (int i = 1; i <= 2; i++) {
+            double ly = topY + noseH + bodyH * i / 3.0;
+            g.fill((int) (cx - bodyW / 2), (int) ly, (int) (cx + bodyW / 2), (int) ly + 2, darken(body, 0.45));
+        }
+        // 尾翼
+        double by = topY + noseH + bodyH;
+        seg(g, cx - bodyW / 2, by - 18 * scale, cx - bodyW / 2 - 10 * scale, by + 6 * scale, fin, Math.max(2, 3 * scale));
+        seg(g, cx + bodyW / 2, by - 18 * scale, cx + bodyW / 2 + 10 * scale, by + 6 * scale, fin, Math.max(2, 3 * scale));
+        // 喷口
+        g.fill((int) (cx - 5 * scale), (int) by, (int) (cx + 5 * scale), (int) (by + 5 * scale), 0xFF2A2F38);
+        // 尾焰
+        for (int i = 0; i < 4; i++) {
+            double fa = t * 16 + i * 1.3;
+            double len = (8 + 6 * Math.sin(fa)) * scale;
+            dot(g, cx + Math.sin(fa) * 2, by + 6 * scale + i * 2.2 * scale, (4.2 - i * 0.75) * scale, argb(200 - i * 35, 255, 160, 70));
+        }
+    }
+
+    private void drawPartIcon(GuiGraphics g, int idx, double cx, double cy) {
+        int c = 0xFF1B5FBF;
+        switch (idx) {
+            case 0 -> { // 逃逸塔
+                seg(g, cx, cy - 14, cx, cy + 12, c, 2);
+                seg(g, cx, cy - 14, cx - 7, cy - 4, c, 1.6);
+                seg(g, cx, cy - 14, cx + 7, cy - 4, c, 1.6);
+                seg(g, cx - 5, cy + 12, cx + 5, cy + 12, c, 2);
+            }
+            case 1 -> { // 整流罩
+                seg(g, cx - 8, cy + 12, cx - 8, cy - 2, c, 2);
+                seg(g, cx + 8, cy + 12, cx + 8, cy - 2, c, 2);
+                seg(g, cx - 8, cy - 2, cx, cy - 13, c, 2);
+                seg(g, cx + 8, cy - 2, cx, cy - 13, c, 2);
+                seg(g, cx, cy - 2, cx, cy + 12, c, 1);
+            }
+            case 2 -> { // 分级/发动机
+                g.fill((int) cx - 5, (int) cy - 13, (int) cx + 5, (int) cy - 2, c);
+                g.fill((int) cx - 5, (int) cy, (int) cx + 5, (int) cy + 12, 0xFF2F7BE0);
+                seg(g, cx - 6, cy + 12, cx - 3, cy + 17, c, 2);
+                seg(g, cx + 6, cy + 12, cx + 3, cy + 17, c, 2);
+            }
+            case 3 -> { // 返回舱
+                dot(g, cx, cy, 9, c);
+                g.fill((int) cx - 6, (int) cy + 4, (int) cx + 6, (int) cy + 8, 0xFF16294A);
+            }
+            case 4 -> { // 电脑
+                outline(g, cx - 10, cy - 9, 20, 18, c, 1.6);
+                g.fill((int) cx - 5, (int) cy - 4, (int) cx + 5, (int) cy + 4, 0xFF8FB4C2);
+                for (int i = 0; i < 3; i++) {
+                    g.fill((int) cx - 9, (int) cy - 7 + i * 7, (int) cx - 12, (int) cy - 5 + i * 7, c);
+                    g.fill((int) cx + 10, (int) cy - 7 + i * 7, (int) cx + 13, (int) cy - 5 + i * 7, c);
+                }
+            }
+            case 5 -> { // 着陆腿
+                seg(g, cx, cy - 12, cx, cy + 4, c, 2);
+                seg(g, cx, cy + 4, cx - 11, cy + 13, c, 2);
+                seg(g, cx, cy + 4, cx + 11, cy + 13, c, 2);
+                seg(g, cx - 13, cy + 13, cx - 8, cy + 13, c, 2);
+                seg(g, cx + 8, cy + 13, cx + 13, cy + 13, c, 2);
+            }
+            case 6 -> { // 降落伞
+                ring(g, cx, cy - 6, 12, 8, c, 1.6);
+                seg(g, cx - 9, cy - 1, cx, cy + 13, c, 1.2);
+                seg(g, cx + 9, cy - 1, cx, cy + 13, c, 1.2);
+                seg(g, cx, cy + 2, cx, cy + 13, c, 1);
+            }
+            case 7 -> { // 热盾 / RCS
+                seg(g, cx - 10, cy + 4, cx + 10, cy + 4, c, 3);
+                seg(g, cx - 6, cy - 3, cx + 6, cy - 3, 0xFF8FB4C2, 2);
+                dot(g, cx - 7, cy - 9, 2, 0xFF8FB4C2);
+                dot(g, cx + 7, cy - 9, 2, 0xFF8FB4C2);
+            }
+            case 8 -> { // 对接 / 太阳能
+                outline(g, cx - 11, cy - 8, 22, 16, c, 1.6);
+                seg(g, cx - 2, cy, cx + 2, cy, c, 2);
+                seg(g, cx, cy - 3, cx, cy + 3, c, 2);
+            }
+            default -> { // 燃料罐
+                outline(g, cx - 7, cy - 12, 14, 24, c, 1.6);
+                g.fill((int) cx - 5, (int) cy - 2, (int) cx + 5, (int) cy + 10, 0xFF587A62);
+            }
+        }
+    }
+
+    private double[] drawPartBig(GuiGraphics g, int idx, double cx, double cy) {
+        drawPartIcon(g, idx, cx, cy);
+        return new double[]{cx - 40, cy - 40, 80, 80};
+    }
+}

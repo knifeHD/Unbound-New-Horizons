@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/ilmenite",
+  "products": [
+    {
+      "item": "kubejs:ilmenite_dust",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_ilmenite_dust"
+  },
+  "processing_steps": 40
+}

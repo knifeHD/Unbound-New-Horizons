@@ -113,5 +113,19 @@ ServerEvents.recipes(event => {
 		]
 	}).id('kubejs:titanium/impurity_recovery')
 
-	console.info('[钛产线] 8 条配方已注册：氯化/除杂/氧化/还原/钠回收/熔炼/铁渣/杂渣')
+	// ---------- ⑨ 钛粉回收：unbound:titanium_dust → kubejs:ilmenite_dust（2026-12-25 用户新增） ----------
+	//   纯净钛坯体链退出后，LTX 纯净钛粉（unbound:titanium_dust）改在本机离心转化为钛铁矿粉，
+	//   汇入金红石产线；1 钛粉 → 1 钛铁矿粉，200t。
+	event.custom({
+		type: 'ltxi:electro_centrifuging',
+		craft_time: 200,
+		ingredients: [
+			{ count: 1, item: 'unbound:titanium_dust' }
+		],
+		item_results: [
+			{ count: 1, id: 'kubejs:ilmenite_dust' }
+		]
+	}).id('kubejs:titanium/titanium_dust_to_ilmenite')
+
+	console.info('[钛产线] 9 条配方已注册：氯化/除杂/氧化/还原/钠回收/熔炼/铁渣/杂渣/钛粉→钛铁矿粉')
 })

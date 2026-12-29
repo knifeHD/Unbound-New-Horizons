@@ -68,5 +68,30 @@ ServerEvents.recipes(event => {
 		}
 	}).id('unbound:advanced_assembling/medium_mobile_battery')
 
-	console.info('[移动电池] 配方已注册：小型电池(基础+高级装配机)、中型电池(仅高级装配机)')
+	// ③ 大型移动电池 new_horizoncore:large_mobile_battery（2026-12-18 用户定稿）
+	//    100000 FE（中型 4 倍）；仅高级装配机，材料比中型再升一级（钛板 + 沉淀硬化板）。
+	//    24 铅粉 + 6 钛板 + 6 沉淀硬化板 + 8 超高压线圈 + 4 高级热导线 + 液态焊锡 40mB → ×1
+	event.custom({
+		type: 'unbound:advanced_assembling',
+		priority: 0,
+		duration: 600,
+		inputs: {
+			item: [
+				{ content: { tag: LEAD, count: 24 } },        // 铅粉 ×24
+				{ content: { item: 'kubejs:titanium_plate', count: 6 } },   // 钛板 ×6
+				{ content: { item: 'kubejs:alloy_718_plate', count: 6 } },  // 沉淀硬化板 ×6
+				{ content: { item: UHV, count: 8 } },         // 超高压线圈 ×8
+				{ content: { item: HCABLE, count: 4 } }       // 高级热导线 ×4
+			],
+			fluid: [
+				{ content: { fluid: SOLDER, amount: 40 } }    // 液态焊锡 40mB
+			],
+			forge_energy: [{ content: 512, perTick: true }]
+		},
+		outputs: {
+			item: [{ content: { item: 'new_horizoncore:large_mobile_battery', count: 1 } }]
+		}
+	}).id('unbound:advanced_assembling/large_mobile_battery')
+
+	console.info('[移动电池] 配方已注册：小型电池(基础+高级装配机)、中型电池(仅高级装配机)、大型电池(仅高级装配机)')
 })

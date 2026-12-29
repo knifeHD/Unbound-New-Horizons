@@ -1,0 +1,22 @@
+{
+  "music.overworld.alchemist_ruins": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.anachronistic": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.cave_depths": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.caves": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.mushroom_biome": {
+    "replace": true,
+    "sounds": []
+  }
+}

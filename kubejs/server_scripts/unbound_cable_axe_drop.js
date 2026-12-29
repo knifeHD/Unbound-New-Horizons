@@ -22,13 +22,15 @@ const CUTTER_TOOL_IDS = [
     'new_horizoncore:copper_wire_cutter',
     'new_horizoncore:steel_wire_cutter',
     'new_horizoncore:composite_alloy_wire_cutter',
-    'new_horizoncore:titanium_wire_cutter'
+    'new_horizoncore:titanium_wire_cutter',
+    'new_horizoncore:electric_wire_cutter'
 ]
 
 // 需要「仅剪线钳可掉落」的方块
 const CUTTER_ONLY_DROP_BLOCKS = [
     'ae2:cable_bus',
-    'enderio:conduit'
+    'enderio:conduit',
+    'mekanism:elite_universal_cable'
 ]
 
 function isCutterTool(tool) {
@@ -53,4 +55,4 @@ CUTTER_ONLY_DROP_BLOCKS.forEach(id => {
     })
 })
 
-console.info('[剪线钳掉落] 已注册：AE2 线缆(ae2:cable_bus) + EIO 管道(enderio:conduit) 仅剪线钳破坏掉落，镐子破坏不掉落')
+console.info('[剪线钳掉落] 已注册：AE2 线缆(ae2:cable_bus) + EIO 管道(enderio:conduit) + 精英通用线缆(mekanism:elite_universal_cable) 仅剪线钳破坏掉落，镐子破坏不掉落')

@@ -15,6 +15,10 @@
     "unbound:depths_geode",
     "unbound:depths_cold_geode"
   ],
-  "features": "kubejs:hell_tungsten",
+  "features": [
+    "kubejs:hell_tungsten",
+    "kubejs:hell_tungsten_assoc",
+    "kubejs:hell_tungsten_indicator"
+  ],
   "step": "underground_ores"
 }

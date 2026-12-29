@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/lapis",
+  "products": [
+    {
+      "item": "mekanism:dust_lapis_lazuli",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_lapis"
+  },
+  "processing_steps": 40
+}

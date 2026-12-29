@@ -1,9 +1,12 @@
 {
-  "parent": "minecraft:block/cube_bottom_top",
+  "parent": "minecraft:block/cube",
   "textures": {
-    "top": "kubejs:block/modern_casing_top",
-    "bottom": "kubejs:block/modern_casing_bottom",
-    "side": "new_horizoncore:block/lv_fluid_port_in_side",
-    "particle": "new_horizoncore:block/lv_fluid_port_in_side"
+    "particle": "new_horizoncore:block/lv_fluid_port_in_side",
+    "north": "new_horizoncore:block/lv_fluid_port_in_side",
+    "south": "kubejs:block/modern_casing_side",
+    "east": "kubejs:block/modern_casing_side",
+    "west": "kubejs:block/modern_casing_side",
+    "up": "kubejs:block/modern_casing_top",
+    "down": "kubejs:block/modern_casing_bottom"
   }
 }

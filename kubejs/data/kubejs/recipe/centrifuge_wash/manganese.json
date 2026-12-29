@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/manganese",
+  "products": [
+    {
+      "item": "abyssia:manganese_powder",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_manganese"
+  },
+  "processing_steps": 40
+}

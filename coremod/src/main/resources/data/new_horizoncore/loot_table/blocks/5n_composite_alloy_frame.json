@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "new_horizoncore:blocks/5n_composite_alloy_frame",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "bonus_rolls": 0.0,
+      "conditions": [ { "condition": "minecraft:survives_explosion" } ],
+      "entries": [ { "type": "minecraft:item", "name": "new_horizoncore:5n_composite_alloy_frame" } ]
+    }
+  ]
+}

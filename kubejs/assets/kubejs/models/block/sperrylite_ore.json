@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/sperrylite_ore",
+    "particle": "kubejs:block/sperrylite_ore"
+  }
+}

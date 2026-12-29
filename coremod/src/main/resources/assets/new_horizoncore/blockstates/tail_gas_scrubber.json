@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "new_horizoncore:block/tail_gas_scrubber", "y": 0 },
+    "facing=east":  { "model": "new_horizoncore:block/tail_gas_scrubber", "y": 90 },
+    "facing=south": { "model": "new_horizoncore:block/tail_gas_scrubber", "y": 180 },
+    "facing=west":  { "model": "new_horizoncore:block/tail_gas_scrubber", "y": 270 }
+  }
+}

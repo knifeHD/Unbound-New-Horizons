@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/rubble_bismuth",
+    "particle": "kubejs:block/rubble_bismuth"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "new_horizoncore:item/5n_composite_alloy"
+  }
+}

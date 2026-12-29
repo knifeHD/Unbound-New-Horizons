@@ -1,9 +1,15 @@
 {
-  "feature": "minecraft:ore_gold",
+  "feature": "kubejs:gt_bonus_gold",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 2
+      "type": "minecraft:noise_threshold_count",
+      "noise_level": -0.35,
+      "below_noise": 0,
+      "above_noise": 1
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 12
     },
     {
       "type": "minecraft:in_square"

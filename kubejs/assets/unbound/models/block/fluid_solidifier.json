@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "kubejs:block/modern_casing_side",
-    "front": "kubejs:block/fluid_solidifier_front",
-    "side": "kubejs:block/modern_casing_side",
-    "top": "kubejs:block/modern_casing_top",
-    "bottom": "kubejs:block/modern_casing_bottom"
+    "particle": "unbound:block/modern_casing_side",
+    "front": "unbound:block/fluid_solidifier_front",
+    "side": "unbound:block/modern_casing_side",
+    "top": "unbound:block/modern_casing_top",
+    "bottom": "unbound:block/modern_casing_bottom"
   },
   "elements": [
     {

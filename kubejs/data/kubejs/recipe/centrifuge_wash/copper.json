@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/copper",
+  "products": [
+    {
+      "item": "mekanism:dust_copper",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_copper"
+  },
+  "processing_steps": 40
+}

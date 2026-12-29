@@ -1,0 +1,23 @@
+{
+  "loader": "hilt:connected",
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/support_frame",
+    "north": "new_horizoncore:block/support_frame_front/filled/tile_r3_c1",
+    "south": "new_horizoncore:block/support_frame",
+    "east": "new_horizoncore:block/support_frame",
+    "west": "new_horizoncore:block/support_frame",
+    "up": "new_horizoncore:block/support_frame",
+    "down": "new_horizoncore:block/support_frame"
+  },
+  "connection": {
+    "textures": {
+      "south": "cornerless_full",
+      "east": "cornerless_full",
+      "west": "cornerless_full",
+      "up": "cornerless_full",
+      "down": "cornerless_full"
+    },
+    "predicate": "block"
+  }
+}

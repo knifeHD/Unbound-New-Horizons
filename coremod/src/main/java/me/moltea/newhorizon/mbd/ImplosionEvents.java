@@ -23,6 +23,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *   <li><b>超频</b>：1 个电源口正常运行；第 2 个起每多 1 口 = 时长 ×0.5、
  *       功率（FE/t）×2，逐口叠加（总耗电不变）。能量口上限 4，
  *       即最高 3 级超频 = 8 倍速 / 8 倍功率。</li>
+ *   <li><b>HV 电源输入口特殊规则</b>（2026-12-26 用户定稿）：只要结构里用了 HV 电源
+ *       <b>输入</b>口（{@code hv_energy_port_in}，输出口不算），每个 HV 输入口默认在
+ *       基础超频之上再叠加 1 级超频：功率 ×2、配方时长 ×0.5，逐口叠加。</li>
  *   <li><b>爆轰音</b>：工作中每 60t（3 秒）播 {@code minecraft:entity.generic.explode}
  *       （音量 1.2）——压力装药与加压阶段的节拍，沿旧版设定。</li>
  * </ul>
@@ -57,19 +60,27 @@ public final class ImplosionEvents {
             return; // 未成型交给结构校验，不掺和
         }
 
-        // —— 数电源输入口（LV/MV 合并计数） ——
+        // —— 数电源输入口（LV/MV/HV 合并计数；只算输入口，输出口不算） ——
         int energyPorts = 0;
+        int hvInputs = 0;
         for (IMultiPart part : mm.getParts()) {
             if (!(part instanceof MBDMachine pm)) {
                 continue;
             }
             ResourceLocation pid = pm.getDefinition().id();
-            if (pid.equals(NHMvPorts.ENERGY_IN) || pid.equals(NHLvPorts.ENERGY_IN)) {
+            if (pid.equals(NHMvPorts.ENERGY_IN) || pid.equals(NHLvPorts.ENERGY_IN)
+                    || pid.equals(NHHvPorts.ENERGY_IN)) {
                 energyPorts++;
+                if (pid.equals(NHHvPorts.ENERGY_IN)) {
+                    hvInputs++;
+                }
             }
         }
 
         int extra = energyPorts - 1;
+        // 2026-12-26 用户定稿（修正版）：只要使用了 HV 电源输入口就触发，每个 HV 输入口
+        //   默认再叠加 1 级超频（功率 ×2、配方时长 ×0.5），逐口叠加。
+        extra += hvInputs;
         if (extra > 0) {
             event.setRecipe(applyOverclock(recipe, extra));
         }

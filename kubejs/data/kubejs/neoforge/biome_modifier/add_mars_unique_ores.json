@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:mars_biomes",
+  "features": [
+    "kubejs:mars_perchlorate_ore",
+    "kubejs:mars_perchlorate_ore_assoc",
+    "kubejs:mars_perchlorate_ore_indicator",
+    "kubejs:mars_olivine_ore",
+    "kubejs:mars_olivine_ore_assoc",
+    "kubejs:mars_olivine_ore_indicator"
+  ],
+  "step": "underground_ores"
+}

@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -27,6 +28,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -39,7 +42,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
- * 多方块结构诊断（2026-12-14）——右键任意【未成型】的 MBD2 多方块主控，
+ * 多方块结构诊断（2026-12-14，2026-12-21 全面本地化）——右键任意【未成型】的 MBD2 多方块主控，
  * 在聊天栏用红字逐格报出「哪一格错 / 缺什么 / 期望什么方块」。
  *
  * <p>为什么需要：MBD2 原生的 shift+右键只画「幽灵方块预览」，它展示的是该格候选列表
@@ -48,10 +51,14 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  * {@code continue}，最后落一个不带坐标的通用 {@code PatternError}。玩家和开发者都
  * 看不到「到底哪一格出了错」。本类逐格复刻 MBD2 的坐标锚点算法并调用它自己的
  * {@code TraceabilityPredicate.test}，因此判定结果与真实成型校验完全一致，同时带上
- * 每格的相对坐标、实际方块、期望候选。
+ * 每格的相对坐标、实际方块、期望候选。</p>
+ *
+ * <p><b>2026-12-21 用户要求</b>：方块名一律用本地化显示名（中文「钢机壳」「板岩钢线圈 MK1」），
+ * 不再打印 {@code new_horizoncore:xxx} 这类注册名——玩家看不懂。所有行改为可翻译组件
+ * （{@code message.new_horizoncore.struct.*}），由客户端按玩家语言渲染。</p>
  *
  * <p>只读诊断：不改动结构、不 cancel 右键事件、不影响 MBD2 原本的预览/GUI 行为。
- * 对所有 MBD2 多方块机器通用（HTR、聚爆压缩机等都能用）。
+ * 对所有 MBD2 多方块机器通用（HTR、聚爆压缩机等都能用）。</p>
  */
 @EventBusSubscriber(modid = NewHorizonCore.MODID, bus = EventBusSubscriber.Bus.GAME)
 public final class MultiblockStructureDiagnose {
@@ -142,7 +149,7 @@ public final class MultiblockStructureDiagnose {
         final BlockPos controllerPos = machine.getPos();
         final Direction facing = machine.getFrontFacing().orElse(Direction.NORTH);
 
-        List<String> problems = new ArrayList<>();
+        List<Component> problems = new ArrayList<>();
         int checked = 0;
 
         // 复刻 BlockPattern.checkPatternAt 的坐标生成：每个 aisle（层）默认重复 1 次。
@@ -165,10 +172,9 @@ public final class MultiblockStructureDiagnose {
                         boolean ok = testCell(level, controllerPos, pattern, facing, pos, pred);
                         if (!ok) {
                             BlockPos delta = pos.subtract(controllerPos);
-                            String line = String.format("  · 相对主控(%d,%d,%d) | 实际: %s | 期望: %s",
+                            problems.add(Component.translatable("message.new_horizoncore.struct.cell",
                                     delta.getX(), delta.getY(), delta.getZ(),
-                                    actualName(level, pos), expectedNames(pred));
-                            problems.add(line);
+                                    actualName(level, pos), expectedNames(pred)));
                         }
                     }
                 }
@@ -176,11 +182,11 @@ public final class MultiblockStructureDiagnose {
             }
         }
 
-        // ---- 输出 ----
-        Component title = Component.literal(
-                String.format("【多方块结构诊断】%s @ (%d,%d,%d) 正面=%s，共检查 %d 格，发现 %d 处问题：",
-                        machine.getDefinition().id(), controllerPos.getX(), controllerPos.getY(),
-                        controllerPos.getZ(), facing.getName(), checked, problems.size()))
+        // ---- 输出（全部组件化：方块名/机器名由客户端按语言渲染） ----
+        MutableComponent title = Component.translatable("message.new_horizoncore.struct.title",
+                        Component.translatable(machine.getDefinition().getDescriptionId()),
+                        controllerPos.getX(), controllerPos.getY(), controllerPos.getZ(),
+                        directionName(facing), checked, problems.size())
                 .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
         player.sendSystemMessage(title);
 
@@ -189,10 +195,12 @@ public final class MultiblockStructureDiagnose {
             // 借 MBD2 自己的校验拿一条官方错误补上。
             String official = officialError(machine, pattern);
             if (official != null) {
-                player.sendSystemMessage(Component.literal("  · 逐格均匹配，但整体校验失败：" + official)
+                player.sendSystemMessage(Component.translatable(
+                                "message.new_horizoncore.struct.all_match_with_error", official)
                         .withStyle(ChatFormatting.YELLOW));
             } else {
-                player.sendSystemMessage(Component.literal("  · 逐格均匹配；请确认主控朝向与生成器一致，并稍等结构重算。")
+                player.sendSystemMessage(Component.translatable(
+                                "message.new_horizoncore.struct.all_match_ok")
                         .withStyle(ChatFormatting.YELLOW));
             }
             return;
@@ -200,13 +208,14 @@ public final class MultiblockStructureDiagnose {
 
         int shown = Math.min(problems.size(), MAX_PRINT);
         for (int i = 0; i < shown; i++) {
-            player.sendSystemMessage(Component.literal(problems.get(i)).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(problems.get(i).copy().withStyle(ChatFormatting.RED));
         }
         if (problems.size() > shown) {
-            player.sendSystemMessage(Component.literal("  ……还有 " + (problems.size() - shown) + " 处未列出")
+            player.sendSystemMessage(Component.translatable(
+                            "message.new_horizoncore.struct.more", problems.size() - shown)
                     .withStyle(ChatFormatting.DARK_RED));
         }
-        player.sendSystemMessage(Component.literal("提示：期望栏列出该格可接受的方块；把实际方块换成其中之一即可。")
+        player.sendSystemMessage(Component.translatable("message.new_horizoncore.struct.tip")
                 .withStyle(ChatFormatting.GRAY));
     }
 
@@ -230,7 +239,9 @@ public final class MultiblockStructureDiagnose {
         if (expected.isEmpty()) {
             return true;
         }
-        return expected.contains(actualId(level, pos));
+        BlockState state = level.getBlockState(pos);
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return expected.contains(id.toString());
     }
 
     /** 复刻 BlockPattern.setActualRelativeOffset（private）的相对坐标换算。 */
@@ -251,9 +262,14 @@ public final class MultiblockStructureDiagnose {
         return new BlockPos(c1[0], c1[1], c1[2]);
     }
 
-    /** 期望候选的可读文本（去重）：机壳 / 各档线圈 / 各接口 ID。 */
-    private static String expectedNames(TraceabilityPredicate pred) {
-        Set<String> names = new LinkedHashSet<>();
+    /** 朝向的本地化名（北/南/东/西/上/下）。 */
+    private static Component directionName(Direction dir) {
+        return Component.translatable("message.new_horizoncore.struct.dir." + dir.getSerializedName());
+    }
+
+    /** 期望候选的可读文本（去重，本地化方块名）：机壳 / 各档线圈 / 各接口。 */
+    private static Component expectedNames(TraceabilityPredicate pred) {
+        Map<String, Component> names = new LinkedHashMap<>();
         for (List<PatternPredicate> group : Arrays.asList(pred.common, pred.limited)) {
             for (PatternPredicate pp : group) {
                 BlockInfo[] infos = pp.getCandidates();
@@ -263,14 +279,28 @@ public final class MultiblockStructureDiagnose {
                 for (BlockInfo bi : infos) {
                     Block blk = bi.getBlockState().getBlock();
                     if (blk == Blocks.AIR) {
-                        names.add("空气(留空)");
+                        names.putIfAbsent("minecraft:air",
+                                Component.translatable("message.new_horizoncore.struct.expected.air"));
                     } else {
-                        names.add(BuiltInRegistries.BLOCK.getKey(blk).toString());
+                        ResourceLocation key = BuiltInRegistries.BLOCK.getKey(blk);
+                        names.putIfAbsent(key.toString(), Component.translatable(blk.getDescriptionId()));
                     }
                 }
             }
         }
-        return names.isEmpty() ? "任意方块" : String.join(" / ", names);
+        if (names.isEmpty()) {
+            return Component.translatable("message.new_horizoncore.struct.expected.any");
+        }
+        MutableComponent out = Component.empty();
+        boolean first = true;
+        for (Component c : names.values()) {
+            if (!first) {
+                out.append(" / ");
+            }
+            out.append(c);
+            first = false;
+        }
+        return out;
     }
 
     private static Set<String> expectedIdSet(TraceabilityPredicate pred) {
@@ -292,27 +322,18 @@ public final class MultiblockStructureDiagnose {
         return ids;
     }
 
-    /** 实际方块的可读文本：part 显示其 machine id，普通方块显示注册名。 */
-    private static String actualName(Level level, BlockPos pos) {
-        return actualId(level, pos);
-    }
-
-    private static String actualId(Level level, BlockPos pos) {
+    /** 实际方块的可读文本（本地化显示名）：空气 / 机器部件 / 方块名。 */
+    private static Component actualName(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         if (block == Blocks.AIR) {
-            return "空气(minecraft:air)";
+            return Component.translatable("message.new_horizoncore.struct.actual.air");
         }
         if (block == ProxyPartBlock.BLOCK) {
-            // part 方块在世界里统一是 ProxyPartBlock，用它的注册名 + 提示即可；
-            // 真实部件身份由 MBD2 自己的 predicate.test 判定（见 testCell）。
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be != null) {
-                return "部件(" + be.getClass().getSimpleName() + ")";
-            }
-            return "部件(ProxyPartBlock)";
+            // part 方块在世界里统一是 ProxyPartBlock：显示为「机器部件」，具体身份由 MBD2 判定
+            return Component.translatable("message.new_horizoncore.struct.actual.part");
         }
-        return BuiltInRegistries.BLOCK.getKey(block).toString();
+        return Component.translatable(block.getDescriptionId());
     }
 
     private static String officialError(MBDMultiblockMachine machine, BlockPattern pattern) {

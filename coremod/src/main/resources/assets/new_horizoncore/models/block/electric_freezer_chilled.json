@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/electric_freezer_side",
+    "north": "new_horizoncore:block/electric_freezer_front_chilled",
+    "south": "new_horizoncore:block/electric_freezer_back",
+    "east": "new_horizoncore:block/electric_freezer_side",
+    "west": "new_horizoncore:block/electric_freezer_side",
+    "up": "new_horizoncore:block/electric_freezer_top",
+    "down": "new_horizoncore:block/electric_freezer_bottom"
+  }
+}

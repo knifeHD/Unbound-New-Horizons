@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "kubejs:blocks/mars_basalt_flow",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "kubejs:mars_basalt_flow"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "new_horizoncore:block/rocket_fuel_turbine_generator",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "new_horizoncore:block/rocket_fuel_turbine_generator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "new_horizoncore:block/rocket_fuel_turbine_generator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "new_horizoncore:block/rocket_fuel_turbine_generator",
+      "y": 270
+    }
+  }
+}

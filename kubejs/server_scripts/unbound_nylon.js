@@ -47,16 +47,17 @@ ServerEvents.recipes(event => {
 	// ②A 煤焦油：煤干馏（隔绝空气加热，挥发物冷凝）
 	//     这是全 mod 唯一还把原煤当化工原料的入口，下游一律走苯/甲苯。
 	//     收率按真实值压低：4 份煤只出 600mB 焦油。
-	//     通入过热蒸汽是焦化厂的常规操作，能把残留挥发分赶出来、提高焦油收率，
-	//     顺带保证这条配方不是"纯物品输入"，与其它反应釜配方同构。
+	//     ★ 2026-12-19 修复：原用 mekanism:steam（要核能/太阳能蒸汽塔，LV 卡死），
+	//       换成 minecraft:water 250mB —— LV 绝对可得，水在反应釜内受热即汽化为蒸汽，
+	//       等效原"通入过热蒸汽赶挥发分"的工艺，且不引入后期流体。
 	// --------------------------------------------------------
 	global.UB_CHEM_REACTOR(event, 800, [
 			{ type: 'minecraft:item', io: 'input', item: { item: 'minecraft:coal' }, count: 4 },
-			{ type: 'mekanism:chemical', io: 'input', id: 'mekanism:steam', amount: 250 },
+			{ type: 'minecraft:fluid', io: 'input', fluid: { fluid: 'minecraft:water' }, amount: 250 },
 			{ type: 'minecraft:fluid', io: 'output', stack: { id: 'kubejs:coal_tar', amount: 600 } },
 			{ type: 'neoforge:energy', io: 'input', fe_per_tick: 210 }
 		])
-	console.info('[尼龙链] ②A 煤焦油：煤×4+蒸汽250 → 煤焦油600（干馏 800t/64）')
+	console.info('[尼龙链] ②A 煤焦油：煤×4+水250 → 煤焦油600（干馏 800t/64，LV可得）')
 
 	// --------------------------------------------------------
 	// ②B 加氢焦油：催化加氢脱硫脱氮（HDT）

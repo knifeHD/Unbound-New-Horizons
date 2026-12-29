@@ -197,13 +197,15 @@ public final class AdvancedElectrolyzerMachine {
         trait.setName(name);
         trait.setSlotSize(size);
         trait.setRecipeHandlerIO(io);
-        trait.setGuiIO(io);
+        // 2026-12-20 修复：输入槽 guiIO=IN 会锁死 canTake，放错东西拿不出来；
+        // 能力侧仍保持 capabilityIO=IO.IN（管道只能进），仅放开 GUI 取回
+        trait.setGuiIO(io == IO.IN ? IO.BOTH : io);
         trait.getCapabilityIO().setAllIO(io);
         if (io == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
@@ -214,13 +216,14 @@ public final class AdvancedElectrolyzerMachine {
         trait.setTankSize(2);
         trait.setCapacity(TANK_CAPACITY);
         trait.setRecipeHandlerIO(io);
-        trait.setGuiIO(io);
+        // 同上：输入罐允许 GUI 用容器抽出
+        trait.setGuiIO(io == IO.IN ? IO.BOTH : io);
         trait.getCapabilityIO().setAllIO(io);
         if (io == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
@@ -231,13 +234,14 @@ public final class AdvancedElectrolyzerMachine {
         trait.setTankSize(2);
         trait.setCapacity(CHEM_CAPACITY);
         trait.setRecipeHandlerIO(io);
-        trait.setGuiIO(io);
+        // 同上：输入罐允许 GUI 抽出
+        trait.setGuiIO(io == IO.IN ? IO.BOTH : io);
         trait.getCapabilityIO().setAllIO(io);
         if (io == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
@@ -387,7 +391,7 @@ public final class AdvancedElectrolyzerMachine {
         UiBind.bindFluidSlots(ui, FLUID_IN_PREFIX,
                 fluidIn == null ? List.of() : Arrays.asList(fluidIn.storages));
         UiBind.bindFluidSlots(ui, FLUID_OUT_PREFIX,
-                fluidOut == null ? List.of() : Arrays.asList(fluidOut.storages));
+                fluidOut == null ? List.of() : Arrays.asList(fluidOut.storages), true);
 
         ChemicalTankCapabilityTrait chemIn = UiBind.controllerTrait(
                 machine, ChemicalTankCapabilityTrait.class, TRAIT_CHEM_IN);

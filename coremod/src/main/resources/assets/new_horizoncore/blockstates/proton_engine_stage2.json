@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "new_horizoncore:block/proton_engine_stage2"
+    }
+  }
+}

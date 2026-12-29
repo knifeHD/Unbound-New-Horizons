@@ -318,6 +318,10 @@ public class ElectricDrillItem extends PickaxeItem {
         tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_drill.recharge",
                 FE_PER_CHARGE, max * FE_PER_CHARGE)
                 .withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_drill.speed")
+                .withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_drill.enchant")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         if (drillTier() == ElectricDrillTier.ADVANCED) {
             tooltip.add(Component.translatable(
                     isSingleMode(stack)

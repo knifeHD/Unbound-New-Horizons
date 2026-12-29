@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": [
+    "unbound:mars_polar_glacier"
+  ],
+  "features": [
+    "kubejs:mars_ancient_frozen_cluster"
+  ],
+  "step": "underground_ores"
+}

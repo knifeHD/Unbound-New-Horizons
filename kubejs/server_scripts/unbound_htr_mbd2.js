@@ -32,20 +32,20 @@ ServerEvents.recipes(event => {
 	const OUT = (item, count) => ({ content: { item: item, count: count || 1 } })
 
 	function htr(id, duration, inputs, outputs, fe, tier) {
-		event.custom({
+		global.UB_RFH(event, {
 			type: HTR,
 			priority: 0,
 			duration: duration,
 			data: { htr_tier: tier || 1 },
 			inputs: Object.assign({ item: inputs }, FE(fe)),
 			outputs: { item: outputs }
-		}).id('new_horizoncore:htr/' + id)
+		}, 'new_horizoncore:htr/' + id)
 	}
 
 	// ---------- 档位 1：普通烧制（超档加成自动生效） ----------
 
 	// 铁 + 液态氧 → IE 钢（100t / 256 FE/t，带流体输入）
-	event.custom({
+	global.UB_RFH(event, {
 		type: HTR,
 		priority: 0,
 		duration: 100,
@@ -55,7 +55,7 @@ ServerEvents.recipes(event => {
 			fluid: [{ content: { fluid: 'mekanism:oxygen', amount: 10 } }]
 		},
 		outputs: { item: [OUT('immersiveengineering:ingot_steel', 1)] }
-	}).id('new_horizoncore:htr/steel')
+	}, 'new_horizoncore:htr/steel')
 
 	htr('silicon_wafer', 1200, [IN('kubejs:polysilicon_dust', 4)],
 		[OUT('kubejs:silicon_wafer', 1)], 256)                    // 直拉单晶切片

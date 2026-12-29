@@ -114,8 +114,9 @@ ServerEvents.recipes(event => {
 	event.remove({ id: 'modernfoundry:smeltery/casting/metal/copper/gear_gold_cast' })
 	event.remove({ id: 'modernfoundry:smeltery/casting/metal/copper/gear_sand_cast' })
 
-	// 冶炼炉控制器配方改版 + 焦黑铸造盆配方删除（2026-12-15 用户要求）
-	//   焦黑铸造盆 modernfoundry:seared_basin ← 工作台 shaped（# = seared_brick）：删除
+	// 冶炼炉控制器配方改版（2026-12-15）+ 焦黑铸造盆配方恢复（2026-12-19 BUG 修复）
+	//   焦黑铸造盆 modernfoundry:seared_basin ← 工作台 shaped（# = seared_brick×7）：
+	//     2026-12-15 曾删此配方，但「浇铸控制器」又必须先有盆 → 死锁。2026-12-19 恢复 jar 原版配方。
 	//   冶炼炉控制器 modernfoundry:smeltery_controller：
 	//     删旧浇铸（熔铜 + 焦黑砖），改用【熔铸炉体系】产出 = 熔融铜 + 焦褐砖铸模
 	//     焦黑盆/焦褐盆共用同一 CASTING_BASIN 配方表 → 两种盆都能接；cast 用焦褐砖决定配方匹配，
@@ -124,8 +125,8 @@ ServerEvents.recipes(event => {
 	//     （foundry_controller = 熔融黑曜石 1000 + 焦褐砖铸模）完全同料同模，铸造盆里两条配方冲突。
 	//   注意：不能再用 output:'...smeltery_controller' 兜底删，否则下面新加的配方会被一起删掉。
 	event.remove({ id: 'modernfoundry:smeltery/casting/seared/smeltery_controller' })
-	event.remove({ id: 'modernfoundry:smeltery/seared/basin' })
-	event.remove({ output: 'modernfoundry:seared_basin' })
+	// 2026-12-19 修复：不再删除焦黑铸造盆配方——jar 原版工作台配方（焦黑砖×7）恢复，作为整个冶炼炉线的起点
+	//   （删除 id=modernfoundry:smeltery/seared/basin 与 output=seared_basin 两行已移除）
 
 	// 冶炼炉控制器新配方：熔融铜 360mB + 焦褐砖铸模 → smeltery_controller（retextured 浇铸盆）
 	//   参数沿用冶炼炉控制器原浇铸（熔铜 360、cooling 100、cast 消耗），铸模走焦褐砖体系
@@ -686,12 +687,15 @@ ServerEvents.recipes(event => {
 		// ---- 宇航服模块（T2：登月装备）—— 原骨架重放，关键件升级 ----
 		// [配方ID, pattern, 键表]
 		;[
+			// 冷却模块（2026-12-19 改）：四铜板→现代复合材料板，浮冰→MEK 电解核心
 			['unbound:suit_cooler', ['SIS', 'WKW', 'SCS'],
-				{ S: 'unbound:copper_sheet', I: 'minecraft:packed_ice', W: 'unbound:wiring', K: 'unbound:compressor', C: '#c:circuits/lv' }],
+				{ S: 'kubejs:composite_alloy_plate', I: 'mekanism:electrolytic_core', W: 'unbound:wiring', K: 'unbound:compressor', C: '#c:circuits/lv' }],
+			// 加热模块（2026-12-19 改）：四铜板→现代复合材料板，空电池→COREMOD 中型电池
 			['unbound:suit_heater', ['SHS', 'WBW', 'SCS'],
-				{ S: 'unbound:copper_sheet', H: 'unbound:heat_tile', W: 'unbound:wiring', B: 'unbound:battery', C: '#c:circuits/lv' }],
+				{ S: 'kubejs:composite_alloy_plate', H: 'unbound:heat_tile', W: 'unbound:wiring', B: 'new_horizoncore:medium_mobile_battery', C: '#c:circuits/lv' }],
+			// 空气再生器（2026-12-19 改）：四铜板→现代复合材料板；电路板已是 T1 电路标签
 			['unbound:suit_recycler', ['SFS', 'FKF', 'SCS'],
-				{ S: 'unbound:copper_sheet', F: 'unbound:air_filter', K: 'unbound:compressor', C: '#c:circuits/lv' }],
+				{ S: 'kubejs:composite_alloy_plate', F: 'unbound:air_filter', K: 'unbound:compressor', C: '#c:circuits/lv' }],
 			['unbound:suit_solar', ['SSS', 'WCW'],
 				{ S: 'unbound:solar_cell', W: 'unbound:wiring', C: '#c:circuits/lv' }],
 			// 抗酸涂层（金星线）：中心件升为 T1 电路（原为空气滤芯）
@@ -716,9 +720,9 @@ ServerEvents.recipes(event => {
 			// 生命维持：基础电路 → T2电路
 			['unbound:module_life_support', ['PFP', 'TKT', 'PCP'],
 				{ P: 'unbound:hull_plate', F: 'unbound:air_filter', T: 'unbound:suit_tank', K: 'unbound:compressor', C: '#c:circuits/mv' }],
-			// 电池组：中心嵌入 basic 电容
+			// 电池组（2026-12-19 改）：四角现代复合材料板×4 + 中型移动电池×4 + 中心 MEK 能量板
 			['unbound:module_battery_pack', ['WBW', 'BEB', 'WBW'],
-				{ W: 'unbound:wiring', B: 'unbound:battery', E: 'enderio:basic_capacitor' }],
+				{ W: 'kubejs:composite_alloy_plate', B: 'new_horizoncore:medium_mobile_battery', E: 'mekanism:energy_tablet' }],
 			// 太阳能板：铜齿轮 → 钛锭
 			['unbound:module_solar_array', ['SSS', 'WGW', ' P '],
 				{ S: 'unbound:solar_cell', W: 'unbound:wiring', G: 'ltxi:titanium_ingot', P: 'unbound:hull_plate' }],
@@ -732,6 +736,39 @@ ServerEvents.recipes(event => {
 			event.remove({ id: r[0] })
 			event.shaped(r[0], r[1], r[2])
 		})
+
+		// ---- 自动驾驶火箭电脑（2026-12-25 用户定稿，已退出上面的工作台表）----
+		// LV：改为高级装配机 unbound:advanced_assembling 正式配方
+		//   高级电路芯片(#c:circuits/mv)×4 + 航电校准器×1 + SAS校准器×1
+		//   + 电脑CPU×4 + 电脑内存条×8 + 电脑GPU×2 + 液态焊锡 40 mB → ×1（400t / 320FE·t）
+		event.remove({ id: 'unbound:module_autopilot_computer' })
+		event.remove({ output: 'unbound:module_autopilot_computer' })
+		event.custom({
+			type: 'unbound:advanced_assembling',
+			priority: 0,
+			duration: 400,
+			inputs: {
+				item: [
+					{ content: { tag: 'c:circuits/mv', count: 4 } },          // 高级电路芯片 ×4（标签）
+					{ content: { item: 'unbound:avionics', count: 1 } },       // 航电校准器 ×1
+					{ content: { item: 'kubejs:sas_calibrator', count: 1 } },  // SAS校准器 ×1
+					{ content: { item: 'kubejs:computer_cpu', count: 4 } },    // 电脑CPU ×4
+					{ content: { item: 'kubejs:computer_ram', count: 8 } },    // 电脑内存条 ×8
+					{ content: { item: 'kubejs:computer_gpu', count: 2 } }     // 电脑GPU ×2
+				],
+				fluid: [
+					{ content: { fluid: 'kubejs:liquid_solder', amount: 40 } } // 液态焊锡 40 mB
+				],
+				forge_energy: [{ content: 320, perTick: true }]
+			},
+			outputs: {
+				item: [{ content: { item: 'unbound:module_autopilot_computer', count: 1 } }]
+			}
+		}).id('unbound:advanced_assembling/module_autopilot_computer')
+
+		// HV：配方先删除（2026-12-25 用户要求，暂不新增）
+		event.remove({ id: 'unbound:module_autopilot_computer_hv' })
+		event.remove({ output: 'unbound:module_autopilot_computer_hv' })
 
 		// 着陆支架：工作台旧配方（jar 原版「 A /GNG/P P」）统一清掉，
 		//   改走基础装配机（unbound:assembling/module_landing_gear，id 不同，不会被这条误删）

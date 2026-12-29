@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/iron",
+  "products": [
+    {
+      "item": "mekanism:dust_iron",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_iron"
+  },
+  "processing_steps": 40
+}

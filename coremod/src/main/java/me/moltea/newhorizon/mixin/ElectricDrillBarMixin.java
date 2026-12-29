@@ -7,6 +7,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.moltea.newhorizon.item.ElectricChainsawItem;
 import me.moltea.newhorizon.item.ElectricDrillItem;
+import me.moltea.newhorizon.item.ElectricWrenchItem;
+import me.moltea.newhorizon.item.ElectricWireCutterItem;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
@@ -36,13 +38,19 @@ public abstract class ElectricDrillBarMixin {
         }
         boolean isDrill = stack.getItem() instanceof ElectricDrillItem;
         boolean isSaw = stack.getItem() instanceof ElectricChainsawItem;
-        if (!isDrill && !isSaw) {
+        boolean isWrench = stack.getItem() instanceof ElectricWrenchItem;
+        boolean isCutter = stack.getItem() instanceof ElectricWireCutterItem;
+        if (!isDrill && !isSaw && !isWrench && !isCutter) {
             return;
         }
         int charge = isDrill ? ElectricDrillItem.getCharge(stack)
-                : ElectricChainsawItem.getCharge(stack);
+                : (isSaw ? ElectricChainsawItem.getCharge(stack)
+                : (isWrench ? ElectricWrenchItem.getCharge(stack)
+                : ElectricWireCutterItem.getCharge(stack)));
         int max = isDrill ? ElectricDrillItem.getMaxCharge(stack)
-                : ElectricChainsawItem.getMaxCharge(stack);
+                : (isSaw ? ElectricChainsawItem.getMaxCharge(stack)
+                : (isWrench ? ElectricWrenchItem.getMaxCharge(stack)
+                : ElectricWireCutterItem.getMaxCharge(stack)));
         if (max <= 0) {
             return;
         }

@@ -1,9 +1,15 @@
 {
-  "feature": "minecraft:ore_diamond_small",
+  "feature": "kubejs:gt_bonus_diamond",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 1
+      "type": "minecraft:noise_threshold_count",
+      "noise_level": -0.35,
+      "below_noise": 0,
+      "above_noise": 1
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 16
     },
     {
       "type": "minecraft:in_square"
@@ -16,7 +22,7 @@
           "above_bottom": 0
         },
         "max_inclusive": {
-          "above_bottom": 64
+          "above_bottom": 96
         }
       }
     },

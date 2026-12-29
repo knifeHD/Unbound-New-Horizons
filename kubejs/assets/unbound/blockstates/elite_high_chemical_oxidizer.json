@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_chemical_oxidizer"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_chemical_oxidizer"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_chemical_oxidizer"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_chemical_oxidizer"
+    }
+  }
+}

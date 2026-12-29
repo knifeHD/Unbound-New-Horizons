@@ -35,13 +35,14 @@ ServerEvents.recipes(event => {
 	var NS = 'new_horizoncore'
 
 	// 统一登记函数：items 数组 + 工时 + FE/t
+	// 2026-12-20 用户要求：LV 所有接口高级装配机也能做 → 纯新增高级机版本。
+	// 基础机配方一字不动；高级机版本用料/工时/能耗完全照抄，仅 type 与 id 前缀不同。
 	function port(outId, items, duration) {
 		var arr = []
 		for (var i = 0; i < items.length; i++) {
 			arr.push({ content: { item: items[i][0], count: items[i][1] } })
 		}
-		event.custom({
-			type: 'unbound:assembling',
+		var common = {
 			duration: duration,
 			priority: 0,
 			inputs: {
@@ -51,7 +52,15 @@ ServerEvents.recipes(event => {
 			outputs: {
 				item: [{ content: { item: NS + ':' + outId, count: 1 } }]
 			}
-		}).id('unbound:assembling/' + outId)
+		}
+		// ① 基础装配机（原样保留）
+		var baseRecipe = JSON.parse(JSON.stringify(common))
+		baseRecipe.type = 'unbound:assembling'
+		event.custom(baseRecipe).id('unbound:assembling/' + outId)
+		// ② 高级装配机（纯新增：同料同工时同能耗，仅 type/id 不同）
+		var advRecipe = JSON.parse(JSON.stringify(common))
+		advRecipe.type = 'unbound:advanced_assembling'
+		event.custom(advRecipe).id('unbound:advanced_assembling/' + outId)
 	}
 
 	// ------------------------------------------------------------
@@ -86,5 +95,5 @@ ServerEvents.recipes(event => {
 	port('lv_chemical_port_in', dirItems(chemCommon, 'in'), 200)
 	port('lv_chemical_port_out', dirItems(chemCommon, 'out'), 200)
 
-	console.info('[LV接口] 基础装配机配方 ×8：入口+基础传感器 / 出口+基础发射器区分方向（2026-12-16）')
+	console.info('[LV接口] 基础装配机 ×8 + 高级装配机 ×8（2026-12-20 纯新增同料同工时）：入口+基础传感器 / 出口+基础发射器区分方向')
 })

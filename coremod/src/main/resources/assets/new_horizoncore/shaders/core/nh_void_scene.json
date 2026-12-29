@@ -1,0 +1,421 @@
+{
+    "vertex": "new_horizoncore:nh_void_scene",
+    "fragment": "new_horizoncore:nh_void_scene",
+    "samplers": [
+        {
+            "name": "TexEarth"
+        },
+        {
+            "name": "TexMoon"
+        },
+        {
+            "name": "TexMer"
+        },
+        {
+            "name": "TexVen"
+        },
+        {
+            "name": "TexMar"
+        },
+        {
+            "name": "TexCer"
+        },
+        {
+            "name": "PalAll"
+        }
+    ],
+    "uniforms": [
+        {
+            "name": "NsFade",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.0
+            ]
+        },
+        {
+            "name": "InvProj",
+            "type": "matrix4x4",
+            "count": 16,
+            "values": [
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "name": "CameraRight",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "CameraUp",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                1.0,
+                0.0
+            ]
+        },
+        {
+            "name": "CameraForward",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "name": "SunDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                1.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "MoonDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                1.0
+            ]
+        },
+        {
+            "name": "MerDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                -1.0
+            ]
+        },
+        {
+            "name": "VenDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.5,
+                0.0,
+                -0.8
+            ]
+        },
+        {
+            "name": "MarDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                -0.6,
+                0.0,
+                -0.8
+            ]
+        },
+        {
+            "name": "CerDir",
+            "type": "float",
+            "count": 3,
+            "values": [
+                -0.9,
+                0.0,
+                0.4
+            ]
+        },
+        {
+            "name": "SunAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.055
+            ]
+        },
+        {
+            "name": "EarthAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                1.2
+            ]
+        },
+        {
+            "name": "MoonAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.05
+            ]
+        },
+        {
+            "name": "MerAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.042
+            ]
+        },
+        {
+            "name": "VenAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.055
+            ]
+        },
+        {
+            "name": "MarAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.048
+            ]
+        },
+        {
+            "name": "CerAng",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.038
+            ]
+        },
+        {
+            "name": "Time",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "MissionTime",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Throttle",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Burning",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "PitchDeg",
+            "type": "float",
+            "count": 1,
+            "values": [
+                90.0
+            ]
+        },
+        {
+            "name": "Kind",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "ShowRocket",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "Plasma",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "PixelSize",
+            "type": "float",
+            "count": 1,
+            "values": [
+                4.0
+            ]
+        },
+        {
+            "name": "ScreenSize",
+            "type": "float",
+            "count": 2,
+            "values": [
+                1920.0,
+                1080.0
+            ]
+        },
+        {
+            "name": "EarthFlat",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasEarth",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasMoon",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasMer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasVen",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasMar",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "HasCer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "LocalE",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "LocalR",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "LocalN",
+            "type": "float",
+            "count": 3,
+            "values": [
+                0.0,
+                0.0,
+                0.0
+            ]
+        },
+        {
+            "name": "GainEarth",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "GainMoon",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "GainMer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "GainVen",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "GainMar",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        },
+        {
+            "name": "GainCer",
+            "type": "float",
+            "count": 1,
+            "values": [
+                0.0
+            ]
+        }
+    ]
+}

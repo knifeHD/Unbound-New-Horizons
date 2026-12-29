@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,assembled=true": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 0
+    },
+    "facing=north,assembled=false": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 0
+    },
+    "facing=east,assembled=true": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 90
+    },
+    "facing=east,assembled=false": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 90
+    },
+    "facing=south,assembled=true": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 180
+    },
+    "facing=south,assembled=false": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 180
+    },
+    "facing=west,assembled=true": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 270
+    },
+    "facing=west,assembled=false": {
+      "model": "new_horizoncore:block/proton_cabin_venus",
+      "y": 270
+    }
+  }
+}

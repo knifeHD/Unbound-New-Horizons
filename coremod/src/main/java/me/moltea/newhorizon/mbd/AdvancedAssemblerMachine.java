@@ -159,12 +159,13 @@ public final class AdvancedAssemblerMachine {
         rootBuilder.child("working", working -> working.modelRenderer(MODEL_WORKING));
         MachineState rootState = rootBuilder.build();
 
-        // 9 个物品输入槽：配方处理只读，GUI 只能放不能取
+        // 9 个物品输入槽：配方侧只读，但 GUI 必须能放也能取回
+        // （2026-12-20 修复：guiIO=IN 会让 MBD2 把槽位 canTake 锁死，玩家放错物品拿不出来）
         ItemSlotCapabilityTraitDefinition itemInput = new ItemSlotCapabilityTraitDefinition();
         itemInput.setName("item_input");
         itemInput.setSlotSize(9);
         itemInput.setRecipeHandlerIO(IO.IN);
-        itemInput.setGuiIO(IO.IN);
+        itemInput.setGuiIO(IO.BOTH);
         itemInput.getCapabilityIO().setAllIO(IO.IN);
 
         // 1 个输出槽：只写，六面均可被管道/漏斗抽出
@@ -175,18 +176,19 @@ public final class AdvancedAssemblerMachine {
         itemOutput.setGuiIO(IO.OUT);
         itemOutput.getCapabilityIO().setAllIO(IO.OUT);
         // 2026-12-15：输出槽每 tick 主动外推（修复「输出口不会自动输出」）。
+        // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
         ToggleAutoIO outAuto = itemOutput.getAutoIO();
-        outAuto.setAllIO(IO.OUT);
         outAuto.setInterval(1);
-        outAuto.setEnable(true);
+        NHIoLayout.ejectBack(outAuto);
 
         // 1 个流体输入罐：六面均可注入
+        // GUI 也允许用桶/容器抽出（guiIO=BOTH），避免倒错流体锁死
         FluidTankCapabilityTraitDefinition fluidInput = new FluidTankCapabilityTraitDefinition();
         fluidInput.setName("fluid_input");
         fluidInput.setTankSize(1);
         fluidInput.setCapacity(TANK_CAPACITY);
         fluidInput.setRecipeHandlerIO(IO.IN);
-        fluidInput.setGuiIO(IO.IN);
+        fluidInput.setGuiIO(IO.BOTH);
         fluidInput.getCapabilityIO().setAllIO(IO.IN);
 
         // FE：六面均可输入，不接受抽出
@@ -199,12 +201,13 @@ public final class AdvancedAssemblerMachine {
         energy.getCapabilityIO().setAllIO(IO.IN);
 
         // 1 个 Mekanism 化学品输入罐（2026-12-05）：六面均可注入，按 mek_chemical 能力参与配方
+        // GUI 同样允许抽出（guiIO=BOTH），与流体/物品输入槽一致
         ChemicalTankCapabilityTraitDefinition chemicalInput = new ChemicalTankCapabilityTraitDefinition();
         chemicalInput.setName("chemical_input");
         chemicalInput.setTankSize(1);
         chemicalInput.setCapacity(CHEM_CAPACITY);
         chemicalInput.setRecipeHandlerIO(IO.IN);
-        chemicalInput.setGuiIO(IO.IN);
+        chemicalInput.setGuiIO(IO.BOTH);
         chemicalInput.getCapabilityIO().setAllIO(IO.IN);
 
         final UITemplate ui = buildUI();

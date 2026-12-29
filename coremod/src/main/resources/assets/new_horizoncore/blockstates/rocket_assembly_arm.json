@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "assembled=false": {
+      "model": "new_horizoncore:block/rocket_assembly_arm"
+    },
+    "assembled=true": {
+      "model": "new_horizoncore:block/rocket_assembly_arm"
+    }
+  }
+}

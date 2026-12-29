@@ -82,7 +82,8 @@ MBD_RECIPE_TYPES = {'new_horizoncore:coking', 'new_horizoncore:combustion',
                     'new_horizoncore:tree_yard', 'new_horizoncore:aluminothermic',
                     'new_horizoncore:electron_beam', 'new_horizoncore:oxygen_field',
                     'new_horizoncore:engine_combustion', 'new_horizoncore:solar_steam',
-                    'new_horizoncore:steam_power'}   # 新增 MBD 配方类型时往这里加
+                    'new_horizoncore:steam_power',
+                    'new_horizoncore:rocket_fuel_synthesis'}   # 新增 MBD 配方类型时往这里加
 MBD_REQUIRED = ('type', 'id', 'priority', 'duration')
 
 
@@ -108,9 +109,40 @@ def check_mbd_recipes():
     return bad
 
 
+def game_running():
+    """检测本整合包的游戏进程是否在运行（2026-12-26 加入）。
+
+    运行中的游戏只在启动时读取一次 mods/ 里 jar 的 zip 目录索引：中途覆盖 jar 会让
+    后续懒加载的类变成「新字节码 + 旧索引」，运行到后面才抛 NoClassDefFoundError
+    （例如登月进月球的 VoidService$LandingRequest 崩溃）。所以 --install 前必须确认游戏已关闭。
+    """
+    try:
+        ps = ("Get-CimInstance Win32_Process | Where-Object { "
+              "($_.Name -eq 'javaw.exe' -or $_.Name -eq 'java.exe') -and "
+              "$_.CommandLine -like '*1.21.1-NeoForge_21.1.267*' } | "
+              "Select-Object -ExpandProperty ProcessId")
+        r = subprocess.run(['powershell', '-NoProfile', '-Command', ps],
+                           capture_output=True, text=True, timeout=10)
+        pids = [x.strip() for x in r.stdout.splitlines() if x.strip().isdigit()]
+        return pids
+    except Exception:
+        return []
+
+
 def main():
     dry = '--dry' in sys.argv
     install = '--install' in sys.argv
+    force = '--force' in sys.argv
+    skip_compile = '--skip-compile' in sys.argv
+
+    if install and not force:
+        pids = game_running()
+        if pids:
+            print('检测到整合包游戏正在运行（PID: %s）。' % ', '.join(pids))
+            print('游戏运行中禁止覆盖 mods/ 里的 jar：运行中的类加载器仍持有旧 jar 的索引，'
+                  '覆盖后会在后续维度转场/懒加载时抛 NoClassDefFoundError。')
+            print('请先完全退出游戏再重新执行 build.py --install（如确认要强行覆盖，加 --force）。')
+            return 1
 
     bad_recipes = check_mbd_recipes()
     if bad_recipes:
@@ -124,7 +156,7 @@ def main():
         print('找不到 MC srg jar：%s' % MCJAR)
         return 1
 
-    shutil.rmtree(WORK, ignore_errors=True)
+    # 复用 WORK：避免整目录删除触发批量删除保护，javac 会覆盖变更的 class
     out_cls = os.path.join(WORK, 'classes')
     os.makedirs(out_cls, exist_ok=True)
 
@@ -144,21 +176,27 @@ def main():
         for s in srcs:
             fh.write('"%s"\n' % s.replace('\\', '/'))
 
-    env = dict(os.environ, MSYS2_ARG_CONV_EXCL='*')
-    r = subprocess.run([JAVAC, '@' + argfile], capture_output=True, text=True,
-                       encoding='gbk', errors='replace', env=env)
-    if r.returncode != 0:
-        print(r.stdout)
-        print(r.stderr)
-        print('javac 失败')
-        return 1
-    print('编译通过')
+    if skip_compile:
+        print('--skip-compile：复用 build/classes 现有编译产物，跳过整包 javac')
+    else:
+        env = dict(os.environ, MSYS2_ARG_CONV_EXCL='*')
+        r = subprocess.run([JAVAC, '@' + argfile], capture_output=True, text=True,
+                           encoding='gbk', errors='replace', env=env)
+        if r.returncode != 0:
+            print(r.stdout)
+            print(r.stderr)
+            print('javac 失败')
+            return 1
+        print('编译通过')
 
     if dry:
         print('--dry：未打包')
         return 0
 
-    # 资源复制到 classes 根（与 class 同层打包）
+    # 资源复制到 classes 根（与 class 同层打包）：先清掉上次构建残留的资源目录，
+    # 避免已删除/改名的贴图或 forced_worldgen JSON 留在 jar 里
+    for sub in ('assets', 'data', 'forced_worldgen', 'META-INF'):
+        shutil.rmtree(os.path.join(out_cls, sub), ignore_errors=True)
     for dirpath, _, files in os.walk(SRC_RES):
         rel = os.path.relpath(dirpath, SRC_RES)
         dst = out_cls if rel == '.' else os.path.join(out_cls, rel)

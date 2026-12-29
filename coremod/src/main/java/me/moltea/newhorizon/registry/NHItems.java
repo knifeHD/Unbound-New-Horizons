@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 import me.moltea.newhorizon.NewHorizonCore;
+import me.moltea.newhorizon.item.Alloy718RotorItem;
 import me.moltea.newhorizon.item.CargoDroneLightItem;
 import me.moltea.newhorizon.item.ElectricDrillItem;
 import me.moltea.newhorizon.item.ElectricDrillTier;
 import me.moltea.newhorizon.item.ElectricChainsawItem;
 import me.moltea.newhorizon.item.ElectricChainsawTier;
+import me.moltea.newhorizon.item.ElectricWrenchItem;
+import me.moltea.newhorizon.item.ElectricWireCutterItem;
 import me.moltea.newhorizon.item.MobileBatteryItem;
 import me.moltea.newhorizon.item.MobileBatteryTier;
+import me.moltea.newhorizon.item.PilotManualItem;
+import me.moltea.newhorizon.item.RocketFuelCanisterItem;
 import me.moltea.newhorizon.item.StructureBuilderItem;
 import me.moltea.newhorizon.item.DockDimensionCardItem;
 import me.moltea.newhorizon.item.DockDimensionCards;
@@ -83,7 +88,8 @@ public final class NHItems {
             "composite_alloy_wrench", props -> new PickaxeItem(WrenchTier.COMPOSITE_ALLOY,
                     props.attributes(PickaxeItem.createAttributes(WrenchTier.COMPOSITE_ALLOY, 1.0f, -2.8f))));
     public static final DeferredItem<PickaxeItem> TITANIUM_WRENCH = CORE_ITEMS.registerItem(
-            "titanium_wrench", props -> new PickaxeItem(WrenchTier.TITANIUM,
+            "titanium_wrench", props -> new me.moltea.newhorizon.item.TitaniumWrenchItem(
+                    WrenchTier.TITANIUM,
                     props.attributes(PickaxeItem.createAttributes(WrenchTier.TITANIUM, 1.0f, -2.8f))));
 
     // ── 剪线钳系列（2026-12-13）：三类共 12 件，全部进 CORE_ITEMS ──
@@ -138,6 +144,48 @@ public final class NHItems {
      */
     public static final DeferredItem<Item> EXTREME_HV_COIL = CORE_ITEMS.registerItem(
             "extreme_hv_coil", props -> new Item(props.stacksTo(64)));
+
+    // ── 高级航天电脑 6 件（2026-12-27 用户定稿）────────────────────────────
+    // 造型参考旧 KubeJS 航天电脑系列（computer_cpu / motherboard / gpu / chassis / space_integrated_computer），
+    // 配色改为精英高端（深海军蓝壳体 + 钢蓝过渡 + 冰蓝高光 + 青色发光）；
+    // 另加 1 件科研控制台：航天科研控与计算集成电脑（双屏 + 旋钮排）。
+    // 注册到 COREMOD，挂 UNBOUND-新视野「设备」页 unbound:devices（见 NHCreativeTabs）。
+    // 贴图：tmp_elite_pc/gen_elite_pc.py。
+    public static final DeferredItem<Item> ADVANCED_COMPUTER_CPU = CORE_ITEMS.registerItem(
+            "advanced_computer_cpu", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ADVANCED_COMPUTER_MOTHERBOARD = CORE_ITEMS.registerItem(
+            "advanced_computer_motherboard", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ADVANCED_COMPUTER_GPU = CORE_ITEMS.registerItem(
+            "advanced_computer_gpu", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ADVANCED_COMPUTER_CHASSIS = CORE_ITEMS.registerItem(
+            "advanced_computer_chassis", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ADVANCED_SPACE_INTEGRATED_COMPUTER = CORE_ITEMS.registerItem(
+            "advanced_space_integrated_computer", props -> new Item(props.stacksTo(16)));
+    public static final DeferredItem<Item> SPACE_RESEARCH_COMPUTER = CORE_ITEMS.registerItem(
+            "space_research_computer", props -> new Item(props.stacksTo(16)));
+
+    // ── 铂族矿链两条（2026-12-27 用户定稿）────────────────────────────────
+    // 统一矿链口径：粗矿 → 碎块 → 污浊粉 → 干净粉（全部 CORE_ITEMS / new_horizoncore 命名空间，
+    // 挂 UNBOUND-新视野「材料」页；贴图仅参考 MEK 原版系列重着色，见 tmp_pge/gen_pge_tex.py）。
+    //   砷铂矿 sperrylite（PtAs2，锡白）：raw → clump → dirty_dust → dust
+    //   锇铱矿 osmiridium（Os-Ir，钢蓝）：raw → clump → dirty_dust → dust
+    public static final DeferredItem<Item> RAW_SPERRYLITE = CORE_ITEMS.registerItem(
+            "raw_sperrylite", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CLUMP_SPERRYLITE = CORE_ITEMS.registerItem(
+            "clump_sperrylite", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> DIRTY_DUST_SPERRYLITE = CORE_ITEMS.registerItem(
+            "dirty_dust_sperrylite", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> DUST_SPERRYLITE = CORE_ITEMS.registerItem(
+            "dust_sperrylite", props -> new Item(props.stacksTo(64)));
+
+    public static final DeferredItem<Item> RAW_OSMIRIDIUM = CORE_ITEMS.registerItem(
+            "raw_osmiridium", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CLUMP_OSMIRIDIUM = CORE_ITEMS.registerItem(
+            "clump_osmiridium", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> DIRTY_DUST_OSMIRIDIUM = CORE_ITEMS.registerItem(
+            "dirty_dust_osmiridium", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> DUST_OSMIRIDIUM = CORE_ITEMS.registerItem(
+            "dust_osmiridium", props -> new Item(props.stacksTo(64)));
 
     // ── HV 精英高端部件（2026-12-14 用户定稿）────────────────────────
     // 8 件 GT 原素材改色贴图 → 精英高端外壳深蓝配色，注册到 COREMOD，
@@ -209,6 +257,31 @@ public final class NHItems {
             "advanced_electric_chainsaw", props -> new ElectricChainsawItem(
                     ElectricChainsawTier.ADVANCED, props.stacksTo(1), ADVANCED_CHAINSAW_POWER_UNIT.get()));
 
+    // ── 电动扳手系列（2026-12-27 用户定稿）：单元头 / HV 单元 / 完整电动扳手 ──
+    // ① 电动扳手单元头 ×1（普通物品，堆叠 64）：718 合金（现名镍铌基塔合金）上色
+    // ② 电动扳手单元 ×1（普通物品，堆叠 16）：HV 档，电容量=29400/扳手头耐久=6087
+    // ③ 完整电动扳手 ×1（ElectricWrenchItem，等级 5）：下界合金级+20% 挖掘，兼容钛及以下全部等级
+    public static final DeferredItem<Item> ELECTRIC_WRENCH_HEAD = CORE_ITEMS.registerItem(
+            "electric_wrench_head", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ELECTRIC_WRENCH_UNIT = CORE_ITEMS.registerItem(
+            "electric_wrench_unit", props -> new Item(props.stacksTo(16)));
+    public static final DeferredItem<ElectricWrenchItem> ELECTRIC_WRENCH = CORE_ITEMS.registerItem(
+            "electric_wrench", props -> new ElectricWrenchItem(
+                    WrenchTier.ELECTRIC, props.stacksTo(1), ELECTRIC_WRENCH_UNIT.get()));
+
+    // ── 电动剪线钳系列（2026-12-27 用户定稿）：单元头 / HV 单元 / 完整电动剪线钳 ──
+    // ① 电动剪线钳头 ×1（普通物品，堆叠 64）
+    // ② 电动剪线钳单元 ×1（普通物品，堆叠 16）：HV 档，电容量=29400/钳头耐久=6087（对齐电动扳手）
+    // ③ 完整电动剪线钳 ×1（ElectricWireCutterItem，等级 4）：兼容钛剪线钳及以下全部等级 +
+    //    精英通用线缆 / 充能银能量导管专属可剪；精英高端装配机编程电路 #25
+    public static final DeferredItem<Item> ELECTRIC_WIRE_CUTTER_HEAD = CORE_ITEMS.registerItem(
+            "electric_wire_cutter_head", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ELECTRIC_WIRE_CUTTER_UNIT = CORE_ITEMS.registerItem(
+            "electric_wire_cutter_unit", props -> new Item(props.stacksTo(16)));
+    public static final DeferredItem<ElectricWireCutterItem> ELECTRIC_WIRE_CUTTER = CORE_ITEMS.registerItem(
+            "electric_wire_cutter", props -> new ElectricWireCutterItem(
+                    CutterTier.ELECTRIC, props.stacksTo(1), ELECTRIC_WIRE_CUTTER_UNIT.get()));
+
     // ── 移动电池 ×2（2026-12-13 用户定稿，设备页）───────────────────
     // 小型 10000 FE / 中型 25000 FE；默认空电，创造栏另放满电款。
     // 下蹲右键切换放电开关，开启后背包自动给电动钻/链锯补 FE（无缺电设备不掉电）。
@@ -218,6 +291,26 @@ public final class NHItems {
     public static final DeferredItem<MobileBatteryItem> MEDIUM_MOBILE_BATTERY = CORE_ITEMS.registerItem(
             "medium_mobile_battery", props -> new MobileBatteryItem(
                     MobileBatteryTier.MEDIUM, props.stacksTo(1)));
+    /** 大型移动电池 100000 FE（2026-12-18 用户定稿，高级充电盒配方用）。 */
+    public static final DeferredItem<MobileBatteryItem> LARGE_MOBILE_BATTERY = CORE_ITEMS.registerItem(
+            "large_mobile_battery", props -> new MobileBatteryItem(
+                    MobileBatteryTier.LARGE, props.stacksTo(1)));
+    /** 能量球（2026-12-27 用户定稿）：超大型电池，300000 FE（大型 100000 × 3）。 */
+    public static final DeferredItem<MobileBatteryItem> ENERGY_ORB = CORE_ITEMS.registerItem(
+            "energy_orb", props -> new MobileBatteryItem(
+                    MobileBatteryTier.ORB, props.stacksTo(1)));
+
+    /** 火箭燃料加注器：手持 30 B 容量，灌装机装填煤油/氢氧燃料，地面或太空 EVA 右键火箭加注。 */
+    public static final DeferredItem<RocketFuelCanisterItem> ROCKET_FUEL_CANISTER = CORE_ITEMS.registerItem(
+            "rocket_fuel_canister", props -> new RocketFuelCanisterItem(props.stacksTo(1)));
+
+    /** 航天飞行员手册（2026-12-25）：蓝皮书，右键打开全屏动态 HUD 手册。 */
+    public static final DeferredItem<PilotManualItem> PILOT_MANUAL = CORE_ITEMS.registerItem(
+            "pilot_manual", props -> new PilotManualItem(props.stacksTo(1)));
+
+    /** 宇航服毒气过滤模块：装进宇航服模块槽后免疫金星活火山下沉剧毒烟雾。 */
+    public static final DeferredItem<Item> VENUS_GAS_FILTER = CORE_ITEMS.registerItem(
+            "venus_gas_filter", props -> new Item(props.stacksTo(1)));
 
     /** 货运无人机 T1（轻型）：自带电池，不可堆叠。 */
     /** 结构构建器：右键多方块主控一键补齐结构（扣背包材料，创造不扣）。 */
@@ -256,6 +349,206 @@ public final class NHItems {
         out.addAll(DIMENSION_CARDS);
         return out;
     }
+
+    // ── 铂精炼线 v2 物品 ×18（2026-12-28 用户定稿）────────────────────────
+    // A 线：焙烧/浸出/除杂/还原/形态加工的全部固相中间品与成品；热法产物一律带 hot_ 前缀（灼热态，须经工业真空冷冻机）。
+    // 注册到 COREMOD（new_horizoncore），挂 UNBOUND-新视野「材料」页；贴图见 tmp_newitems/gen_items.py。
+    public static final DeferredItem<Item> CALCINE_PLATINUM = CORE_ITEMS.registerItem(
+            "calcine_platinum", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ARSENIC_TRIOXIDE = CORE_ITEMS.registerItem(
+            "arsenic_trioxide", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> LEACH_RESIDUE = CORE_ITEMS.registerItem(
+            "leach_residue", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> BISMUTH_SLAG = CORE_ITEMS.registerItem(
+            "bismuth_slag", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> AMMONIUM_HEXACHLOROPLATINATE = CORE_ITEMS.registerItem(
+            "ammonium_hexachloroplatinate", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_SPONGE_PLATINUM = CORE_ITEMS.registerItem(
+            "hot_sponge_platinum", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SPONGE_PLATINUM = CORE_ITEMS.registerItem(
+            "sponge_platinum", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_POWDER = CORE_ITEMS.registerItem(
+            "platinum_powder", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_PLATINUM_INGOT = CORE_ITEMS.registerItem(
+            "hot_platinum_ingot", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_INGOT = CORE_ITEMS.registerItem(
+            "platinum_ingot", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_PLATINUM_INGOT_5N = CORE_ITEMS.registerItem(
+            "hot_platinum_ingot_5n", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_INGOT_5N = CORE_ITEMS.registerItem(
+            "platinum_ingot_5n", props -> new Item(props.stacksTo(64)));
+    /** 2026-12-29 用户指定：5N 复合合金（贴图由用户上传，仅材料页展示，无配方）。 */
+    public static final DeferredItem<Item> FIVE_N_COMPOSITE_ALLOY = CORE_ITEMS.registerItem(
+            "5n_composite_alloy", props -> new Item(props.stacksTo(64)));
+    // 2026-12-29 5N 复合合金四件套（板/环/滚珠/杆）：沿用 718 件轮廓几何 + 5N 白→炭黑渐变材质，
+    // 走 COREMOD 注册，挂 UNBOUND-新视野「材料」页；精英高端机器专属加工配方。
+    public static final DeferredItem<Item> FIVE_N_COMPOSITE_ALLOY_PLATE = CORE_ITEMS.registerItem(
+            "5n_composite_alloy_plate", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> FIVE_N_COMPOSITE_ALLOY_RING = CORE_ITEMS.registerItem(
+            "5n_composite_alloy_ring", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> FIVE_N_COMPOSITE_ALLOY_BALL = CORE_ITEMS.registerItem(
+            "5n_composite_alloy_ball", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> FIVE_N_COMPOSITE_ALLOY_ROD = CORE_ITEMS.registerItem(
+            "5n_composite_alloy_rod", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_PLATINUM_POWDER_5N = CORE_ITEMS.registerItem(
+            "hot_platinum_powder_5n", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_POWDER_5N = CORE_ITEMS.registerItem(
+            "platinum_powder_5n", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_GRANULE = CORE_ITEMS.registerItem(
+            "platinum_granule", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_WIRE_5N = CORE_ITEMS.registerItem(
+            "platinum_wire_5n", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_SHEET = CORE_ITEMS.registerItem(
+            "platinum_sheet", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PLATINUM_CATALYST_NET = CORE_ITEMS.registerItem(
+            "platinum_catalyst_net", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> IR_CONCENTRATE = CORE_ITEMS.registerItem(
+            "ir_concentrate", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> LOADED_SOOT = CORE_ITEMS.registerItem(
+            "loaded_soot", props -> new Item(props.stacksTo(64)));
+    // ── 锇铱精炼线 v2 物品 ×15（2026-12-28）────────────────────────────────
+    // B 线：碱熔/锇还原/铱精炼/母合金/靶材 + 灼热态 + 可选 5N 锭；同样挂「材料」页。
+    public static final DeferredItem<Item> IRIDIUM_RESIDUE = CORE_ITEMS.registerItem(
+            "iridium_residue", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_SPONGE_IRIDIUM = CORE_ITEMS.registerItem(
+            "hot_sponge_iridium", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SPONGE_IRIDIUM = CORE_ITEMS.registerItem(
+            "sponge_iridium", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_OSMIRIDIUM_MASTER_INGOT = CORE_ITEMS.registerItem(
+            "hot_osmiridium_master_ingot", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> OSMIRIDIUM_MASTER_INGOT = CORE_ITEMS.registerItem(
+            "osmiridium_master_ingot", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HOT_IRIDIUM_TANTALUM_TARGET = CORE_ITEMS.registerItem(
+            "hot_iridium_tantalum_target", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> IRIDIUM_TANTALUM_TARGET = CORE_ITEMS.registerItem(
+            "iridium_tantalum_target", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> IRIDIUM_TANTALUM_TARGET_B = CORE_ITEMS.registerItem(
+            "iridium_tantalum_target_b", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> IRIDIUM_INGOT_5N = CORE_ITEMS.registerItem(
+            "iridium_ingot_5n", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> LEAN_IRIDIUM_SLAG = CORE_ITEMS.registerItem(
+            "lean_iridium_slag", props -> new Item(props.stacksTo(64)));
+    // ── 生物线 v2 物品 ×36（2026-12-28）────────────────────────────────────
+    // F 线：菌源/富集纯化/保种工程菌/发酵产物/温室育种（培养皿、菌种管、安瓿、纤维、种子等）。
+    public static final DeferredItem<Item> INERT_ORGANIC_RESIDUE = CORE_ITEMS.registerItem(
+            "inert_organic_residue", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> DENATURED_ORGANICS = CORE_ITEMS.registerItem(
+            "denatured_organics", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PHAGE_TRACE = CORE_ITEMS.registerItem(
+            "phage_trace", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PURE_CULTURE_METHANOGEN = CORE_ITEMS.registerItem(
+            "pure_culture_methanogen", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PURE_CULTURE_ENZYME = CORE_ITEMS.registerItem(
+            "pure_culture_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PURE_CULTURE_FIBER = CORE_ITEMS.registerItem(
+            "pure_culture_fiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CONTAMINANT_COLONY = CORE_ITEMS.registerItem(
+            "contaminant_colony", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_CULTURE = CORE_ITEMS.registerItem(
+            "inactivated_culture", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CULTURE_VIAL_METHANOGEN = CORE_ITEMS.registerItem(
+            "culture_vial_methanogen", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CULTURE_VIAL_ENZYME = CORE_ITEMS.registerItem(
+            "culture_vial_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CULTURE_VIAL_FIBER = CORE_ITEMS.registerItem(
+            "culture_vial_fiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ENGINEERED_METHANOGEN = CORE_ITEMS.registerItem(
+            "engineered_methanogen", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ENGINEERED_ENZYME = CORE_ITEMS.registerItem(
+            "engineered_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ENGINEERED_FIBER = CORE_ITEMS.registerItem(
+            "engineered_fiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CRYOPROTECTANT = CORE_ITEMS.registerItem(
+            "cryoprotectant", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PHAGE_SAMPLE = CORE_ITEMS.registerItem(
+            "phage_sample", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> MUTAGEN = CORE_ITEMS.registerItem(
+            "mutagen", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CRYO_ENZYME = CORE_ITEMS.registerItem(
+            "cryo_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_ENZYME = CORE_ITEMS.registerItem(
+            "inactivated_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> FREEZE_DRIED_ENZYME = CORE_ITEMS.registerItem(
+            "freeze_dried_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> FREEZE_DRIED_CULTURE = CORE_ITEMS.registerItem(
+            "freeze_dried_culture", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> AGAR = CORE_ITEMS.registerItem(
+            "agar", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> BIO_FIBER = CORE_ITEMS.registerItem(
+            "bio_fiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> HIGH_STRENGTH_FIBER = CORE_ITEMS.registerItem(
+            "high_strength_fiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ALGAL_BIOMASS = CORE_ITEMS.registerItem(
+            "algal_biomass", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> CROP_BIOMASS = CORE_ITEMS.registerItem(
+            "crop_biomass", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STARCH = CORE_ITEMS.registerItem(
+            "starch", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> MUTANT_SEED = CORE_ITEMS.registerItem(
+            "mutant_seed", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_COLD = CORE_ITEMS.registerItem(
+            "stable_seed_cold", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_RAD = CORE_ITEMS.registerItem(
+            "stable_seed_rad", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_LOWG = CORE_ITEMS.registerItem(
+            "stable_seed_lowg", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_HIGHYIELD = CORE_ITEMS.registerItem(
+            "stable_seed_highyield", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_HIGHFIBER = CORE_ITEMS.registerItem(
+            "stable_seed_highfiber", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> STABLE_SEED_DISEASE = CORE_ITEMS.registerItem(
+            "stable_seed_disease", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SEED_VIAL = CORE_ITEMS.registerItem(
+            "seed_vial", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> GENE_FRAGMENT = CORE_ITEMS.registerItem(
+            "gene_fragment", props -> new Item(props.stacksTo(64)));
+
+    // ── 电力冷冻柜：失活专用废料 ×6（2026-12-28，可由 MEK 化学转化室压成 mekanism:bio）──
+    public static final DeferredItem<Item> INACTIVATED_CULTURE_VIAL = CORE_ITEMS.registerItem(
+            "inactivated_culture_vial", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_PURE_CULTURE = CORE_ITEMS.registerItem(
+            "inactivated_pure_culture", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_ENGINEERED_CULTURE = CORE_ITEMS.registerItem(
+            "inactivated_engineered_culture", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_CRYO_ENZYME = CORE_ITEMS.registerItem(
+            "inactivated_cryo_enzyme", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_FREEZE_DRIED_CULTURE = CORE_ITEMS.registerItem(
+            "inactivated_freeze_dried_culture", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INACTIVATED_FREEZE_DRIED_ENZYME = CORE_ITEMS.registerItem(
+            "inactivated_freeze_dried_enzyme", props -> new Item(props.stacksTo(64)));
+
+    // ── 三线配方辅料/试剂 ×10（2026-12-28）────────────────────────────────
+    // 流程必需、包内原本没有的常见化学品：烧碱/硫化钠/氯化铵/铁盐/锌粉/钽粉/磷矿粉/甲酸钠/硅渣/砷渣；进「材料」页。
+    public static final DeferredItem<Item> SODIUM_HYDROXIDE = CORE_ITEMS.registerItem(
+            "sodium_hydroxide", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SODIUM_SULFIDE = CORE_ITEMS.registerItem(
+            "sodium_sulfide", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> AMMONIUM_CHLORIDE = CORE_ITEMS.registerItem(
+            "ammonium_chloride", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> IRON_SALT = CORE_ITEMS.registerItem(
+            "iron_salt", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ZINC_DUST = CORE_ITEMS.registerItem(
+            "zinc_dust", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> TANTALUM_DUST = CORE_ITEMS.registerItem(
+            "tantalum_dust", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> PHOSPHATE_ROCK_DUST = CORE_ITEMS.registerItem(
+            "phosphate_rock_dust", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SODIUM_FORMATE = CORE_ITEMS.registerItem(
+            "sodium_formate", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> SILICA_RESIDUE = CORE_ITEMS.registerItem(
+            "silica_residue", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> ARSENIC_RESIDUE = CORE_ITEMS.registerItem(
+            "arsenic_residue", props -> new Item(props.stacksTo(64)));
+    public static final DeferredItem<Item> INDUCER = CORE_ITEMS.registerItem(
+            "inducer", props -> new Item(props.stacksTo(64)));
+
+    // ── 火箭燃料涡轮发电机转子（2026-12-28）：满耐久可用现实时间 24 小时 ──────
+    public static final DeferredItem<Alloy718RotorItem> ALLOY718_ROTOR = CORE_ITEMS.registerItem(
+            "alloy718_rotor", props -> new Alloy718RotorItem(props.durability(Alloy718RotorItem.MAX_DURABILITY)));
+
+    // ── 超强耐热盾板材（2026-12-28）：黑钛/碳化陶瓷复合耐热盾板，进「材料」页 ──────
+    public static final DeferredItem<Item> ULTRA_HEAT_SHIELD_PLATE = CORE_ITEMS.registerItem(
+            "ultra_heat_shield_plate", props -> new Item(props.stacksTo(64)));
 
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);

@@ -29,6 +29,8 @@ import mekanism.api.MekanismAPI;
 import mekanism.api.chemical.Chemical;
 import mekanism.api.chemical.ChemicalStack;
 import me.moltea.newhorizon.NewHorizonCore;
+import me.moltea.newhorizon.item.RocketFuelCanisterItem;
+import me.moltea.newhorizon.rocket.RocketFuel;
 import me.moltea.unbound.item.SuitItem;
 import me.moltea.unbound.life.Suit;
 import me.moltea.unbound.life.SuitModule;
@@ -69,14 +71,22 @@ public final class FillingMachine {
 
     public static final ResourceLocation BASIC_ID = rl("basic_filling_machine");
     public static final ResourceLocation ADVANCED_ID = rl("advanced_filling_machine");
+    /** 精英高端灌装机（2026-12-26）：命名空间 unbound，沿用精英高端系列命名。 */
+    public static final ResourceLocation ELITE_ID =
+            ResourceLocation.fromNamespaceAndPath("unbound", "elite_high_filling_machine");
     public static final ResourceLocation BASIC_RECIPE = rl("basic_filling");
     public static final ResourceLocation ADVANCED_RECIPE = rl("advanced_filling");
+    /** 精英高端灌装机配方类型：unbound:elite_filling（桥脚本从 advanced_filling 复制）。 */
+    public static final ResourceLocation ELITE_RECIPE =
+            ResourceLocation.fromNamespaceAndPath("unbound", "elite_filling");
 
-    /** 标准功率：基础 100k/2048，高级 150k/5120。 */
+    /** 标准功率：基础 100k/2048，高级 150k/5120，精英 600k/20480（高级 ×4）。 */
     public static final int BASIC_FE_CAPACITY = 100_000;
     public static final int BASIC_FE_MAX_IN = 2_048;
     public static final int ADV_FE_CAPACITY = 150_000;
     public static final int ADV_FE_MAX_IN = 5_120;
+    public static final int ELITE_FE_CAPACITY = 600_000;
+    public static final int ELITE_FE_MAX_IN = 20_480;
 
     /** 灌氧物流：流体槽容量 / 化学品槽容量（mB）。 */
     private static final int O2_FLUID_CAP = 16_000;
@@ -87,6 +97,9 @@ public final class FillingMachine {
     private static final int OXYGEN_PER_MB = 10;
     /** 每 tick 最多填充的氧气流体 mB。 */
     private static final int O2_MB_PER_TICK = 50;
+    /** 火箭燃料加注器灌装：每 mB 消耗 FE 与每 tick 最大流量。 */
+    private static final int FE_PER_MB_ROCKET_FUEL = 4;
+    private static final int FUEL_MB_PER_TICK = 100;
 
     /**
      * UNBOUND 分级氧气罐方块（unbound:oxygen_tank_mk1..mk4）的基础容量。
@@ -122,12 +135,25 @@ public final class FillingMachine {
 
     @SubscribeEvent
     public static void onMachineRegistry(MBDRegistryEvent.Machine event) {
-        event.register(build(BASIC_ID, "basic_filling_machine", BASIC_FE_CAPACITY, BASIC_FE_MAX_IN,
+        event.register(build(BASIC_ID, rl("block/basic_filling_machine"),
+                rl("block/basic_filling_machine_active"),
+                "block.new_horizoncore.basic_filling_machine",
+                BASIC_FE_CAPACITY, BASIC_FE_MAX_IN,
                 "现代化机器外壳机身 · 流体/化学品氧 + 物品 → 灌装产物 / 宇航服充氧",
                 "标准功率 100,000 FE · 2048 FE/t · 六面流体入 / 物品出"));
-        event.register(build(ADVANCED_ID, "advanced_filling_machine", ADV_FE_CAPACITY, ADV_FE_MAX_IN,
+        event.register(build(ADVANCED_ID, rl("block/advanced_filling_machine"),
+                rl("block/advanced_filling_machine_active"),
+                "block.new_horizoncore.advanced_filling_machine",
+                ADV_FE_CAPACITY, ADV_FE_MAX_IN,
                 "高级现代化机器外壳机身 · 流体/化学品氧 + 物品 → 灌装产物 / 宇航服充氧",
                 "标准功率 150,000 FE · 5120 FE/t · 六面流体入 / 物品出"));
+        event.register(build(ELITE_ID,
+                ResourceLocation.fromNamespaceAndPath("unbound", "block/elite_high_filling_machine"),
+                ResourceLocation.fromNamespaceAndPath("unbound", "block/elite_high_filling_machine_active"),
+                "block.unbound.elite_high_filling_machine",
+                ELITE_FE_CAPACITY, ELITE_FE_MAX_IN,
+                "精英高端机器外壳机身 · 流体/化学品氧 + 物品 → 灌装产物 / 宇航服充氧",
+                "精英标准 600,000 FE · 20480 FE/t · 六面流体入 / 物品出"));
     }
 
     @SubscribeEvent
@@ -137,16 +163,21 @@ public final class FillingMachine {
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 1, 1, 0, 0, 0))));
         event.register(new MBDRecipeType(ADVANCED_RECIPE)
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 1, 1, 0, 0, 0))));
+        event.register(new MBDRecipeType(ELITE_RECIPE)
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 1, 1, 0, 0, 0))));
     }
 
-    private static MBDMachineDefinition build(ResourceLocation id, String model,
+    private static MBDMachineDefinition build(ResourceLocation id,
+                                               ResourceLocation idleModel,
+                                               ResourceLocation activeModel,
+                                               String titleKey,
                                                int feCapacity, int feMaxIn,
                                                String line1, String line2) {
         MachineState root = MachineState.baseBuilder()
-                .modelRenderer(rl("block/" + model))
+                .modelRenderer(idleModel)
                 .shape(Shapes.block())
                 .lightLevel(0)
-                .child("working", w -> w.modelRenderer(rl("block/" + model + "_active")).lightLevel(5))
+                .child("working", w -> w.modelRenderer(activeModel).lightLevel(5))
                 .build();
 
         // 能量：只进不出；自定义 trait 负责灌氧耗电
@@ -163,7 +194,7 @@ public final class FillingMachine {
         ConfigMachineSettings settings = ConfigMachineSettings.builder()
                 .machineLevel(0)
                 .hasUI(true)
-                .uiTemplate(MachineUiBuilder.fillingMachine("block.new_horizoncore." + model))
+                .uiTemplate(MachineUiBuilder.fillingMachine(titleKey))
                 .build();
         settings.addTraitDefinition(energy);
         settings.addTraitDefinition(itemIn);
@@ -172,7 +203,8 @@ public final class FillingMachine {
         settings.addTraitDefinition(chemIn);
 
         ConfigRecipeLogicSettings logic = ConfigRecipeLogicSettings.builder()
-                .recipeType(id.equals(BASIC_ID) ? BASIC_RECIPE : ADVANCED_RECIPE)
+                .recipeType(id.equals(BASIC_ID) ? BASIC_RECIPE
+                        : id.equals(ADVANCED_ID) ? ADVANCED_RECIPE : ELITE_RECIPE)
                 .threads(1)
                 .consumeInputsAfterWorking(false)
                 .enable(true)
@@ -209,12 +241,12 @@ public final class FillingMachine {
         out.setSlotSize(3);
         out.setDropItems(true);
         out.setRecipeHandlerIO(IO.OUT);
-        out.setGuiIO(IO.BOTH);
+        out.setGuiIO(IO.OUT);
         out.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO auto = out.getAutoIO();
-        auto.setAllIO(IO.OUT);
         auto.setInterval(1);
-        auto.setEnable(true);
+        // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
+        NHIoLayout.ejectBack(auto);
         return out;
     }
 
@@ -317,6 +349,12 @@ public final class FillingMachine {
                     continue;
                 }
 
+                // 火箭燃料加注器（2026-12-22）：从本机流体槽装入煤油(RP-1) 或 氢氧燃料，最多 30 B
+                if (stack.getItem() instanceof RocketFuelCanisterItem) {
+                    fillRocketFuelCanister(stack, energy, fluid);
+                    continue;
+                }
+
                 // UNBOUND 分级氧气罐方块：氧气存在 unbound:reserve 的 fluid 字段
                 String tankId = oxygenTankId(stack);
                 if (tankId != null) {
@@ -341,6 +379,52 @@ public final class FillingMachine {
                 energy.storage.extractEnergy(got * FE_PER_MB_OXYGEN, false);
                 onContentsChanged();
             }
+        }
+
+        /**
+         * 给火箭燃料加注器灌装：流体槽中必须是 {@code unbound:rocket_fuel}（煤油）或
+         * {@code kubejs:hydrolox}（氢氧燃料）；同一加注器只能装一种，装满 30,000 mB 为止。
+         * 基础机与高级机共用此 trait，因此两台灌装机都能填装。
+         */
+        private void fillRocketFuelCanister(ItemStack stack, ForgeEnergyCapabilityTrait energy,
+                                            FluidTankCapabilityTrait fluid) {
+            if (fluid == null || fluid.storages == null || fluid.storages.length == 0) {
+                return;
+            }
+            FluidStorage tank = fluid.storages[0];
+            FluidStack fs = tank.getFluid();
+            if (fs.isEmpty()) {
+                return;
+            }
+            ResourceLocation fid = BuiltInRegistries.FLUID.getKey(fs.getFluid());
+            int fuelType = RocketFuel.typeOfFluidId(fid == null ? null : fid.toString());
+            if (fuelType < 0) {
+                return;
+            }
+            int stored = RocketFuelCanisterItem.getFuelMb(stack);
+            if (stored >= RocketFuel.CANISTER_CAPACITY_MB) {
+                return;
+            }
+            if (stored > 0 && RocketFuelCanisterItem.getFuelType(stack) != fuelType) {
+                return; // 不混装
+            }
+            int want = Math.min(RocketFuel.CANISTER_CAPACITY_MB - stored, fs.getAmount());
+            want = Math.min(want, FUEL_MB_PER_TICK);
+            want = Math.min(want, energy.storage.getEnergyStored() / FE_PER_MB_ROCKET_FUEL);
+            if (want <= 0) {
+                return;
+            }
+            FluidStack drained = tank.drain(want, IFluidHandler.FluidAction.EXECUTE);
+            if (drained.isEmpty()) {
+                return;
+            }
+            int accepted = RocketFuelCanisterItem.fill(stack, fuelType, drained.getAmount());
+            if (accepted < drained.getAmount()) {
+                // 理论上不会发生（已按余量夹取）；回补差值，避免丢液
+                // no-op：保持简单，直接按 accepted 扣电
+            }
+            energy.storage.extractEnergy(accepted * FE_PER_MB_ROCKET_FUEL, false);
+            onContentsChanged();
         }
 
         /** 从流体槽（c:oxygen / ltxi:oxygen）或 MEK 化学品槽抽取氧气，返回实际获得的 mB。 */

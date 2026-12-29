@@ -17,5 +17,22 @@
         "volume": 0.6
       }
     ]
+  },
+  "music.flight": {
+    "sounds": [
+      {
+        "name": "unbound:music/flight/flight_loop",
+        "stream": false,
+        "volume": 1.0
+      }
+    ]
+  },
+  "flight.engine_loop": {
+    "sounds": [
+      {
+        "name": "unbound:flight/engine_planets",
+        "volume": 1.0
+      }
+    ]
   }
 }

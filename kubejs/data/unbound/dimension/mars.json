@@ -1,0 +1,127 @@
+{
+  "type": "unbound:mars",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "new_horizoncore:mars_geo_biome_source",
+      "base": {
+        "type": "new_horizoncore:polar_cap_biome_source",
+        "snow_biome": "unbound:mars_polar_cap",
+        "glacier_biome": "unbound:mars_polar_glacier",
+        "spiral_biome": "unbound:mars_polar_spiral",
+        "tongue_biome": "unbound:mars_polar_tongue",
+        "polygon_biome": "unbound:mars_polar_polygon",
+        "base": {
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "unbound:mars_canyons",
+              "parameters": {
+                "temperature": [
+                  -0.78,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  2
+                ],
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "erosion": [
+                  -2,
+                  0.07
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "unbound:mars_dunes",
+              "parameters": {
+                "temperature": [
+                  -0.78,
+                  2
+                ],
+                "humidity": [
+                  -2,
+                  -0.25
+                ],
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "erosion": [
+                  0.07,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "unbound:mars_plains",
+              "parameters": {
+                "temperature": [
+                  -2,
+                  2
+                ],
+                "humidity": [
+                  -0.25,
+                  2
+                ],
+                "continentalness": [
+                  -2,
+                  2
+                ],
+                "erosion": [
+                  0.07,
+                  2
+                ],
+                "depth": [
+                  -2,
+                  2
+                ],
+                "weirdness": [
+                  -2,
+                  2
+                ],
+                "offset": 0.0
+              }
+            }
+          ]
+        }
+      },
+      "impact_basin_biome": "unbound:mars_impact_basin",
+      "lava_plain_biome": "unbound:mars_lava_plain",
+      "caldera_biome": "unbound:mars_caldera",
+      "dry_valley_biome": "unbound:mars_dry_valley",
+      "outflow_biome": "unbound:mars_outflow",
+      "delta_biome": "unbound:mars_delta",
+      "paleo_shore_biome": "unbound:mars_paleo_shore",
+      "lakebed_biome": "unbound:mars_lakebed",
+      "yardang_biome": "unbound:mars_yardang",
+      "gravel_desert_biome": "unbound:mars_gravel_desert",
+      "chaos_biome": "unbound:mars_chaos",
+      "landslide_biome": "unbound:mars_landslide",
+      "mesa_biome": "unbound:mars_mesa",
+      "olympus_biome": "unbound:mars_olympus"
+    },
+    "settings": "unbound:mars"
+  }
+}

@@ -142,13 +142,13 @@ public final class AdvancedRotaryCondenserMachine {
         rootBuilder.child("working", working -> working.modelRenderer(MODEL_WORKING));
         MachineState rootState = rootBuilder.build();
 
-        // 流体入口：六面均可注入
+        // 流体入口：六面均可注入；GUI 也允许抽出（2026-12-20 修复：guiIO=IN 会导致倒错后拿不出来）
         FluidTankCapabilityTraitDefinition fluidInput = new FluidTankCapabilityTraitDefinition();
         fluidInput.setName("fluid_input");
         fluidInput.setTankSize(1);
         fluidInput.setCapacity(TANK_CAPACITY);
         fluidInput.setRecipeHandlerIO(IO.IN);
-        fluidInput.setGuiIO(IO.IN);
+        fluidInput.setGuiIO(IO.BOTH);
         fluidInput.getCapabilityIO().setAllIO(IO.IN);
 
         // 流体出口：六面均可抽出
@@ -160,17 +160,17 @@ public final class AdvancedRotaryCondenserMachine {
         fluidOutput.setGuiIO(IO.OUT);
         fluidOutput.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO fluidOutAuto = fluidOutput.getAutoIO();
-        fluidOutAuto.setAllIO(IO.OUT);
         fluidOutAuto.setInterval(1);
-        fluidOutAuto.setEnable(true);
+        // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
+        NHIoLayout.ejectBack(fluidOutAuto);
 
-        // MEK 化学品入口：六面均可注入
+        // MEK 化学品入口：六面均可注入；GUI 也允许抽出（2026-12-20 修复同上）
         ChemicalTankCapabilityTraitDefinition chemicalInput = new ChemicalTankCapabilityTraitDefinition();
         chemicalInput.setName("chemical_input");
         chemicalInput.setTankSize(1);
         chemicalInput.setCapacity(CHEM_CAPACITY);
         chemicalInput.setRecipeHandlerIO(IO.IN);
-        chemicalInput.setGuiIO(IO.IN);
+        chemicalInput.setGuiIO(IO.BOTH);
         chemicalInput.getCapabilityIO().setAllIO(IO.IN);
 
         // MEK 化学品出口：六面均可抽出
@@ -182,9 +182,8 @@ public final class AdvancedRotaryCondenserMachine {
         chemicalOutput.setGuiIO(IO.OUT);
         chemicalOutput.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO chemOutAuto = chemicalOutput.getAutoIO();
-        chemOutAuto.setAllIO(IO.OUT);
         chemOutAuto.setInterval(1);
-        chemOutAuto.setEnable(true);
+        NHIoLayout.ejectBack(chemOutAuto);
 
         // FE：六面均可输入
         ForgeEnergyCapabilityTraitDefinition energy = new ForgeEnergyCapabilityTraitDefinition();

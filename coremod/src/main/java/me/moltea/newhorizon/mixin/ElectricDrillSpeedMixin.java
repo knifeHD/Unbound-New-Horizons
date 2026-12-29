@@ -7,6 +7,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import me.moltea.newhorizon.item.ElectricChainsawItem;
 import me.moltea.newhorizon.item.ElectricDrillItem;
+import me.moltea.newhorizon.item.ElectricWrenchItem;
+import me.moltea.newhorizon.item.ElectricWireCutterItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -28,13 +30,19 @@ public abstract class ElectricDrillSpeedMixin {
     private void ubDrillZeroSpeedWhenEmpty(ItemStack stack, BlockState state,
                                             CallbackInfoReturnable<Float> cir) {
         if (!(stack.getItem() instanceof ElectricDrillItem)
-                && !(stack.getItem() instanceof ElectricChainsawItem)) {
+                && !(stack.getItem() instanceof ElectricChainsawItem)
+                && !(stack.getItem() instanceof ElectricWrenchItem)
+                && !(stack.getItem() instanceof ElectricWireCutterItem)) {
             return;
         }
         boolean depleted = (stack.getItem() instanceof ElectricDrillItem
                 && ElectricDrillItem.getCharge(stack) <= 0)
                 || (stack.getItem() instanceof ElectricChainsawItem
-                && ElectricChainsawItem.getCharge(stack) <= 0);
+                && ElectricChainsawItem.getCharge(stack) <= 0)
+                || (stack.getItem() instanceof ElectricWrenchItem
+                && ElectricWrenchItem.getCharge(stack) <= 0)
+                || (stack.getItem() instanceof ElectricWireCutterItem
+                && ElectricWireCutterItem.getCharge(stack) <= 0);
         if (depleted) {
             cir.setReturnValue(0.0F);
         }

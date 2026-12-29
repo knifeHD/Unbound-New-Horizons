@@ -76,11 +76,11 @@ public final class IndoorPorts {
             fluid.setTankSize(1);
             fluid.setCapacity(CAPACITY);
             fluid.setRecipeHandlerIO(io);
-            fluid.getCapabilityIO().setAllIO(io);
+            // 2026-12-21：接口对外输入/输出只走正面（图案面），推送也走正面。
+            NHIoLayout.frontOnly(fluid.getCapabilityIO(), io);
             fluid.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
-                fluid.getAutoIO().setEnable(true);
-                fluid.getAutoIO().setAllIO(IO.OUT);
+                NHIoLayout.pushFront(fluid.getAutoIO());
             }
             settings.addTraitDefinition(fluid);
         });
@@ -95,11 +95,10 @@ public final class IndoorPorts {
             chem.setCapacity(CAPACITY);
             chem.setAllowSameChemicals(false);
             chem.setRecipeHandlerIO(io);
-            chem.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(chem.getCapabilityIO(), io);
             chem.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
-                chem.getAutoIO().setEnable(true);
-                chem.getAutoIO().setAllIO(IO.OUT);
+                NHIoLayout.pushFront(chem.getAutoIO());
             }
             settings.addTraitDefinition(chem);
         });

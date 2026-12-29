@@ -22,7 +22,8 @@ ServerEvents.tags('item', event => {
 		'new_horizoncore:copper_wire_cutter',
 		'new_horizoncore:steel_wire_cutter',
 		'new_horizoncore:composite_alloy_wire_cutter',
-		'new_horizoncore:titanium_wire_cutter'
+		'new_horizoncore:titanium_wire_cutter',
+		'new_horizoncore:electric_wire_cutter'
 	])
 	// 把 IE 原剪线钳移出标签：标签现在只代表 4 把自制剪线钳
 	event.remove('immersiveengineering:tools/wirecutters', 'immersiveengineering:wirecutter')
@@ -95,5 +96,11 @@ ServerEvents.tags('block', event => {
 		'mekanism:elite_thermodynamic_conductor',
 		'mekanism:ultimate_thermodynamic_conductor'
 	])
-	console.info('[Unbound/剪线钳] 已给 MEK 热导线 + AE2 线缆打 cutter_mineable_t2/t3 标签（LV 及以上可剪）')
+	// t4 = 电动剪线钳专属档（2026-12-27）：精英通用线缆（MEK elite_universal_cable）
+	//   + 充能银能量导管（EIO 导管束变体，端点按 blockstate 无法区分，由 Java WrenchBlockSpeedMixin
+	//     读导管组件门禁）。两类仅电动剪线钳可破坏。
+	event.add('new_horizoncore:cutter_mineable_t4', [
+		'mekanism:elite_universal_cable'
+	])
+	console.info('[Unbound/剪线钳] 已给 MEK 热导线(基础+高级/精英/终极) + AE2 线缆 + 精英通用线缆 打 cutter_mineable_t2/t3/t4 标签（电动剪线钳含 t4）')
 })

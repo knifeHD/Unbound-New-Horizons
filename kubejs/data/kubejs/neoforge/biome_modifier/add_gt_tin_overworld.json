@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "kubejs:gt_tin_overworld",
+    "kubejs:gt_tin_overworld_assoc",
+    "kubejs:gt_tin_overworld_indicator"
+  ],
+  "step": "underground_ores"
+}

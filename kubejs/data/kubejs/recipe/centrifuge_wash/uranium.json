@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/uranium",
+  "products": [
+    {
+      "item": "mekanism:dust_uranium",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_uranium"
+  },
+  "processing_steps": 40
+}

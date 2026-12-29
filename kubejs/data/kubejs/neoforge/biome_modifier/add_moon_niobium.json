@@ -3,6 +3,10 @@
   "biomes": [
     "unbound:moon_cold_trap"
   ],
-  "features": "kubejs:moon_niobium",
+  "features": [
+    "kubejs:moon_niobium",
+    "kubejs:moon_niobium_assoc",
+    "kubejs:moon_niobium_indicator"
+  ],
   "step": "underground_ores"
 }

@@ -142,14 +142,16 @@ public final class NHMvPorts {
             items.setSlotSize(ITEM_SLOTS);
             items.setSlotLimit(SLOT_LIMIT);
             items.setRecipeHandlerIO(io);
-            items.getCapabilityIO().setAllIO(io);
+            // 2026-12-21 用户定稿：接口对外输入/输出只走正面（图案面）；
+            // internal 保留 io，无方向查询与配方 proxy 不受影响。
+            NHIoLayout.frontOnly(items.getCapabilityIO(), io);
             items.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 // 2026-12-15 用户反馈「部分输出口不会自动输出」：输出口必须主动外推，不能只靠相邻方块来抽。
+                // 2026-12-21：主动推送固定走正面（对着接的管道/皮带）。
                 ToggleAutoIO autoIO = items.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(items);
         });
@@ -163,13 +165,12 @@ public final class NHMvPorts {
             fluid.setTankSize(1);
             fluid.setCapacity(FLUID_CAPACITY);
             fluid.setRecipeHandlerIO(io);
-            fluid.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(fluid.getCapabilityIO(), io);
             fluid.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 ToggleAutoIO autoIO = fluid.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(fluid);
         });
@@ -178,9 +179,9 @@ public final class NHMvPorts {
     /**
      * 电源接口：1M FE 缓冲。
      *
-     * <p>对外 {@code capabilityIO = io}（输入口只许别人灌、输出口只许别人抽）；
-     * 内部 autoIO 取反 —— 输出口从相邻机器抽电、输入口把电推给相邻机器。
-     * 这是 MBD2 {@code handleAutoIO} 的既定语义（已核实字节码），不是猜的。
+     * <p>对外 {@code capabilityIO} 只走正面（输入口正面只许灌、输出口正面只许抽）；
+     * 内部 autoIO 固定方向 —— 输入口背面推（并入机器/主池）、输出口正面推。
+     * MBD2 {@code handleAutoIO} 语义已核实字节码，不是猜的。
      */
     private static MBDMachineDefinition energyPort(ResourceLocation id, IO io) {
         return energyPort(id, io, ENERGY_CAPACITY, ENERGY_RATE, ENERGY_RATE);
@@ -192,9 +193,7 @@ public final class NHMvPorts {
         // 2026-12-10 22:00 用户定稿：**所有能源口一律主动输出**
         //   输入口：外部灌进来 → 主动推给相邻方块（并入机器/主池）
         //   输出口：从本机拿到电后 → 主动推给相邻方块（贴着就送电，不必等别人来抽）
-        //   capabilityIO 仍保持 io（输入口只许别人灌、输出口只许别人抽），
-        //   所以「主动推」与「被动可抽」两条路同时成立。
-        final IO internal = IO.OUT;
+        // 2026-12-21 起推送方向固定：输入口背面推、输出口正面推（见下方 if）。
         return machine(id, settings -> {
             ForgeEnergyCapabilityTraitDefinition energy = new ForgeEnergyCapabilityTraitDefinition();
             energy.setName("port_energy");
@@ -202,10 +201,15 @@ public final class NHMvPorts {
             energy.setMaxReceive(receive);
             energy.setMaxExtract(extract);
             energy.setRecipeHandlerIO(io);
-            energy.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(energy.getCapabilityIO(), io);
             energy.setGuiIO(IO.BOTH);
-            energy.getAutoIO().setEnable(true);
-            energy.getAutoIO().setAllIO(internal);
+            // 2026-12-21：主动推送固定方向——输入口背面推（向机内/主池并入，
+            // 保留 2026-12-10 语义），输出口正面推（对着电缆/下一级送电）。
+            if (io == IO.IN) {
+                NHIoLayout.pushBack(energy.getAutoIO());
+            } else {
+                NHIoLayout.pushFront(energy.getAutoIO());
+            }
             settings.addTraitDefinition(energy);
         });
     }
@@ -224,13 +228,12 @@ public final class NHMvPorts {
             chem.setCapacity(CHEM_CAPACITY);
             chem.setAllowSameChemicals(false);
             chem.setRecipeHandlerIO(io);
-            chem.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(chem.getCapabilityIO(), io);
             chem.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 ToggleAutoIO autoIO = chem.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(chem);
         });

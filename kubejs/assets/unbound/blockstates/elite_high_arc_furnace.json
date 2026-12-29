@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_arc_furnace"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_arc_furnace"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_arc_furnace"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_arc_furnace"
+    }
+  }
+}

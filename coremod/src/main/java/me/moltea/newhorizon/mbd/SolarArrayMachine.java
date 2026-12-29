@@ -192,13 +192,18 @@ public final class SolarArrayMachine {
         Block tracker = BuiltInRegistries.BLOCK.get(TRACKER_ID);
         Block energyPort = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_OUT);
         Block fluidPort = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvEnergyPort = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_OUT);
+        Block lvFluidPort = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block hvEnergyPort = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_OUT);
+        Block hvFluidPort = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-        // 2026-12-15 用户定稿 · 模板规则：本机发电 → 能源输出口强制至少 1 个（上限 2）；
-        // 本机不消耗流体，流体口不强制（保留可放、上限 2）。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：能源输出口 / 流体口各上限 2、不设下限、
+        // 任意机壳格按需放置（本机不消耗流体，流体口放不放都行）。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(energyPort).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1))
-                .or(Predicates.blocks(fluidPort).setMaxGlobalLimited(2, 0));
+                .or(Predicates.blocks(energyPort, lvEnergyPort, hvEnergyPort).setMaxGlobalLimited(2, 1))
+                .or(Predicates.blocks(fluidPort, lvFluidPort, hvFluidPort).setMaxGlobalLimited(2, 0)).or(NHParallelChamber.predicate());
         TraceabilityPredicate t = Predicates.blocks(tracker);
         TraceabilityPredicate p = Predicates.blocks(cell);
 

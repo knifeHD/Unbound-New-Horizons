@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/coal",
+  "products": [
+    {
+      "item": "mekanism:dust_coal",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_coal"
+  },
+  "processing_steps": 40
+}

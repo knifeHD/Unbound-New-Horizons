@@ -1,0 +1,11 @@
+{
+  "type": "unbound:slice",
+  "axis": "y",
+  "coordinate": 0,
+  "input": {
+    "type": "minecraft:noise",
+    "noise": "unbound:mars/region",
+    "xz_scale": 0.38,
+    "y_scale": 0.0
+  }
+}

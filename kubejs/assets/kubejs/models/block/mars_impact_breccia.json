@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/mars_impact_breccia",
+    "particle": "kubejs:block/mars_impact_breccia"
+  }
+}

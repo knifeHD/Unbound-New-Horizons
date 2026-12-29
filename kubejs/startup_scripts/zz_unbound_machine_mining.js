@@ -16,7 +16,6 @@ const UNBOUND_MACHINE_BLOCKS = [
 	'mmcr:assembly_foundry_controller',
 	'mmcr:thermal_generator_controller',
 	'mmcr:void_miner_controller',
-	'mmcr:vacuum_freezer_controller',
 	// —— 聚爆压缩机 MBD2 主控（2026-12-11 迁移）——
 	'new_horizoncore:implosion_compressor',
 	// —— BD2 机器控制器（化学反应釜，2026-12-10 移植）——
@@ -26,8 +25,10 @@ const UNBOUND_MACHINE_BLOCKS = [
 	'new_horizoncore:htr_coil_mk1',
 	'new_horizoncore:htr_coil_mk2',
 	'new_horizoncore:htr_coil_mk3',
-	'new_horizoncore:htr_coil_mk4',
 	'new_horizoncore:htr_coil_mk5',
+	'new_horizoncore:htr_coil_mk6',
+	// —— 转底炉 MBD2 主控（2026-12-29）——
+	'new_horizoncore:rotary_hearth_furnace',
 	// —— 自建机器结构方块 ——
 	'kubejs:plate_roller_casing',
 	'kubejs:fluid_reaction_core',
@@ -39,9 +40,7 @@ const UNBOUND_MACHINE_BLOCKS = [
 	// —— 高温加工反应炉（结构方块沿用；旧线圈 kubejs:coil_mkN 已删除）——
 	'kubejs:htr_casing',
 	'kubejs:htr_core',
-	'kubejs:htr_vent',
-	// —— 真空冷冻机 ——
-	'kubejs:freezer_casing'
+	'kubejs:htr_vent'
 ]
 
 BlockEvents.modification(event => {

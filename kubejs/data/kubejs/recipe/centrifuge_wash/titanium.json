@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/titanium",
+  "products": [
+    {
+      "item": "unbound:titanium_dust",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_titanium"
+  },
+  "processing_steps": 40
+}

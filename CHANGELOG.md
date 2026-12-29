@@ -2,6 +2,121 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## [BETA-0.4.4] - 2026-12-29
+
+> HV 阶段全面铺开 + EV 阶段开放。新增 HV 生物 / 铂 / 铱三条处理线、大量 HV 多方块设备、新 HV 发电机、转底炉与 4 倍并行仓室；修复输出槽可被主动输入、魔法蜜蜂移除后的注入 BUG；地形与美化重做（移除超多生物群系）。
+
+### 新增
+
+- **HV 生物线（F 线）**：生物培养罐 `bio_reactor`、生物培养温室 `bio_greenhouse`（镜像 LTX 园艺机全部配方）、尾气洗涤塔 `tail_gas_scrubber`、工业真空冷冻机 `industrial_vacuum_freezer`；冻干菌群复水还原、失活生物废料回收为 MEK 生物质、多倍体果实诱导与扩繁、高强纤维直接培养配方。
+- **HV 铂处理线（A 线）/ 铱处理线（B 线）**：`unbound_line_recipes.js` + `unbound_line_fluids.js`，按回路编号分区写入反应釜 / HTR / 铝热炉 / 电子束熔炼炉 / 高级车床 / 高级冲压机全链；锇并回 MEK 原版锇锭，铱为最终产物。
+- **大量 HV 多方块设备**：地面大气冷凝器（5×5×7，按电路切换气体、维度限定）、工业真空冷冻机、电力冷冻柜、生物培养罐、生物培养温室、尾气洗涤塔、水冰熔水器等，主控本体配方走精英高端装配机。
+- **MEK 热力塔（热力蒸发塔）**开放使用。
+- **新 HV 发电机**：火箭燃料涡轮发电机 `rocket_fuel_turbine_generator`（2048 FE/t，煤油 RP-1 / 氢氧燃料 + 氧气）。
+- **EV 阶段开放**：EV 任务章节、**转底炉** `rotary_hearth_furnace`（独立配方类型 `new_horizoncore:rfh`，功率 ×3 / 时长 ×0.5，MK4+ 线圈，`global.UB_RFH` 桥与 HTR 同源配方）。
+- **4 倍并行仓室** `NHParallelChamber`。
+- **5N 复合合金 / 718 合金体系**：精英高端四件套加工配方（高级档原配方并行保留）、终极高端机器外壳 / 5N 合金框架 / 通用机壳 / 隔热夹层 / 5N 超强集热线圈 / 镍铌基塔合金转子。
+- **地形模组**：新增 `nomansland`、`species`、`SereneShrubbery`；更新 `tectonic`、`abyssia`。主世界群系源改由 Biolith 接管（`BiolithOverworldBridge` + `LayeredBiomeSourceBiolithMixin`）。
+- **美化 / 玩法模组**：`AmbientEnvironment`、`Rainbows`、`Pretty Rain`、`PikaFishing`、`caelus`、`mekanismomnitool`；新主界面 BGM。
+
+### 修复
+
+- **部分机器输出槽可以被主动输入**。
+- **魔法蜜蜂（Magic Bees）移除后出现的严重注入 BUG**。
+
+### 移除 / 变更
+
+- 移除超多生物群系（Biomes O' Plenty）及其依赖 `TerraBlender`；移除旧 `unbound_vacuum_freezer` 脚本与 `unboundmm` 旧资产。
+- `config/ldlib2-client.toml`：`uiBatching = false`（排查 GitHub #8 特定界面严重掉帧，待玩家实测确认）。
+
+## [BETA-0.4.3] - 2026-12-27
+
+### 新增
+
+- **开放火星维度**：质子号运载体系（火星主舱 + 火箭组装配方 + 返回舱 GUI 模型）。
+- **质子号系列配方**（火箭组装车间）：引擎三级（1/2/3 号，320/280/240t）、箭体七件（4/5/6/7/10/12/15 号）、载荷核心舱 25 号（800t / 3000mB 焊锡）；车间 2112 FE/t。
+- **两款 HV 电动工具**：电动扳手（拆/旋转机器）、电动剪线钳（剪线缆），可 FE 充能，头部归零返还电动单元。
+- **模组**：墓碑 `gravestone`、`untitledduckmod`、`wilderflowers`、`BetterGrassify`、`Waves`、`opencomputers`、`asphodel_api`、`forgified-fabric-api`、`modefite`。
+
+### 修复
+
+- GitHub #6：`[NH-Circuit][冲突]` 日志按类型合并去重，不再刷爆日志。
+- GitHub #5：洞穴内异常发白修正。
+- Hilt（Modern Foundry）与匠魂冲突：`HiltInventoryDropFixMixin` 修复方块被挖掉时内部物品全部蒸发。
+- 进游戏反复弹出新手手册：新增 3 个 `NoStarterBook*` Mixin。
+
+### 移除
+
+- 移除 `magicbees`（并在 0.4.4 修复其移除引发的注入问题）。
+
+## [BETA-0.4.2] - 2026-12-26
+
+### 修复
+
+- MEK 精英工厂一运行即崩服：规则类 `MekEliteFactoryRule` 迁出 mixin 包至 `me.moltea.newhorizon.mek`。
+
+### 新增
+
+- 新增模组 **Pipez**（含 Mekanism 兼容修复 `Mekanism Pipez Fix` 与 `pipezlagfix`）及对应配置。
+- 新增 IE 精炼厂乙醛 KubeJS 兼容（`unbound_acetaldehyde_tag.js`）。
+
+## [BETA-0.4.1] - 2026-12-26
+
+### 修复
+
+- 污浊粉丢水里洗不掉：`unbound_ore_chain.js` 重写为 `ServerEvents.tick` + `ServerLevel.getAllEntities()` 扫描水中物品实体，补洗表漏项 `dirty_dust_natron`。
+
+### 新增
+
+- **林业离心机洗净路径** 26 条配方（`kubejs/data/kubejs/recipe/centrifuge_wash/*.json`）。
+- 林业「坚固外壳」配方改为十字形：中心 `enderio:void_chassis` + 四周铜锭。
+
+## [BETA-0.4.0] - 2026-12-26
+
+### 新增
+
+- **开普勒轨道**：闭合轨道 Kepler 解析、无推力数值积分、离线补算、飞行全流程。
+- **前期星球环境重做**：火星 14 种 + 极地 8 种、金星 12 种地表方块；6 个 Java 地貌密度函数；新矿物布局（硫铂矿 + 8 种星球矿石）。
+- **HV 机器与 HV 接口**：精英高端机器 11 台（600,000 FE / 20,480 FE/t 接收，高级 ×4）、HV 通用接口 12 种及配套配方。
+- 移除约 300MB 预渲染过场数据（改由开普勒轨道 3D 飞行替代）。
+
+### 修复
+
+- 基础流体固化机全面改为 COREMOD 自包含实现。
+- 火星 / 金星地形全平、地表只剩单一方块问题。
+
+## [BETA-0.3.3] - 2026-12-21
+
+### 修复
+
+- 机器配方提示、多方块结构提示修复；新增火箭分级动画。
+
+## [BETA-0.3.2] - 2026-12-20
+
+### 新增
+
+- 格雷科技式电路配置（全部 MBD2 单方块机器与两台 LTX 电路装配机）。
+- 矿辞彻底统一；HV 任务界面；全模组随包分发（此后版本均为包含全模组版）。
+
+### 修复
+
+- 基础 / 高级流体固化机输入槽交互、装配机 GUI 取物、扳手分级破坏拦截、MEK 热力发电机降为铜级、LV 接口补齐高级装配机配方、污浊粉五种补齐三步洗净、IE 中压线圈恢复、冲压机提速 20%、HTR 线圈等级、扳手合成回归工作台等。
+
+## [TEST-BETA-0.3.1] - 2026-12-19
+
+### 新增
+
+- 聚四氟乙烯片 `kubejs:tetrafluoroethylene_sheet` 基础流体固化机配方。
+
+## [TEST-BETA-0.3.0] - 2026-12-19
+
+### 新增
+
+- LV 航天更新：登月火箭全部模型重做、地月实机飞行动画、全新天空盒着色器与主世界纯渲染小光影（无 IRIS）。
+- 月球矿脉调整与大量火箭 / 宇航服 / 材料配方调整。
+
+---
+
 ## [TEST-0.2.3] - 2026-12-16
 
 > 在 TEST-0.2.2 基础上接收玩家 CL（`process-conflicts.md`，110 对配方冲突候选），完成只读核查并逐项修复高风险冲突；附属模组新增「UNBOUND-新视野：航天」创造页与质子号运载火箭部件。
@@ -9,6 +124,8 @@
 ### 新增
 
 - **UNBOUND-新视野：航天创造页**：`new_horizoncore` 新增顶部创造页（图标为质子号一级引擎），收录质子号火箭部件与发射场设施共 20 项——舱体（火星 / 金星）、一/二/三级引擎、燃料箱 / 氧化剂箱、级间桁架、二/三级、分离器、整流罩、载荷舱（火星 / 金星），以及发射台、脐带板、支撑点、导流口、折臂、服务塔；流体 / 能量接口为 MBD2 接口机器。
+- **酸性生物质 MEK 粉碎机路线**：硫酸浆果 `ltxi:vitriol_berries` ×1 → 酸性生物质 ×1 移植到 `mekanism:crushing`（1:1），LTX 研磨机原配方保留，两条并存可任选。
+- **基础激光切割机 · 基础装配机制作**：`new_horizoncore:basic_laser_cutter` 新增 `unbound:assembling` 基础装配机配方（LV 基础件 + 焊锡 20mB + 96 FE/t），与原高级装配机配方并存。
 
 ### 修复
 
@@ -18,6 +135,8 @@
   - **接口配方同料冲突**：高级装配接口的船坞 / MV / 通用室内系列分别加专属区分件（`dock_clamp` / `#c:circuits/mv` / `titanium_ring`）；T1 变电站能源进 / 出、LV 物品 / 流体 / 能量 / 化学品进 / 出口用传感器 / 发射器区分方向，消除 in/out 同料。
   - **MBD2 中风险数值冲突**：LTX vs MEK 电解水、加氢焦油 vs 煤油、氨 vs 环己烷、白天 vs 通电太阳能蒸汽四对，按 MBD2 `priority` 升序（数字越小越优先）定序，高阶配方设 `priority=-1`，料足即命中高阶、料少落到低阶，不改动已考据的配平数值，无需改 jar。
     - `UB_CHEM_REACTOR` / 电解 `reg()` helper 增加可选 priority 参数（默认 0，老调用不受影响）；新增 `zzz_solar_steam_priority.js` 用 KubeJS 覆盖 coremod 两条蒸汽配方，不动已发布 jar。
+  - **高级装配机本体配方**：底部核心的「高级传感器」替换为「超高压线圈」`kubejs:uhv_coil`。
+  - **接口重复复核**：全面核验 LV ×8 / MV ×8 / 室内 ×4 / 船坞 ×9 共 29 条接口配方输入签名，全部互异、无重复。
   - MMCR 飞船装配厂 54 对冲突按计划留待后续删除飞船内容，本次不动；16 对低风险为标签折叠 / 数量可区分的疑似误报，暂不改。
 
 ---

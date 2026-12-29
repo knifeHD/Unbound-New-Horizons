@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/venus_tessera_fold",
+    "particle": "kubejs:block/venus_tessera_fold"
+  }
+}

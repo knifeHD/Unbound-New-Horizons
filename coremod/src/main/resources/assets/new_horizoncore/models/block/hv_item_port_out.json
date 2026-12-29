@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/hv_item_port_out_side",
+    "north": "new_horizoncore:block/hv_item_port_out_side",
+    "south": "new_horizoncore:block/common_alloy718_casing_side_plain",
+    "east": "new_horizoncore:block/common_alloy718_casing_side_plain",
+    "west": "new_horizoncore:block/common_alloy718_casing_side_plain",
+    "up": "new_horizoncore:block/common_alloy718_casing_top_plain",
+    "down": "new_horizoncore:block/common_alloy718_casing_bottom_plain"
+  }
+}

@@ -150,7 +150,7 @@ public final class VacuumGasTurbineMachine {
         FluidTankCapabilityTraitDefinition aux = fluidTrait(TRAIT_AUX);
         // 辅助化学品（MEK 氧气）：单格，除背面外五面输入
         ChemicalTankCapabilityTraitDefinition chem = chemTrait(TRAIT_CHEM);
-        // 烟灰：单格物品输出槽，六面输出（主动输出见下方 autoIO）
+        // 烟灰：单格物品输出槽，六面输出；主动弹出只走底面（2026-12-27 用户定）
         ItemSlotCapabilityTraitDefinition soot = sootTrait();
 
         // 电力输出口固定在【背面】（2026-12-12 用户定）：其它五面完全没有能量能力。
@@ -204,7 +204,7 @@ public final class VacuumGasTurbineMachine {
                         .itemTooltips(List.of(
                                 Component.literal("§7单方块：高级现代化机器外壳，正面方形涡轮观察窗动画"),
                                 Component.literal("§8地球/月球均可发电：燃气 + 氧气或烟气辅助，恒定 1680 FE/t"),
-                                Component.literal("§8每 2 分钟产出 1 个烟灰（主动输出）；烟灰满 64 自动停机"),
+                                Component.literal("§8每 2 分钟产出 1 个烟灰（主动弹出走底面，下方接输出口/漏斗）；烟灰满 64 自动停机"),
                                 Component.literal("§8硝基苯为当前最优燃料；烟气比氧气节省 50%")))
                         .build())
                 .machineSettings(() -> settings)
@@ -244,11 +244,13 @@ public final class VacuumGasTurbineMachine {
         trait.setName(TRAIT_SOOT);
         trait.setSlotSize(1);
         trait.setRecipeHandlerIO(IO.OUT);
-        trait.setGuiIO(IO.BOTH);
+        trait.setGuiIO(IO.OUT);
         trait.getCapabilityIO().setAllIO(IO.OUT);
         final ToggleAutoIO autoIO = trait.getAutoIO();
-        autoIO.setAllIO(IO.OUT);
         autoIO.setInterval(20);
+        // 2026-12-27 用户定：真空燃气轮机烟灰主动弹出改走底面（能量仍走背面）。
+        autoIO.setAllIO(IO.NONE);
+        autoIO.setBottomIO(IO.OUT);
         autoIO.setEnable(true);
         return trait;
     }

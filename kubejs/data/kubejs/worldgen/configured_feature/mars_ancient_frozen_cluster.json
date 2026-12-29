@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:ore",
+  "config": {
+    "discard_chance_on_air_exposure": 0.0,
+    "size": 14,
+    "targets": [
+      {
+        "state": {
+          "Name": "kubejs:ancient_frozen_creature"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "kubejs:mars_glacier_ice"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:ancient_frozen_pseudo_creature"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "kubejs:water_ice"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:ancient_frozen_pseudo_creature"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "kubejs:mars_glacier_ice_deep"
+        }
+      },
+      {
+        "state": {
+          "Name": "kubejs:ancient_frozen_creature"
+        },
+        "target": {
+          "predicate_type": "minecraft:block_match",
+          "block": "kubejs:deep_water_ice"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/elite_high_casing_side",
+    "down": "new_horizoncore:block/elite_high_casing_bottom",
+    "up": "new_horizoncore:block/elite_high_casing_top",
+    "north": "unbound:block/elite_high_laser_cutter_front",
+    "south": "new_horizoncore:block/elite_high_casing_back",
+    "east": "new_horizoncore:block/elite_high_casing_side",
+    "west": "new_horizoncore:block/elite_high_casing_side"
+  }
+}

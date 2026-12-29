@@ -3,6 +3,8 @@ package me.moltea.newhorizon.item;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
@@ -11,7 +13,10 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Tiers;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 四质感剪线钳的工具等级（Tier）—— 2026-12-13 用户定稿。
@@ -41,7 +46,14 @@ public enum CutterTier implements Tier {
     COPPER(Tiers.STONE, 157, 1),
     STEEL(Tiers.IRON, 236, 2),
     COMPOSITE_ALLOY(Tiers.IRON, 307, 2),
-    TITANIUM(Tiers.DIAMOND, 430, 3);
+    TITANIUM(Tiers.DIAMOND, 430, 3),
+    /**
+     * 2026-12-27 电动剪线钳（HV，等级 4）：范围 = 钛剪线钳全部（t1~t3 + EIO 全系导管）
+     * + t4 专属档（精英通用线缆；充能银能量导管变体由 mixin 单独门禁）。
+     * 耐久/电量按 HV 电动工具口径 = 3 × 高级(MV) 2029 = 6087、电量 29400 次
+     * （同 {@link ElectricWrenchItem}，1 次 = 1 FE）；下界合金级挖掘 +20%（10.8）。
+     */
+    ELECTRIC(Tiers.NETHERITE, 6087, 4);
 
     /**
      * 剪线钳「正确工具」等级标签 t1~t3，对应电网 ULV/LV/MV。
@@ -52,6 +64,12 @@ public enum CutterTier implements Tier {
     public static final TagKey<Block> CUTTER_MINEABLE_T1 = levelTag(1);
     public static final TagKey<Block> CUTTER_MINEABLE_T2 = levelTag(2);
     public static final TagKey<Block> CUTTER_MINEABLE_T3 = levelTag(3);
+    /** 2026-12-27：电动剪线钳专属档 4（精英通用线缆等：仅电动剪线钳可破坏）。 */
+    public static final TagKey<Block> CUTTER_MINEABLE_T4 = levelTag(4);
+
+    /** 充能银能量导管（EIO Evolution 组件 id）：与普通 EIO 导管共用方块，需按 BE 组件区分。 */
+    private static final ResourceLocation ENERGETIC_SILVER_CONDUIT =
+            ResourceLocation.parse("enderio_evolution:energetic_silver_energy_conduit");
 
     private static TagKey<Block> levelTag(int level) {
         return TagKey.create(Registries.BLOCK,
@@ -69,6 +87,8 @@ public enum CutterTier implements Tier {
 
     /** 剪线速度：24.0f，与扳手拆机器同档，剪断电线手感干脆。 */
     private static final float WIRE_CUT_SPEED = 24.0f;
+    /** 电动剪线钳普通挖掘速度：下界合金 9.0 × 1.20 = 10.8f（对齐电动扳手）。 */
+    private static final float ELECTRIC_SPEED = 10.8f;
 
     private final Tier base;
     private final int uses;
@@ -122,17 +142,79 @@ public enum CutterTier implements Tier {
     @Override
     public Tool createToolProperties(TagKey<Block> defaultMineableTag) {
         TagKey<Block>[] levelTags = new TagKey[]{
-                CUTTER_MINEABLE_T1, CUTTER_MINEABLE_T2, CUTTER_MINEABLE_T3
+                CUTTER_MINEABLE_T1, CUTTER_MINEABLE_T2, CUTTER_MINEABLE_T3, CUTTER_MINEABLE_T4
         };
         List<Tool.Rule> rules = new ArrayList<>();
         // 本等级及以下全部登记为正确工具（累进兼容：高级通吃低级）
         for (int i = 0; i < rank; i++) {
             rules.add(Tool.Rule.minesAndDrops(levelTags[i], WIRE_CUT_SPEED));
         }
-        // EIO/EVO 能量导管：不分档，四把钳全部可剪（用户 2026-12-13 指令，只改工具权限）
+        // EIO/EVO 能量导管：不分档，全部剪线钳可剪（充能银变体例外，由 WrenchBlockSpeedMixin 单独门禁）
         rules.add(Tool.Rule.minesAndDrops(EIO_CONDUIT, WIRE_CUT_SPEED));
+        if (this == ELECTRIC) {
+            // 2026-12-27 电动剪线钳（HV）：下界合金级 + 20% 挖掘速度，对齐电动扳手；
+            // t1~t4 与 EIO 导管规则在前（24 速），普通可镐方块走 10.8，其余按母版 defaultMiningSpeed=1.
+            rules.add(Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_PICKAXE, ELECTRIC_SPEED));
+            rules.add(Tool.Rule.deniesDrops(Tiers.NETHERITE.getIncorrectBlocksForDrops()));
+            return new Tool(rules, 1.0f, 1);
+        }
         rules.add(Tool.Rule.deniesDrops(getIncorrectBlocksForDrops()));
         // 不登记 mineable/pickaxe：普通方块不命中任何 minesAndDrops，速度回落 0。
         return new Tool(rules, 0.0f, 1); // defaultMiningSpeed = 0（基岩式拦截）
+    }
+
+    /** 是否剪线钳可剪目标方块（t1~t4 任一档，或 EIO 导管共用方块）。 */
+    public static boolean isCutterTarget(BlockState state) {
+        return state.is(CUTTER_MINEABLE_T1) || state.is(CUTTER_MINEABLE_T2)
+                || state.is(CUTTER_MINEABLE_T3) || state.is(CUTTER_MINEABLE_T4)
+                || state.is(EIO_CONDUIT);
+    }
+
+    /**
+     * 是否「仅电动剪线钳可破坏」：
+     * <ul>
+     *   <li>t4 专属档方块（精英通用线缆）；</li>
+     *   <li>EIO 导管束里含「充能银能量导管」（{@code enderio_evolution:energetic_silver_energy_conduit}）。</li>
+     * </ul>
+     * 供 {@code WrenchBlockSpeedMixin} 做基岩式门禁：手持非电动剪线钳一律 0 速。
+     */
+    public static boolean isElectricOnly(BlockState state, BlockGetter level, BlockPos pos) {
+        if (state.is(CUTTER_MINEABLE_T4)) {
+            return true;
+        }
+        return isEnergeticSilverConduit(level, pos);
+    }
+
+    /**
+     * EIO 导管束方块实体（enderio 8.2.15 的类；EnderIO 核心在其 jar-in-jar 里，
+     * 编译期不可见，故走反射读 {@code getConduits()} 返回的 Holder 列表）。
+     */
+    private static final String EIO_CONDUIT_BE_CLASS =
+            "com.enderio.enderio.content.conduits.bundle.ConduitBundleBlockEntity";
+
+    private static boolean isEnergeticSilverConduit(BlockGetter level, BlockPos pos) {
+        if (level == null || pos == null) {
+            return false;
+        }
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be == null || !be.getClass().getName().startsWith(EIO_CONDUIT_BE_CLASS)) {
+            return false;
+        }
+        try {
+            Object conduits = be.getClass().getMethod("getConduits").invoke(be);
+            if (conduits instanceof Iterable<?> it) {
+                for (Object obj : it) {
+                    if (obj instanceof Holder<?> holder) {
+                        var key = holder.unwrapKey();
+                        if (key.isPresent() && ENERGETIC_SILVER_CONDUIT.equals(key.get().location())) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // 反射失败（EIO 版本变动等）时保守放行给原版判定
+        }
+        return false;
     }
 }

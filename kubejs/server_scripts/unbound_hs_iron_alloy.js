@@ -32,6 +32,10 @@ ServerEvents.recipes(event => {
 	// 2) EIO 磨粉机：钢锭 / 康铜锭 → 粉（铁锭原版已有，不重复加）
 	//    能耗 2400 与 EIO 自带 iron/copper/gold 锭→粉一致
 	//    粉产物用 IE 的 dust_steel / dust_constantan（包内只有这两家有这两种粉）
+	//    ⚠ 2026-12-18 修复「左脚踩右脚」：原配方带 15% 同粉副产（1 锭→1.15 粉），
+	//      而匠魂炉里 1 粉=90mB、浇铸 1 锭=90mB（严格 1:1），于是
+	//        1 锭 →(SAG) 1.15 粉 →(匠魂炉) 1.15 锭 → … 无限增值。
+	//      现改为严格 1:1：1 锭 → 1 粉，闭环 1:1 不增值；合金供料链不受影响。
 	// --------------------------------------------------------
 	if (hasEIOCore && hasIE) {
 		global.poolApi.regPoolRecipe(event, {
@@ -39,8 +43,7 @@ ServerEvents.recipes(event => {
 			energy: 2400,
 			input: { tag: 'c:ingots/steel' },
 			outputs: [
-				{ chance: 1.0, item: { count: 1, id: 'immersiveengineering:dust_steel' } },
-				{ chance: 0.15, item: { count: 1, id: 'immersiveengineering:dust_steel' } }
+				{ chance: 1.0, item: { count: 1, id: 'immersiveengineering:dust_steel' } }
 			]
 		})
 		global.poolApi.regPoolRecipe(event, {
@@ -48,8 +51,7 @@ ServerEvents.recipes(event => {
 			energy: 2400,
 			input: { tag: 'c:ingots/constantan' },
 			outputs: [
-				{ chance: 1.0, item: { count: 1, id: 'immersiveengineering:dust_constantan' } },
-				{ chance: 0.15, item: { count: 1, id: 'immersiveengineering:dust_constantan' } }
+				{ chance: 1.0, item: { count: 1, id: 'immersiveengineering:dust_constantan' } }
 			]
 		})
 	}

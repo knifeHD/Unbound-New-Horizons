@@ -1,6 +1,10 @@
 {
   "type": "neoforge:add_features",
   "biomes": "#kubejs:moon_biomes",
-  "features": "kubejs:moon_manganese",
+  "features": [
+    "kubejs:moon_manganese",
+    "kubejs:moon_manganese_assoc",
+    "kubejs:moon_manganese_indicator"
+  ],
   "step": "underground_ores"
 }

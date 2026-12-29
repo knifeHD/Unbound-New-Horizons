@@ -5,6 +5,7 @@ import java.util.List;
 import me.moltea.newhorizon.NewHorizonCore;
 import me.moltea.newhorizon.item.ElectricDrillItem;
 import me.moltea.newhorizon.item.ElectricChainsawItem;
+import me.moltea.newhorizon.item.ElectricWrenchItem;
 import me.moltea.newhorizon.item.MobileBatteryItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -47,11 +48,18 @@ public final class NHCreativeTabs {
      */
     @net.neoforged.bus.api.SubscribeEvent
     public static void onBuildTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event) {
-        if (!event.getTabKey().location().equals(
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("unbound", "devices"))) {
+        net.minecraft.resources.ResourceLocation tabKey = event.getTabKey().location();
+        // 2026-12-25 用户要求：自动驾驶火箭电脑 LV/HV 从 Unbound「飞行」页（unbound:flight）
+        // 移植到本模组工具页，原页移除这两件（避免两处重复出现）。
+        if (tabKey.equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("unbound", "flight"))) {
+            removeFromTab(event, "unbound:module_autopilot_computer", "unbound:module_autopilot_computer_hv");
+            return;
+        }
+        if (!tabKey.equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("unbound", "devices"))) {
             return;
         }
         event.accept(NHItems.STRUCTURE_BUILDER.get());
+        // 火箭燃料加注器（空/满煤油/满氢氧燃料三版）已于 2026-12-25 移植到本模组工具页，此处不再加入设备页。
         // 精英芯片处理核心（2026-12-11）：GT 电路贴图改色相的 JAR 注册物品
         event.accept(NHItems.ELITE_CHIP_CORE.get());
         // 微型精英集成电路（2026-12-12）：GT nano_processor 改色，与电路芯片共用专用标签
@@ -60,6 +68,14 @@ public final class NHCreativeTabs {
         event.accept(NHItems.ELITE_INTEGRATED_CIRCUIT.get());
         // 离子推进器（2026-12-13）：栅格式静电离子推力器，COREMOD 注册
         event.accept(NHItems.ION_THRUSTER.get());
+        // 高级航天电脑 6 件（2026-12-27）：精英深蓝配色；前 5 件对应旧航天电脑 5 件的高级版，
+        // 第 6 件为科研双屏控制台
+        event.accept(NHItems.ADVANCED_COMPUTER_CPU.get());
+        event.accept(NHItems.ADVANCED_COMPUTER_MOTHERBOARD.get());
+        event.accept(NHItems.ADVANCED_COMPUTER_GPU.get());
+        event.accept(NHItems.ADVANCED_COMPUTER_CHASSIS.get());
+        event.accept(NHItems.ADVANCED_SPACE_INTEGRATED_COMPUTER.get());
+        event.accept(NHItems.SPACE_RESEARCH_COMPUTER.get());
         // HV 精英高端部件 ×8（2026-12-14）：GT 原素材改色为外壳深蓝配色，COREMOD 注册
         event.accept(NHItems.ELITE_CONVEYOR.get());
         event.accept(NHItems.ELITE_PUMP.get());
@@ -69,15 +85,37 @@ public final class NHCreativeTabs {
         event.accept(NHItems.ELITE_SENSOR.get());
         event.accept(NHItems.ELITE_ROBOT_ARM.get());
         event.accept(NHItems.ELITE_FIELD_GENERATOR.get());
-        // 移动电池 ×2（2026-12-13）：设备页各放两款——空电池 + 满电池（和工具一致）
+        // 移动电池 ×3（2026-12-13 定稿，2026-12-18 新增大型）：设备页每款放空/满两版
         for (var battery : java.util.List.of(
-                NHItems.SMALL_MOBILE_BATTERY.get(), NHItems.MEDIUM_MOBILE_BATTERY.get())) {
+                NHItems.SMALL_MOBILE_BATTERY.get(), NHItems.MEDIUM_MOBILE_BATTERY.get(),
+                NHItems.LARGE_MOBILE_BATTERY.get(), NHItems.ENERGY_ORB.get())) {
             ItemStack empty = new ItemStack(battery);
             MobileBatteryItem.setEnergy(empty, 0);
             event.accept(empty);
             ItemStack full = new ItemStack(battery);
             MobileBatteryItem.setEnergy(full, battery.capacity());
             event.accept(full);
+        }
+    }
+
+    /** 从当前创造页集合移除指定物品（按集合内实际元素引用移除，父页与搜索页都清）。 */
+    private static void removeFromTab(net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent event,
+                                      String... ids) {
+        for (String id : ids) {
+            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+            if (item == null || item == Items.AIR) {
+                continue;
+            }
+            for (ItemStack stack : List.copyOf(event.getParentEntries())) {
+                if (stack.getItem() == item) {
+                    event.remove(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
+                }
+            }
+            for (ItemStack stack : List.copyOf(event.getSearchEntries())) {
+                if (stack.getItem() == item) {
+                    event.remove(stack, CreativeModeTab.TabVisibility.SEARCH_TAB_ONLY);
+                }
+            }
         }
     }
 
@@ -105,7 +143,78 @@ public final class NHCreativeTabs {
             "new_horizoncore:impact_rock",
             "new_horizoncore:sediment_rock",
             "new_horizoncore:certus_ore",
-            "new_horizoncore:fluix_ore"
+            "new_horizoncore:fluix_ore",
+            // 铂族矿物（2026-12-24）：砷铂矿 PtAs2 + 锇铱矿 Os-Ir，材质按重画方块同款风格
+            "kubejs:sperrylite_ore",
+            "unbound:osmiridium_ore",
+            // 格雷式地表矿脉指示碎石全 30 种（2026-12-24 统一收入本页）
+            "kubejs:rubble_coal",
+            "kubejs:rubble_iron",
+            "kubejs:rubble_copper",
+            "kubejs:rubble_gold",
+            "kubejs:rubble_redstone",
+            "kubejs:rubble_lapis",
+            "kubejs:rubble_diamond",
+            "kubejs:rubble_tin",
+            "kubejs:rubble_natron",
+            "kubejs:rubble_aluminum",
+            "kubejs:rubble_lead",
+            "kubejs:rubble_silver",
+            "kubejs:rubble_nickel",
+            "kubejs:rubble_uranium",
+            "kubejs:rubble_cobalt",
+            "kubejs:rubble_vanadium",
+            "kubejs:rubble_tellurium",
+            "kubejs:rubble_sulfur",
+            "kubejs:rubble_tungsten",
+            "kubejs:rubble_manganese",
+            "kubejs:rubble_niobium",
+            "kubejs:rubble_ilmenite",
+            "kubejs:rubble_selenite",
+            "kubejs:rubble_perchlorate",
+            "kubejs:rubble_olivine",
+            "kubejs:rubble_galena",
+            "kubejs:rubble_bismuth",
+            "kubejs:rubble_brimstone",
+            "kubejs:rubble_sperrylite",
+            "kubejs:rubble_osmiridium",
+            // 火星南北极冠 6 种专属群系方块（2026-12-24）
+            "kubejs:mars_polar_snow",
+            "kubejs:mars_glacier_ice",
+            "kubejs:mars_glacier_ice_deep",
+            "kubejs:mars_polar_strata",
+            "kubejs:mars_polar_strata_dark",
+            "kubejs:mars_permafrost",
+            // 冻土冰川组合小矿团：冰封远古生物结块 / 疑生物结块
+            "kubejs:ancient_frozen_creature",
+            "kubejs:ancient_frozen_pseudo_creature",
+            // 火星真实地貌 12 种专属方块（2026-12-25）
+            "kubejs:mars_sandstone",
+            "kubejs:mars_sandstone_red",
+            "kubejs:mars_sediment",
+            "kubejs:mars_mudstone",
+            "kubejs:mars_salt_crust",
+            "kubejs:mars_basalt_flow",
+            "kubejs:mars_basalt_crust",
+            "kubejs:mars_impact_breccia",
+            "kubejs:mars_ejecta",
+            "kubejs:mars_gravel",
+            "kubejs:mars_chaos_block",
+            "kubejs:mars_scree",
+            "kubejs:mars_olympus_basalt",
+            "kubejs:mars_olympus_ash",
+            "kubejs:venus_tessera_fold",
+            "kubejs:venus_corona_ring",
+            "kubejs:venus_lava_ropy",
+            "kubejs:venus_sulfur_plate",
+            "kubejs:venus_shield_basalt",
+            "kubejs:venus_chasma_scarp",
+            "kubejs:venus_pancake_dome",
+            "kubejs:venus_crater_breccia",
+            "kubejs:venus_canali_bank",
+            "kubejs:venus_highland_rock",
+            "kubejs:venus_arachnoid_vein",
+            "kubejs:venus_ash_plain"
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> WORLDS =
@@ -133,7 +242,145 @@ public final class NHCreativeTabs {
             "kubejs:hs_heat_alloy_panel",
             "kubejs:hs_thermal_alloy_ingot",
             // 极高压线圈（2026-12-14）：石墨烯材质，COREMOD 注册
-            "new_horizoncore:extreme_hv_coil"
+            "new_horizoncore:extreme_hv_coil",
+            // 铂族矿链两条（2026-12-27）：砷铂矿 / 锇铱矿（粗矿→碎块→污浊粉→干净粉）
+            "new_horizoncore:raw_sperrylite",
+            "new_horizoncore:clump_sperrylite",
+            "new_horizoncore:dirty_dust_sperrylite",
+            "new_horizoncore:dust_sperrylite",
+            "new_horizoncore:raw_osmiridium",
+            "new_horizoncore:clump_osmiridium",
+            "new_horizoncore:dirty_dust_osmiridium",
+            "new_horizoncore:dust_osmiridium",
+            // 2026-12-28 三线新物品：铂精炼 A 线 18 件
+            "new_horizoncore:calcine_platinum",
+            "new_horizoncore:arsenic_trioxide",
+            "new_horizoncore:leach_residue",
+            "new_horizoncore:bismuth_slag",
+            "new_horizoncore:ammonium_hexachloroplatinate",
+            "new_horizoncore:hot_sponge_platinum",
+            "new_horizoncore:sponge_platinum",
+            "new_horizoncore:platinum_powder",
+            "new_horizoncore:hot_platinum_ingot",
+            "new_horizoncore:platinum_ingot",
+            "new_horizoncore:hot_platinum_ingot_5n",
+            "new_horizoncore:platinum_ingot_5n",
+            "new_horizoncore:5n_composite_alloy",
+            // 2026-12-29 5N 复合合金四件套（板/环/滚珠/杆，COREMOD 注册）
+            "new_horizoncore:5n_composite_alloy_plate",
+            "new_horizoncore:5n_composite_alloy_ring",
+            "new_horizoncore:5n_composite_alloy_ball",
+            "new_horizoncore:5n_composite_alloy_rod",
+            "new_horizoncore:hot_platinum_powder_5n",
+            "new_horizoncore:platinum_powder_5n",
+            "new_horizoncore:platinum_granule",
+            "new_horizoncore:platinum_wire_5n",
+            "new_horizoncore:platinum_sheet",
+            "new_horizoncore:platinum_catalyst_net",
+            "new_horizoncore:ir_concentrate",
+            "new_horizoncore:loaded_soot",
+            // 锇铱精炼 B 线 15 件
+            "new_horizoncore:iridium_residue",
+            "new_horizoncore:hot_sponge_iridium",
+            "new_horizoncore:sponge_iridium",
+            "new_horizoncore:hot_osmiridium_master_ingot",
+            "new_horizoncore:osmiridium_master_ingot",
+            "new_horizoncore:hot_iridium_tantalum_target",
+            "new_horizoncore:iridium_tantalum_target",
+            "new_horizoncore:iridium_tantalum_target_b",
+            "new_horizoncore:iridium_ingot_5n",
+            "new_horizoncore:lean_iridium_slag",
+            // 生物线 F 36 件
+            "new_horizoncore:inert_organic_residue",
+            "new_horizoncore:denatured_organics",
+            "new_horizoncore:phage_trace",
+            "new_horizoncore:pure_culture_methanogen",
+            "new_horizoncore:pure_culture_enzyme",
+            "new_horizoncore:pure_culture_fiber",
+            "new_horizoncore:contaminant_colony",
+            "new_horizoncore:inactivated_culture",
+            "new_horizoncore:culture_vial_methanogen",
+            "new_horizoncore:culture_vial_enzyme",
+            "new_horizoncore:culture_vial_fiber",
+            "new_horizoncore:engineered_methanogen",
+            "new_horizoncore:engineered_enzyme",
+            "new_horizoncore:engineered_fiber",
+            "new_horizoncore:cryoprotectant",
+            "new_horizoncore:phage_sample",
+            "new_horizoncore:mutagen",
+            "new_horizoncore:cryo_enzyme",
+            "new_horizoncore:inactivated_enzyme",
+            "new_horizoncore:freeze_dried_enzyme",
+            "new_horizoncore:freeze_dried_culture",
+            // 电力冷冻柜失活专用废料 ×6
+            "new_horizoncore:inactivated_culture_vial",
+            "new_horizoncore:inactivated_pure_culture",
+            "new_horizoncore:inactivated_engineered_culture",
+            "new_horizoncore:inactivated_cryo_enzyme",
+            "new_horizoncore:inactivated_freeze_dried_culture",
+            "new_horizoncore:inactivated_freeze_dried_enzyme",
+            "new_horizoncore:agar",
+            "new_horizoncore:bio_fiber",
+            "new_horizoncore:high_strength_fiber",
+            "new_horizoncore:algal_biomass",
+            "new_horizoncore:crop_biomass",
+            "new_horizoncore:starch",
+            "new_horizoncore:mutant_seed",
+            "new_horizoncore:stable_seed_cold",
+            "new_horizoncore:stable_seed_rad",
+            "new_horizoncore:stable_seed_lowg",
+            "new_horizoncore:stable_seed_highyield",
+            "new_horizoncore:stable_seed_highfiber",
+            "new_horizoncore:stable_seed_disease",
+            "new_horizoncore:seed_vial",
+            "new_horizoncore:gene_fragment",
+            // 2026-12-28 三线配方辅料/试剂 ×10
+            "new_horizoncore:sodium_hydroxide",
+            "new_horizoncore:sodium_sulfide",
+            "new_horizoncore:ammonium_chloride",
+            "new_horizoncore:iron_salt",
+            "new_horizoncore:zinc_dust",
+            "new_horizoncore:tantalum_dust",
+            // 火箭燃料涡轮发电机转子（2026-12-28）
+            "new_horizoncore:alloy718_rotor",
+            // 超强耐热盾板材（2026-12-28）
+            "new_horizoncore:ultra_heat_shield_plate",
+            "new_horizoncore:phosphate_rock_dust",
+            "new_horizoncore:sodium_formate",
+            "new_horizoncore:silica_residue",
+            "new_horizoncore:arsenic_residue",
+            "new_horizoncore:inducer",
+            // 2026-12-28 三线新流体桶（KubeJS 流体注册，桶物品进本页；流体本体由 kubejs:fluid 注册）
+            "kubejs:industrial_coolant_bucket",
+            "kubejs:chloroplatinic_solution_bucket",
+            "kubejs:bismuth_free_platinum_solution_bucket",
+            "kubejs:refined_platinum_solution_bucket",
+            "kubejs:mother_liquor_bucket",
+            "kubejs:arsenic_chloride_bucket",
+            "kubejs:acidic_tail_gas_bucket",
+            "kubejs:spent_platinum_solution_bucket",
+            "kubejs:ir_rich_residue_bucket",
+            "kubejs:osmium_alkali_liquor_bucket",
+            "kubejs:high_activity_microbe_liquid_bucket",
+            "kubejs:suspect_microbe_liquid_bucket",
+            "kubejs:wild_microbe_liquid_bucket",
+            "kubejs:enriched_methanogen_bucket",
+            "kubejs:enriched_enzyme_bucket",
+            "kubejs:enriched_fiber_bucket",
+            "kubejs:contaminant_broth_bucket",
+            "kubejs:culture_medium_bucket",
+            "kubejs:seed_liquid_bucket",
+            "kubejs:spent_broth_bucket",
+            "kubejs:regen_medium_bucket",
+            "kubejs:biogas_slurry_bucket",
+            "kubejs:cip_waste_bucket",
+            "kubejs:plant_nutrient_bucket",
+            "kubejs:bio_methane_bucket",
+            "kubejs:inactivated_culture_liquid_bucket",
+            "kubejs:trace_element_solution_bucket",
+            "kubejs:meltwater_bucket",
+            "kubejs:acetic_acid_bucket",
+            "kubejs:carbon_dioxide_gas_bucket"
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MATERIALS =
@@ -175,6 +422,14 @@ public final class NHCreativeTabs {
             "new_horizoncore:steel_wire_cutter",
             "new_horizoncore:composite_alloy_wire_cutter",
             "new_horizoncore:titanium_wire_cutter",
+            // 电动扳手系列（2026-12-27）：单元头 / HV 单元 / 完整电动扳手（HV，等级 5）
+            "new_horizoncore:electric_wrench_head",
+            "new_horizoncore:electric_wrench_unit",
+            "new_horizoncore:electric_wrench",
+            // 电动剪线钳系列（2026-12-27）：单元头 / HV 单元 / 完整电动剪线钳（HV，等级 4）
+            "new_horizoncore:electric_wire_cutter_head",
+            "new_horizoncore:electric_wire_cutter_unit",
+            "new_horizoncore:electric_wire_cutter",
             // 电动钻头系列 ×6（2026-12-13）
             // 钻头头 ×2（基础复合 / 高级原色）
             "new_horizoncore:basic_drill_head",
@@ -194,7 +449,14 @@ public final class NHCreativeTabs {
             "new_horizoncore:advanced_chainsaw_power_unit",
             // 完整链锯 ×2（基础 / 高级）
             "new_horizoncore:basic_electric_chainsaw",
-            "new_horizoncore:advanced_electric_chainsaw"
+            "new_horizoncore:advanced_electric_chainsaw",
+            // 宇航服毒气过滤模块（金星活火山剧毒烟雾防护）
+            "new_horizoncore:venus_gas_filter",
+            // 火箭燃料加注器（2026-12-25 从 unbound:devices 页移植；displayItems 里展开空/满煤油/满氢氧三版）
+            "new_horizoncore:rocket_fuel_canister",
+            // 自动驾驶火箭电脑 LV / HV（手册「火箭电脑」模块，2026-12-25 从 unbound:flight 页移植）
+            "unbound:module_autopilot_computer",
+            "unbound:module_autopilot_computer_hv"
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TOOLS =
@@ -222,12 +484,91 @@ public final class NHCreativeTabs {
                                 ItemStack full = stack.copy();
                                 ElectricChainsawItem.setCharge(full, ElectricChainsawItem.getMaxCharge(full));
                                 output.accept(full);
+                            } else if (stack.getItem() instanceof ElectricWrenchItem) {
+                                ItemStack empty = stack.copy();
+                                ElectricWrenchItem.setCharge(empty, 0);
+                                output.accept(empty);
+                                ItemStack full = stack.copy();
+                                ElectricWrenchItem.setCharge(full, ElectricWrenchItem.getMaxCharge(full));
+                                output.accept(full);
+                            } else if (stack.getItem() instanceof me.moltea.newhorizon.item.ElectricWireCutterItem) {
+                                ItemStack empty = stack.copy();
+                                me.moltea.newhorizon.item.ElectricWireCutterItem.setCharge(empty, 0);
+                                output.accept(empty);
+                                ItemStack full = stack.copy();
+                                me.moltea.newhorizon.item.ElectricWireCutterItem.setCharge(full,
+                                        me.moltea.newhorizon.item.ElectricWireCutterItem.getMaxCharge(full));
+                                output.accept(full);
+                            } else if (stack.getItem() instanceof me.moltea.newhorizon.item.RocketFuelCanisterItem) {
+                                // 火箭燃料加注器（2026-12-25 从设备页移植）：空 / 满煤油(RP-1) / 满氢氧燃料三版方便取用
+                                output.accept(stack.copy());
+                                ItemStack canK = stack.copy();
+                                me.moltea.newhorizon.item.RocketFuelCanisterItem.setFuel(canK,
+                                        me.moltea.newhorizon.rocket.RocketFuel.KEROSENE,
+                                        me.moltea.newhorizon.rocket.RocketFuel.CANISTER_CAPACITY_MB);
+                                output.accept(canK);
+                                ItemStack canH = stack.copy();
+                                me.moltea.newhorizon.item.RocketFuelCanisterItem.setFuel(canH,
+                                        me.moltea.newhorizon.rocket.RocketFuel.HYDROLOX,
+                                        me.moltea.newhorizon.rocket.RocketFuel.CANISTER_CAPACITY_MB);
+                                output.accept(canH);
                             } else {
                                 output.accept(stack);
                             }
                         }
                     })
                     .build());
+
+    /**
+     * 「UNBOUND-新视野：航天」—— 质子号火箭部件 + 发射场配套方块独立成页（2026-12-16 用户要求）。
+     *
+     * <p>核心舱两个变体（{@code proton_cabin_mars / proton_cabin_venus}，本模组新命名注册）
+     * + 本模组注册的 12 个结构件 + 7 个发射场方块（台板 / 脐带板 / 支撑点 / 导流口 / 服务塔 / 航标灯 / 运输轨道）+ 1 个折臂 + 支撑塔；塔身第 2 层两格嵌入 HV 通用输入口（hv_fluid_port_in / hv_energy_port_in）。
+     * 用户要求：所有新方块都进本页。
+     */
+    private static final List<String> SPACE_ITEMS = List.of(
+            "new_horizoncore:pilot_manual",
+            "new_horizoncore:proton_cabin_mars",
+            "new_horizoncore:proton_cabin_venus",
+            "new_horizoncore:proton_engine_stage1",
+            "new_horizoncore:proton_engine_stage2",
+            "new_horizoncore:proton_engine_stage3",
+            "new_horizoncore:proton_fuel_tank",
+            "new_horizoncore:proton_oxidizer_tank",
+            "new_horizoncore:proton_interstage_truss",
+            "new_horizoncore:proton_stage2",
+            "new_horizoncore:proton_stage3",
+            "new_horizoncore:proton_separator",
+            "new_horizoncore:proton_fairing",
+            "new_horizoncore:proton_payload_mars",
+            "new_horizoncore:proton_payload_venus",
+            "new_horizoncore:proton_pad",
+            "new_horizoncore:proton_pad_umbilical",
+            "new_horizoncore:proton_pad_support",
+            "new_horizoncore:proton_flame_vent",
+            "new_horizoncore:proton_pad_arm",
+            "new_horizoncore:proton_support_tower"
+    );
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SPACE =
+            TABS.register("space", () -> CreativeModeTab.builder(CreativeModeTab.Row.TOP, 3)
+                    .title(Component.translatable("itemGroup.new_horizoncore.space"))
+                    .icon(NHCreativeTabs::spaceIcon)
+                    .displayItems((params, output) -> {
+                        for (String id : SPACE_ITEMS) {
+                            ItemStack stack = stackOf(id);
+                            if (!stack.isEmpty()) {
+                                output.accept(stack);
+                            }
+                        }
+                    })
+                    .build());
+
+    /** 页图标：质子号一级引擎；没注册就退到原版烟花火箭。 */
+    private static ItemStack spaceIcon() {
+        ItemStack stack = stackOf("new_horizoncore:proton_engine_stage1");
+        return stack.isEmpty() ? new ItemStack(Items.FIREWORK_ROCKET) : stack;
+    }
 
     /** 页图标：钛扳手（原版白），没注册就退到铜扳手，再退到铁锭。 */
     private static ItemStack toolIcon() {

@@ -117,14 +117,14 @@ public final class NHLvPorts {
             items.setSlotSize(ITEM_SLOTS);
             items.setSlotLimit(SLOT_LIMIT);
             items.setRecipeHandlerIO(io);
-            items.getCapabilityIO().setAllIO(io);
+            // 2026-12-21：接口对外输入/输出只走正面（图案面），推送也走正面。
+            NHIoLayout.frontOnly(items.getCapabilityIO(), io);
             items.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 // 2026-12-15：输出口主动外推（同 MV，修复「输出口不会自动输出」）。
                 ToggleAutoIO autoIO = items.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(items);
         });
@@ -138,24 +138,22 @@ public final class NHLvPorts {
             fluid.setTankSize(1);
             fluid.setCapacity(FLUID_CAPACITY);
             fluid.setRecipeHandlerIO(io);
-            fluid.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(fluid.getCapabilityIO(), io);
             fluid.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 ToggleAutoIO autoIO = fluid.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(fluid);
         });
     }
 
     /**
-     * 电源接口：0.5M FE 缓冲、4096/t。内部 autoIO 一律 OUT（主动推给相邻），
-     * 对外 capabilityIO 保持 io —— 语义同 {@link NHMvPorts#energyPort}（已核实字节码）。
+     * 电源接口：0.5M FE 缓冲、4096/t。主动推送固定方向（输入口背面推、输出口正面推），
+     * 对外 capabilityIO 只走正面 —— 语义同 {@link NHMvPorts#energyPort}（已核实字节码）。
      */
     private static MBDMachineDefinition energyPort(ResourceLocation id, IO io) {
-        final IO internal = IO.OUT;
         return machine(id, settings -> {
             ForgeEnergyCapabilityTraitDefinition energy = new ForgeEnergyCapabilityTraitDefinition();
             energy.setName("port_energy");
@@ -163,10 +161,13 @@ public final class NHLvPorts {
             energy.setMaxReceive(ENERGY_RATE);
             energy.setMaxExtract(ENERGY_RATE);
             energy.setRecipeHandlerIO(io);
-            energy.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(energy.getCapabilityIO(), io);
             energy.setGuiIO(IO.BOTH);
-            energy.getAutoIO().setEnable(true);
-            energy.getAutoIO().setAllIO(internal);
+            if (io == IO.IN) {
+                NHIoLayout.pushBack(energy.getAutoIO());
+            } else {
+                NHIoLayout.pushFront(energy.getAutoIO());
+            }
             settings.addTraitDefinition(energy);
         });
     }
@@ -180,13 +181,12 @@ public final class NHLvPorts {
             chem.setCapacity(CHEM_CAPACITY);
             chem.setAllowSameChemicals(false);
             chem.setRecipeHandlerIO(io);
-            chem.getCapabilityIO().setAllIO(io);
+            NHIoLayout.frontOnly(chem.getCapabilityIO(), io);
             chem.setGuiIO(IO.BOTH);
             if (io == IO.OUT) {
                 ToggleAutoIO autoIO = chem.getAutoIO();
-                autoIO.setAllIO(IO.OUT);
                 autoIO.setInterval(1);
-                autoIO.setEnable(true);
+                NHIoLayout.pushFront(autoIO);
             }
             settings.addTraitDefinition(chem);
         });

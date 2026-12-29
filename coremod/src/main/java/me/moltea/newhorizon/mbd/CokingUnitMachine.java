@@ -195,17 +195,29 @@ public final class CokingUnitMachine {
         // 2026-12-10 新增：煤焦油粘结剂入口（高密度焦煤配方需要流体输入）
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block energyIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvItemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_IN);
+        Block lvItemOut = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_OUT);
+        Block lvFluidOut = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_OUT);
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
         TraceabilityPredicate m = Predicates.blocks(base);
-        // 2026-12-15 用户定稿 · 模板规则：本机配方有物品进出、流体进出（煤焦油进 / 杂酚油+煤焦油出）、
-        // 电力输入 → 五类接口全部强制至少 1 个（各上限 1）。基座/框架/加热器/玻璃不可替换。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：五类接口（物品进/出、流体进/出、电源入）
+        // 只保留上限 1、不设下限、按需放置 —— 不同配方用到不同接口（纯炭化配方不用流体、
+        // 高密度焦煤要煤焦油入口），缺哪类只影响对应配方，不会卡成型。基座/框架/加热器/玻璃不可替换。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(itemIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(itemOut).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(fluidOut).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(fluidIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(energyIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0));
+                .or(Predicates.blocks(itemIn, lvItemIn, hvItemIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(itemOut, lvItemOut, hvItemOut).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(fluidOut, lvFluidOut, hvFluidOut).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(energyIn, lvEnergyIn, hvEnergyIn).setMaxGlobalLimited(1, 0)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate h = Predicates.blocks(heater);
         TraceabilityPredicate g = Predicates.blocks(glass);

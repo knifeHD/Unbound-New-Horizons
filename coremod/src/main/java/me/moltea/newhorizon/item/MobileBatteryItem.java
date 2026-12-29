@@ -167,6 +167,10 @@ public class MobileBatteryItem extends Item {
                 spent += chargeOne(target, give, true);
             } else if (target.getItem() instanceof ElectricChainsawItem) {
                 spent += chargeOne(target, give, false);
+            } else if (target.getItem() instanceof ElectricWrenchItem) {
+                spent += chargeOne(target, give, 2);
+            } else if (target.getItem() instanceof ElectricWireCutterItem) {
+                spent += chargeOne(target, give, 3);
             }
         }
 
@@ -175,19 +179,44 @@ public class MobileBatteryItem extends Item {
         }
     }
 
-    /** 给单件工具补 FE，返回实际转入量（充满即停，不会多扣电池）。 */
+    /** 给单件工具补 FE，返回实际转入量（充满即停，不会多扣电池）。kind: 0=钻 1=锯 2=电动扳手 3=电动剪线钳。 */
     private static int chargeOne(ItemStack tool, int maxGive, boolean drill) {
-        int stored = drill ? ElectricDrillItem.getFEStored(tool)
-                           : ElectricChainsawItem.getFEStored(tool);
-        int cap = drill ? ElectricDrillItem.getFECapacity(tool)
-                        : ElectricChainsawItem.getFECapacity(tool);
-        int room = cap - stored;
+        return chargeOne(tool, maxGive, drill ? 0 : 1);
+    }
+
+    private static int chargeOne(ItemStack tool, int maxGive, int kind) {
+        int stored;
+        int cap;
+        int given;
+        int room;
+        int want;
+        if (kind == 0) {
+            stored = ElectricDrillItem.getFEStored(tool);
+            cap = ElectricDrillItem.getFECapacity(tool);
+        } else if (kind == 1) {
+            stored = ElectricChainsawItem.getFEStored(tool);
+            cap = ElectricChainsawItem.getFECapacity(tool);
+        } else if (kind == 2) {
+            stored = ElectricWrenchItem.getFEStored(tool);
+            cap = ElectricWrenchItem.getFECapacity(tool);
+        } else {
+            stored = ElectricWireCutterItem.getFEStored(tool);
+            cap = ElectricWireCutterItem.getFECapacity(tool);
+        }
+        room = cap - stored;
         if (room <= 0) {
             return 0;
         }
-        int want = Math.min(maxGive, room);
-        int given = drill ? ElectricDrillItem.receiveFE(tool, want, false)
-                          : ElectricChainsawItem.receiveFE(tool, want, false);
+        want = Math.min(maxGive, room);
+        if (kind == 0) {
+            given = ElectricDrillItem.receiveFE(tool, want, false);
+        } else if (kind == 1) {
+            given = ElectricChainsawItem.receiveFE(tool, want, false);
+        } else if (kind == 2) {
+            given = ElectricWrenchItem.receiveFE(tool, want, false);
+        } else {
+            given = ElectricWireCutterItem.receiveFE(tool, want, false);
+        }
         return Math.max(0, given);
     }
 

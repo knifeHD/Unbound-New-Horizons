@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_assembler"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_assembler"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_assembler"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_assembler"
+    }
+  }
+}

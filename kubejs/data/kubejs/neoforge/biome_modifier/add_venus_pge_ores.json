@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:venus_biomes",
+  "features": [
+    "kubejs:venus_sperrylite_ore",
+    "kubejs:venus_sperrylite_ore_assoc",
+    "kubejs:venus_sperrylite_ore_indicator",
+    "kubejs:venus_osmiridium_ore",
+    "kubejs:venus_osmiridium_ore_assoc",
+    "kubejs:venus_osmiridium_ore_indicator"
+  ],
+  "step": "underground_ores"
+}

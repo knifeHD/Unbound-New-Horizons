@@ -50,6 +50,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * <b>LV 与 MV 通用</b>， {@code Predicates.blocks(LV, MV)} 两种都认；本机不另注册端口。
  * 其中<b>电源进 / 流体进 / 流体出各强制至少 1 个</b>（用户明确要求固定必须有）；
  * 物品进出、化学品进出保留支持但不强制（现有十几条 MEK 灌注配方靠化学品口运行）。
+ *
+ * <p><b>2026-12-20 修复玩家反馈「LV 接口怎么搭都不成型」</b>：12-15 的模板规则把
+ * 物品进出/化学品进出也改成了 min 1，等于强制玩家一个 3×3×3 里必须摆齐 7 类接口
+ * （物品进/出、流体进/出、化学品进/出、电源进），少任何一类就永远不成型；而物品/化学品
+ * 接口在许多配方里根本用不上。现改为<b>所有接口均不设下限</b>（只限上限：电源 4 个、
+ * 其余每种 2 个），机壳 + 主控摆对即成型，缺哪种接口只影响对应配方能否运行；
+ * LV / MV 两套接口任一都认（{@code Predicates.blocks(LV, MV)}）。
  */
 @EventBusSubscriber(modid = NewHorizonCore.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class ChemicalReactorMachine {
@@ -76,7 +83,7 @@ public final class ChemicalReactorMachine {
             "HHH|HHH|HHH",
             // L1 中层：外圈通配，中央 1 格空腔
             "HHH|H.H|HHH",
-            // L2 顶盖：后墙中排中央 = 主控，其余通配
+            // L2 顶盖：顶盖前缘（正面一侧）中央 = 主控，其余通配
             "HHH|HHH|HCH",
     };
 
@@ -96,7 +103,7 @@ public final class ChemicalReactorMachine {
     public static void onRecipeTypeRegistry(MBDRegistryEvent.MBDRecipeType event) {
         // 机器界面 / JEI 模板按用户要求「全部机器做完再统一做」，这里只登记配方类型。
         event.register(new MBDRecipeType(RECIPE_TYPE_ID)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(3, 1, 3, 1, 2, 1))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(3, 2, 3, 3, 3, 2))));
     }
 
     private static MultiblockMachineDefinition controllerDefinition() {
@@ -162,34 +169,44 @@ public final class ChemicalReactorMachine {
         Block lvChemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.CHEM_IN);
         Block lvChemOut = BuiltInRegistries.BLOCK.get(NHLvPorts.CHEM_OUT);
         Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        // 2026-12-26：HV 通用接口兼容（LV/MV/HV 三套通用口都认）
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
+        Block hvChemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.CHEM_IN);
+        Block hvChemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.CHEM_OUT);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
 
         // 机壳（进 common，无数量上限）
         TraceabilityPredicate x = Predicates.blocks(casing);
         // 每种接口 LV+MV 都认；带全局数量上限，与机壳 or 合并 → 任意一格可换接口。
-        // 硬性下限（2026-12-15 用户定稿 · 模板规则）：配方里出现过的输入/输出类别
-        // 结构就必须有对应接口 —— 本机配方有物品进出、流体进出、化学品进出、电力输入，
-        // 所以这七类口全部至少 1 个（化学品口不漏）。
-        TraceabilityPredicate ii = Predicates.blocks(itemIn, lvItemIn)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate io = Predicates.blocks(itemOut, lvItemOut)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate fi = Predicates.blocks(fluidIn, lvFluidIn)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate fo = Predicates.blocks(fluidOut, lvFluidOut)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate ci = Predicates.blocks(chemIn, lvChemIn)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate co = Predicates.blocks(chemOut, lvChemOut)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate ei = Predicates.blocks(energyIn, lvEnergyIn)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
+        // 2026-12-20 修正（玩家反馈 LV 接口怎么搭都不成型）：
+        //   所有接口都不设下限（minCount=-1），只保留每种接口的数量上限：
+        //   电源输入最多 4 个（按工具提示），其余每种最多 2 个。
+        //   机壳 + 主控摆对即可成型；缺哪类接口只会导致需要它的配方跑不了，不会卡成型。
+        //   这样 LV 玩家按自己手头有的接口随便摆（哪怕只放电源/只放流体）都能成型。
+        TraceabilityPredicate ii = Predicates.blocks(itemIn, lvItemIn, hvItemIn)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate io = Predicates.blocks(itemOut, lvItemOut, hvItemOut)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate fi = Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate fo = Predicates.blocks(fluidOut, lvFluidOut, hvFluidOut)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate ci = Predicates.blocks(chemIn, lvChemIn, hvChemIn)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate co = Predicates.blocks(chemOut, lvChemOut, hvChemOut)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate ei = Predicates.blocks(energyIn, lvEnergyIn, hvEnergyIn)
+                .setMaxGlobalLimited(4, 1);
 
         // H = 机壳 或 任意接口（格雷式自由摆放：除主控外任何位置都能换接口）
         TraceabilityPredicate h = x
                 .or(ii).or(io)
                 .or(fi).or(fo)
                 .or(ci).or(co)
-                .or(ei);
+                .or(ei).or(NHParallelChamber.predicate());
 
         FactoryBlockPattern factory = FactoryBlockPattern.start(
                 RelativeDirection.LEFT, RelativeDirection.FRONT, RelativeDirection.UP);

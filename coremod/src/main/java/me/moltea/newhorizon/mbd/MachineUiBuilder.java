@@ -179,6 +179,11 @@ public final class MachineUiBuilder {
         return laserCutterLayout("block.new_horizoncore.basic_laser_cutter");
     }
 
+    /** 精英高端激光切割机：与高级激光切割器同一套布局，仅标题换成精英款（2026-12-26）。 */
+    public static UITemplate eliteHighLaserCutter() {
+        return laserCutterLayout("block.unbound.elite_high_laser_cutter");
+    }
+
     private static UITemplate laserCutterLayout(String titleKey) {
         UIElement root = frame(titleKey);
         UiBind.verticalBar(root, ENERGY_BAR, 8.0F, 20.0F, UiBind.FILL_ENERGY);
@@ -205,6 +210,11 @@ public final class MachineUiBuilder {
         return latheLayout("block.new_horizoncore.basic_lathe");
     }
 
+    /** 精英高端车床：与高级车床同一套布局，仅标题换成精英款。 */
+    public static UITemplate eliteHighLathe() {
+        return latheLayout("block.unbound.elite_high_lathe");
+    }
+
     private static UITemplate latheLayout(String titleKey) {
         UIElement root = frame(titleKey);
         UiBind.verticalBar(root, ENERGY_BAR, 8.0F, 20.0F, UiBind.FILL_ENERGY);
@@ -218,7 +228,7 @@ public final class MachineUiBuilder {
         return finish(root);
     }
 
-    /** 高级冲压机：能量口 | 物品进×2 | 模具槽（独立，带标注）| 箭头 | 物品出×2。 */
+    /** 高级冲压机：能量口 | 物品进×4（2×2）| 模具槽（独立，带标注）| 箭头 | 物品出×3。 */
     public static UITemplate advancedPress() {
         return pressLayout("block.new_horizoncore.advanced_press");
     }
@@ -228,27 +238,37 @@ public final class MachineUiBuilder {
         return pressLayout("block.new_horizoncore.basic_press");
     }
 
+    /** 精英高端冲压机：与高级冲压机同一套布局，仅标题换成精英款。 */
+    public static UITemplate eliteHighPress() {
+        return pressLayout("block.unbound.elite_high_press");
+    }
+
     private static UITemplate pressLayout(String titleKey) {
         UIElement root = frame(titleKey);
         UiBind.verticalBar(root, ENERGY_BAR, 8.0F, 20.0F, UiBind.FILL_ENERGY);
-        root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + 0, 26.0F, 20.0F));
-        root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + 1, 26.0F, 42.0F));
-        root.addChild(UiBind.itemSlot(MOLD_PREFIX + 0, 68.0F, 30.0F));
+        // 物品进 ×4（2×2；2026-12-21：冲压池有 4 种物品输入的配方，原 2 格对不上 trait/配方）
+        for (int i = 0; i < 4; i++) {
+            root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + i,
+                    26.0F + (i % 2) * 20.0F, 20.0F + (i / 2) * 20.0F));
+        }
+        root.addChild(UiBind.itemSlot(MOLD_PREFIX + 0, 72.0F, 20.0F));
         com.lowdragmc.lowdraglib2.gui.ui.elements.Label moldLabel =
                 UiBind.label("gui.new_horizoncore.slot.mold", 0xFF707070, Horizontal.CENTER);
-        UiBind.absolute(moldLabel, 60.0F, 51.0F, 34.0F, 9.0F);
+        UiBind.absolute(moldLabel, 64.0F, 41.0F, 34.0F, 9.0F);
         root.addChild(moldLabel);
-        root.addChild(arrowBar(PROGRESS_BAR, 92.0F, 34.0F));
+        root.addChild(arrowBar(PROGRESS_BAR, 92.0F, 36.0F));
+        // 物品出 ×3（trait 有 3 格，原模板只画了 2 格）
         root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 0, 120.0F, 20.0F));
         root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 1, 120.0F, 42.0F));
-        row(root, ROW_ENERGY, 78.0F);
-        row(root, ROW_PROGRESS, 88.0F);
+        root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 2, 120.0F, 64.0F));
+        row(root, ROW_ENERGY, 86.0F);
+        row(root, ROW_PROGRESS, 96.0F);
         return finish(root);
     }
 
     // ═══════════════ 电弧炉（2026-12-11）═══════════════
 
-    /** 基础电弧炉：6 物品栏（进3 + 出3）+ 3 流体格。 */
+    /** 基础电弧炉：9 物品栏（进6 + 出3）+ 3 流体格。 */
     public static UITemplate basicArcFurnace() {
         return arcFurnaceLayout("block.new_horizoncore.basic_arc_furnace");
     }
@@ -258,24 +278,30 @@ public final class MachineUiBuilder {
         return arcFurnaceLayout("block.new_horizoncore.advanced_arc_furnace");
     }
 
+    /** 精英高端电弧炉：与高级电弧炉同一套布局，仅标题换成精英款（2026-12-26）。 */
+    public static UITemplate eliteHighArcFurnace() {
+        return arcFurnaceLayout("block.unbound.elite_high_arc_furnace");
+    }
+
     private static UITemplate arcFurnaceLayout(String titleKey) {
         UIElement root = frame(titleKey);
         UiBind.verticalBar(root, ENERGY_BAR, 8.0F, 20.0F, UiBind.FILL_ENERGY);
-        // 物品进 ×3（上排）
-        root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + 0, 26.0F, 20.0F));
-        root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + 1, 46.0F, 20.0F));
-        root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + 2, 66.0F, 20.0F));
-        // 流体格 ×3（中排）
-        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 0, 26.0F, 42.0F, 18.0F, 18.0F));
-        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 1, 46.0F, 42.0F, 18.0F, 18.0F));
-        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 2, 66.0F, 42.0F, 18.0F, 18.0F));
+        // 物品进 ×6（两行三列；2026-12-21：3 槽放不下 4 种输入的电弧池配方如耐热合金锭）
+        for (int i = 0; i < 6; i++) {
+            root.addChild(UiBind.itemSlot(ITEM_IN_PREFIX + i,
+                    26.0F + (i % 3) * 20.0F, 20.0F + (i / 3) * 20.0F));
+        }
+        // 流体格 ×3（下排）
+        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 0, 26.0F, 62.0F, 18.0F, 18.0F));
+        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 1, 46.0F, 62.0F, 18.0F, 18.0F));
+        root.addChild(UiBind.fluidSlot(FLUID_IN_PREFIX + 2, 66.0F, 62.0F, 18.0F, 18.0F));
         root.addChild(arrowBar(PROGRESS_BAR, 92.0F, 34.0F));
         // 物品出 ×3（右列纵排）
         root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 0, 120.0F, 20.0F));
         root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 1, 120.0F, 42.0F));
         root.addChild(UiBind.itemSlot(ITEM_OUT_PREFIX + 2, 120.0F, 64.0F));
-        row(root, ROW_ENERGY, 78.0F);
-        row(root, ROW_PROGRESS, 88.0F);
+        row(root, ROW_ENERGY, 86.0F);
+        row(root, ROW_PROGRESS, 96.0F);
         return finish(root);
     }
 
@@ -367,7 +393,16 @@ public final class MachineUiBuilder {
     }
 
     public static UITemplate advancedFluidSolidifier() {
-        UIElement root = frame("block.new_horizoncore.advanced_fluid_solidifier");
+        return fluidSolidifierLayout("block.new_horizoncore.advanced_fluid_solidifier");
+    }
+
+    /** 精英高端流体固化机：与高级流体固化机同一套布局，仅标题换成精英款。 */
+    public static UITemplate eliteHighFluidSolidifier() {
+        return fluidSolidifierLayout("block.unbound.elite_high_fluid_solidifier");
+    }
+
+    private static UITemplate fluidSolidifierLayout(String titleKey) {
+        UIElement root = frame(titleKey);
         UiBind.verticalBar(root, ENERGY_BAR, 8.0F, 20.0F, UiBind.FILL_ENERGY);
         // 模具槽（GUI 专用，配方 chance=0 不消耗）
         root.addChild(UiBind.itemSlot(MOLD_PREFIX + 0, 26.0F, 20.0F));
@@ -450,11 +485,14 @@ public final class MachineUiBuilder {
         row(root, ROW_STATUS, 26.0F, 22.0F);
         row(root, ROW_ENERGY, 26.0F, 34.0F);
         row(root, ROW_PROGRESS, 26.0F, 46.0F);
-        // 提示行：独占一行放在能量条右侧下方，缩短显示宽度避免溢出
+        // 提示行：独占能量条右侧整块区域；长等待原因（电路 0 / 缺料清单）自动换行，
+        // 不再横向溢出面板（2026-12-27 实机截图：红字冲出右边界）
         com.lowdragmc.lowdraglib2.gui.ui.elements.Label hint =
                 UiBind.label(hintKey, 0xFF404040, Horizontal.LEFT);
         hint.setId(ROW_HINT);
-        UiBind.absolute(hint, 26.0F, 60.0F, 142.0F, 9.0F);
+        hint.textStyle(style -> style.textWrap(com.lowdragmc.lowdraglib2.gui.ui.data.TextWrap.WRAP)
+                .lineSpacing(1.0F));
+        UiBind.absolute(hint, 26.0F, 60.0F, 142.0F, 54.0F);
         root.addChild(hint);
         return finish(root);
     }

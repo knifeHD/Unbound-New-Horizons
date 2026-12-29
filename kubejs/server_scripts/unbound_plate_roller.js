@@ -381,9 +381,9 @@ ServerEvents.recipes(event => {
 			'nickel', 'silver', 'aluminum', 'cobalt',
 			// 2026-12-11：锰退出坯体体系，锰粉只能进 S3 锰线
 			'tungsten', 'vanadium', 'yttrium', 'tellurium',
-			// 2026-12-06：钛坯体保留，原料锁 c:dusts/titanium = LTX 纯净钛粉（unbound:titanium_dust）
-			//   不得吃 c:dusts/ilmenite（钛铁矿粉，走金红石产线）
-			'titanium',
+			// 2026-12-25 用户定稿：删除纯净钛坯体的全部 3 个冲压机配方
+			//   （IE 金属冲压机 + 基础冲压机 basic_pressing + 高级冲压机 advanced_pressing）；
+			//   纯净钛坯体不再由任何冲压机产出，钛粉改走 LTX 电解离心机 → 钛铁矿粉。
 			// 2026-12-10：铌退出坯体体系（startup 侧已不再注册 purified_billet_niobium），
 			//   此处若仍列 'niobium' 会生成指向不存在物品的配方 → KubeJS 报错，务必保持同步
 			'osmium']
@@ -593,16 +593,19 @@ ServerEvents.recipes(event => {
 			nHammer++
 		})
 
-		//    unbound 锭板：同样 3锭+锤→1板（原工作台 3铜→3板 已删）
+		//    unbound 铜板 copper_sheet：2026-12-20 去重
+		//      原「3 铜锭+锤→1 copper_sheet」与上面 HAMMER_METALS 的
+		//      「3 铜锭+锤→1 IE 铜板（plate_copper）」同料双产出，工作台只能命中一条。
+		//      → 锤压统一产出 IE 铜板；unbound 铜板改为与 IE 铜板 1:1 双向兑换
+		//        （机器路线不变：冲压机/辊压机 2 铜锭→3 copper_sheet）。
 		//    hull_plate（蒙皮板）：2026-11-28 用户定稿不给锤压 —— 唯一来源 = MMCR 基础冲压机
-		var UB_INGOT_PLATES = [
-			['copper_sheet', [['#c:ingots/copper', 3]], 1]
-		]
-		UB_INGOT_PLATES.forEach(function (p) {
-			event.remove({ id: 'unbound:' + p[0] })
-			addHammer('unbound:' + p[0], p[1], p[2])
-			nHammer++
-		})
+		event.remove({ id: 'unbound:copper_sheet' })
+		event.remove({ type: 'minecraft:crafting_shaped', output: 'unbound:copper_sheet' })
+		event.remove({ type: 'minecraft:crafting_shapeless', output: 'unbound:copper_sheet' })
+		event.shapeless('unbound:copper_sheet', ['immersiveengineering:plate_copper'])
+			.id('unbound:plate_convert/copper_sheet_from_ie')
+		event.shapeless('immersiveengineering:plate_copper', ['unbound:copper_sheet'])
+			.id('unbound:plate_convert/ie_plate_copper_from_copper_sheet')
 
 		//    unbound 复合板：只把原工作台配方改成「必须带锤」，材料与产出不变
 		//    （这些板不是锭压板，冲压机无对应模具，机器路线走辊压机）
@@ -625,7 +628,7 @@ ServerEvents.recipes(event => {
 			addHammer('unbound:' + p[0], p[1], p[2])
 			nHammer++
 		})
-		console.info('[辊压机×IE] 工作台锤压配方统一完成：' + nHammer + ' 种板（IE金属板×11 + unbound锭板×2 = 3锭+锤→1板；unbound复合板×12 = 原配方+锤→原产出）')
+		console.info('[辊压机×IE] 工作台锤压配方统一完成：' + nHammer + ' 种板（IE金属板×11 = 3锭+锤→1板；unbound复合板×12 = 原配方+锤→原产出；unbound铜板 = IE铜板1:1兑换）')
 
 		// d) 自检：旧配方是否真的删干净（旧 IE 锤压 id 以 _hammering 结尾；冲压机应只剩重注册的 24 条）
 		try {

@@ -23,9 +23,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
 @EventBusSubscriber(modid = NewHorizonCore.MODID)
 public final class ElectronBeamEvents {
 
-    /** 与 SolarArrayMachine.MOON 同值：unbound:moon。 */
+    /** 与 SolarArrayMachine.MOON 同值：unbound:moon；2026-12-28 用户口径：产线月球机器加入火星维度门。 */
     public static final ResourceLocation MOON =
             ResourceLocation.fromNamespaceAndPath("unbound", "moon");
+    /** 2026-12-28：产线落火星，电子束炉放行火星。 */
+    public static final ResourceLocation MARS =
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars");
     /** GUI 提示行要显示的拒绝文案翻译键（中英在各自 lang 文件里）。 */
     public static final String DENY_HINT_KEY =
             "gui.new_horizoncore.electron_beam_melter.deny_hint";
@@ -40,8 +43,15 @@ public final class ElectronBeamEvents {
 
     /** 本机当前是否处于允许运行的维度（两端都能本地求值，供 GUI 绑定用）。 */
     public static boolean isAllowed(MBDMachine machine) {
-        Level level = machine.getLevel();
-        return level != null && MOON.equals(level.dimension().location());
+        return machine != null && isAllowed(machine.getLevel());
+    }
+
+    private static boolean isAllowed(Level level) {
+        if (level == null) {
+            return false;
+        }
+        ResourceLocation dim = level.dimension().location();
+        return MOON.equals(dim) || MARS.equals(dim);
     }
 
     /** GUI 提示行文案：月球显示原 hint，非月球显示红色拒绝语。 */
@@ -65,8 +75,8 @@ public final class ElectronBeamEvents {
         if (level == null || level.isClientSide) {
             return;
         }
-        if (MOON.equals(level.dimension().location())) {
-            return; // 月球：放行全部配方
+        if (isAllowed(level)) {
+            return; // 月球或火星：放行全部配方
         }
         // 非月球：取消配方 → 机器不启动（真空/低重力硬门槛）
         event.setCanceled(true);

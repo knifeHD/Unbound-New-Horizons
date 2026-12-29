@@ -1,0 +1,25 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "kubejs:ie_bauxite",
+    "kubejs:ie_bauxite_assoc",
+    "kubejs:ie_bauxite_indicator",
+    "kubejs:ie_lead",
+    "kubejs:ie_lead_assoc",
+    "kubejs:ie_lead_indicator",
+    "kubejs:ie_silver",
+    "kubejs:ie_silver_assoc",
+    "kubejs:ie_silver_indicator",
+    "kubejs:ie_nickel",
+    "kubejs:ie_nickel_assoc",
+    "kubejs:ie_nickel_indicator",
+    "kubejs:ie_deep_nickel",
+    "kubejs:ie_deep_nickel_assoc",
+    "kubejs:ie_deep_nickel_indicator",
+    "kubejs:ie_uranium",
+    "kubejs:ie_uranium_assoc",
+    "kubejs:ie_uranium_indicator"
+  ],
+  "step": "underground_ores"
+}

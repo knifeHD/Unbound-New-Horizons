@@ -1,0 +1,27 @@
+{
+  "type": "unbound:slice",
+  "axis": "y",
+  "coordinate": 0,
+  "input": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "unbound:gradient",
+      "axis": "z",
+      "tiling": "mirrored_repeat",
+      "from_coordinate": 0,
+      "to_coordinate": 6000,
+      "from_value": 1.0,
+      "to_value": -1.0
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": {
+        "type": "minecraft:noise",
+        "noise": "unbound:mars/polar",
+        "xz_scale": 0.45,
+        "y_scale": 0.0
+      },
+      "argument2": 0.12
+    }
+  }
+}

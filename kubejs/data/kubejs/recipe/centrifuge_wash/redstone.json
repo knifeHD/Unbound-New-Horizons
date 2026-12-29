@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/redstone",
+  "products": [
+    {
+      "item": "minecraft:redstone",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_redstone"
+  },
+  "processing_steps": 40
+}

@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/niobium",
+  "products": [
+    {
+      "item": "kubejs:dust_niobium",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_niobium"
+  },
+  "processing_steps": 40
+}

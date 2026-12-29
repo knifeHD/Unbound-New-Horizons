@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/tin",
+  "products": [
+    {
+      "item": "mekanism:dust_tin",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_tin"
+  },
+  "processing_steps": 40
+}

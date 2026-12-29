@@ -64,7 +64,8 @@ final class DockPortTraits {
             setSlotSize(0); // 接口自身没有暂存
             setRecipeHandlerIO(IO.NONE);
             setGuiIO(IO.NONE);
-            getCapabilityIO().setAllIO(side == Side.IN ? IO.IN : IO.OUT);
+            // 2026-12-21：接口对外输入/输出只走正面（图案面）。
+            NHIoLayout.frontOnly(getCapabilityIO(), side == Side.IN ? IO.IN : IO.OUT);
         }
 
         @Override
@@ -81,6 +82,13 @@ final class DockPortTraits {
         @Override
         public IItemHandler getCapContent(IO capabilityIO) {
             final ItemDefinition definition = (ItemDefinition) getDefinition();
+            // 2026-12-21：尊重按面 CapabilityIO——NONE 面不给 handler，
+            // 输入口只在可进的面给、输出口只在可出的面给（配合 NHIoLayout.frontOnly）。
+            if (capabilityIO == IO.NONE
+                    || (definition.side == Side.IN && !capabilityIO.support(IO.IN))
+                    || (definition.side == Side.OUT && !capabilityIO.support(IO.OUT))) {
+                return null;
+            }
             return definition.side == Side.IN
                     ? DockPortPool.warehouseItems(getMachine())
                     : DockPortPool.unloadItems(getMachine());
@@ -104,7 +112,7 @@ final class DockPortTraits {
             setCapacity(0);
             setRecipeHandlerIO(IO.NONE);
             setGuiIO(IO.NONE);
-            getCapabilityIO().setAllIO(side == Side.IN ? IO.IN : IO.OUT);
+            NHIoLayout.frontOnly(getCapabilityIO(), side == Side.IN ? IO.IN : IO.OUT);
         }
 
         @Override
@@ -121,6 +129,11 @@ final class DockPortTraits {
         @Override
         public IFluidHandler getCapContent(IO capabilityIO) {
             final FluidDefinition definition = (FluidDefinition) getDefinition();
+            if (capabilityIO == IO.NONE
+                    || (definition.side == Side.IN && !capabilityIO.support(IO.IN))
+                    || (definition.side == Side.OUT && !capabilityIO.support(IO.OUT))) {
+                return null;
+            }
             return definition.side == Side.IN
                     ? DockPortPool.warehouseFluids(getMachine())
                     : DockPortPool.unloadFluids(getMachine());
@@ -139,7 +152,7 @@ final class DockPortTraits {
             setCapacity(0L);
             setRecipeHandlerIO(IO.NONE);
             setGuiIO(IO.NONE);
-            getCapabilityIO().setAllIO(side == Side.IN ? IO.IN : IO.OUT);
+            NHIoLayout.frontOnly(getCapabilityIO(), side == Side.IN ? IO.IN : IO.OUT);
         }
 
         @Override
@@ -156,6 +169,11 @@ final class DockPortTraits {
         @Override
         public IChemicalHandler getCapContent(IO capabilityIO) {
             final ChemDefinition definition = (ChemDefinition) getDefinition();
+            if (capabilityIO == IO.NONE
+                    || (definition.side == Side.IN && !capabilityIO.support(IO.IN))
+                    || (definition.side == Side.OUT && !capabilityIO.support(IO.OUT))) {
+                return null;
+            }
             return definition.side == Side.IN
                     ? DockPortPool.warehouseChems(getMachine())
                     : DockPortPool.unloadChems(getMachine());

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "unbound:block/fluid_solidifier"
+    },
+    "facing=west": {
+      "model": "unbound:block/fluid_solidifier",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "unbound:block/fluid_solidifier",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "unbound:block/fluid_solidifier",
+      "y": 270
+    }
+  }
+}

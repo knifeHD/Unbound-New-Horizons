@@ -1,0 +1,14 @@
+{
+  "type": "unbound:slice",
+  "axis": "y",
+  "coordinate": 0,
+  "input": {
+    "type": "minecraft:abs",
+    "argument": {
+      "type": "minecraft:noise",
+      "noise": "unbound:mars/canyons",
+      "xz_scale": 0.36,
+      "y_scale": 0.0
+    }
+  }
+}

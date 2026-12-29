@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/parallel_chamber_4x_side",
+    "north": "new_horizoncore:block/parallel_chamber_4x_front_active",
+    "south": "new_horizoncore:block/parallel_chamber_4x_back",
+    "east": "new_horizoncore:block/parallel_chamber_4x_side",
+    "west": "new_horizoncore:block/parallel_chamber_4x_side",
+    "up": "new_horizoncore:block/parallel_chamber_4x_top",
+    "down": "new_horizoncore:block/parallel_chamber_4x_bottom"
+  }
+}

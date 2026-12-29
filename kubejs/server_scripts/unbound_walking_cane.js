@@ -78,4 +78,33 @@ ServerEvents.recipes(event => {
 	}).id('unbound:advanced_assembling/ender_cane')
 
 	console.info('[Unbound/步行手杖] 末影步行手杖：工作台配方删除，改高级装配机 钻石手杖+末影之眼+黑曜石+强化合金×1（200t/320FE/t）')
+
+	// ------------------------------------------------------------
+	// 下界合金步行手杖（walking_cane:netherite_cane）—— 2026-12-27 用户定稿
+	//   原锻造台配方（下界合金升级模板 + 钻石手杖 + 下界合金锭）→ 整条删除
+	//   改精英高端装配机 unbound:elite_assembling：
+	//     末影步行手杖 ×1 + 下界合金升级模板 ×1 + 下界合金锭 ×1 → ×1
+	//   工时/功率按精英高端标准（高级款 ×0.6 时长 / ×4 功率）：120t / 1280 FE/t
+	// ------------------------------------------------------------
+	event.remove({ id: 'walking_cane:netherite_cane_smithing' })
+	event.remove({ type: 'minecraft:smithing_transform', output: 'walking_cane:netherite_cane' })
+
+	event.custom({
+		type: 'unbound:elite_assembling',
+		priority: 0,
+		duration: 120,
+		inputs: {
+			item: [
+				{ content: { item: 'walking_cane:ender_cane', count: 1 } },                       // 末影步行手杖 ×1
+				{ content: { item: 'minecraft:netherite_upgrade_smithing_template', count: 1 } }, // 下界合金升级模板 ×1
+				{ content: { item: 'minecraft:netherite_ingot', count: 1 } }                      // 下界合金锭 ×1
+			],
+			forge_energy: [{ content: 1280, perTick: true }]
+		},
+		outputs: {
+			item: [{ content: { item: 'walking_cane:netherite_cane', count: 1 } }]
+		}
+	}).id('unbound:elite_assembling/netherite_cane')
+
+	console.info('[Unbound/步行手杖] 下界合金手杖：锻造台配方删除，改精英高端装配机 末影手杖+下界合金模板+下界合金锭（120t/1280FE/t）')
 })

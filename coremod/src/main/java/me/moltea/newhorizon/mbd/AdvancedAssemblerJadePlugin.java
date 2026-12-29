@@ -105,7 +105,12 @@ public final class AdvancedAssemblerJadePlugin implements IWailaPlugin {
         if (!(machine instanceof MBDMachine mbd)) {
             return null;
         }
-        return AdvancedAssemblerMachine.ID.equals(mbd.getDefinition().id()) ? mbd : null;
+        // 2026-12-26：精英高端装配机共用同一 Jade 插件（同款能量/流体/化学品罐与语言键）
+        var defId = mbd.getDefinition().id();
+        if (AdvancedAssemblerMachine.ID.equals(defId) || EliteAssemblerMachine.ID.equals(defId)) {
+            return mbd;
+        }
+        return null;
     }
 
     /**

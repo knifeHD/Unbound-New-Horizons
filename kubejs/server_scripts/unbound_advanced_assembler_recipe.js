@@ -7,12 +7,12 @@
 //     2 高级传送带         kubejs:advanced_conveyor_belt
 //     2 高级机械臂         kubejs:advanced_mechanical_arm
 //     2 钛板               kubejs:titanium_plate
-//     1 高级传感器         kubejs:advanced_sensor
+//     1 超高压线圈         kubejs:uhv_coil（2026-12-17：原高级传感器替换）
 //
 //   摆法沿用包内机器控制器惯例：
 //     顶行 = 钛板 + 外壳（盖）+ 钛板
 //     中行 = 机械臂 + 电路芯片（心）+ 机械臂
-//     底行 = 传送带 + 传感器 + 传送带（底座）
+//     底行 = 传送带 + 超高压线圈 + 传送带（底座）
 //   上下、左右均对称。
 //
 //   ⚠ 该机器是 jar 侧 Java 原生方块（MBD2），jar 内没有自带工作台配方，
@@ -33,8 +33,8 @@ ServerEvents.recipes(event => {
 		M: 'kubejs:advanced_mechanical_arm',  // 高级机械臂 ×2（中行两侧）
 		C: '#c:circuits/mv',                  // 高级电路芯片（LTX）×1（正中心）
 		B: 'kubejs:advanced_conveyor_belt',   // 高级传送带 ×2（底行两侧）
-		S: 'kubejs:advanced_sensor'           // 高级传感器 ×1（底部核心）
+		S: 'kubejs:uhv_coil'                  // 超高压线圈 ×1（底部核心，2026-12-17 替换高级传感器）
 	}).id('unbound:machine/advanced_assembler')
 
-	console.info('[高级装配机] 本体配方已注册：1 高级外壳 + 1 LTX 高级电路芯片 + 2 高级传送带 + 2 高级机械臂 + 2 钛板 + 1 高级传感器')
+	console.info('[高级装配机] 本体配方已注册：1 高级外壳 + 1 LTX 高级电路芯片 + 2 高级传送带 + 2 高级机械臂 + 2 钛板 + 1 超高压线圈')
 })

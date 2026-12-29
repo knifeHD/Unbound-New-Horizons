@@ -60,7 +60,8 @@ MMCREvents.startup(event => {
 		.controllerBaseTexture('unboundmm:block/void_miner_casing')
 		.controllerFrontTexture('unboundmm:block/void_miner_front')
 		.controllerActiveOverlayTexture('unboundmm:block/void_miner_active')
-		.allowModifiers()
+		// MMCR 0.2.9：allowModifiers() 已移除；本结构未挂 modifier，显式放行 overclock 以保留扩展位
+		.allowModifier('unboundmm:overclock')
 		// ===== 维度门控：配方启动前检查所在维度 / 生物群系 =====
 		.recipeBehavior(b => b.beforeStart(ctx => {
 			const rule = VM_RULES[String(ctx.recipeId())]

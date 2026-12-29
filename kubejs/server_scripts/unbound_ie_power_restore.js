@@ -3,7 +3,8 @@
 //   2026-11-24 用户定稿：
 //     ① 电网：只走 EIO 能量导管（问题1 选 A）→ IE 接线器/变压器/刀闸保持退役，
 //        本文件不恢复任何电网挂点（要恢复请改 unbound_ie_power_ban.js）
-//     ② 储能：IE 三档蓄电池恢复配方，但换成现有材料，且容量必须压过 EIO 电容库
+//     ② 储能：2026-12-18 用户要求删除 IE 中压(MV)/高压(HV)蓄电池配方；仅低压(LV)保留。
+//        本文件原为三档恢复的最终态，现撤销 MV/HV 恢复并显式删除。
 //     ③ 基线发电：光伏 + 热传导「两个都上」
 //        · EIO 光伏（三档模块）—— 工作台配方改成真空管+高强度铁合金板（×2/次）+ 调发电量
 //        · IE 热电（thermoelectric，用户口中的"热传导"）—— 之前被删，这里重建
@@ -11,6 +12,7 @@
 //   容量对标（EIO machines-common.toml）：
 //     EIO 电容库 basic 0.5M / advanced 2M / vibrant 4M µI
 //     → 本包 IE：LV 1M / MV 8M / HV 32M（都比 EIO 同/上一档大，且数值不撞车）
+//     2026-12-18 起 MV/HV 配方删除，实际可得只有 LV 1M。
 //   参考值：柴油机 4096 FE/t、斯特林 256 µI/t、IE 粉碎机 6000 FE/个矿石
 //   光伏产能（config/enderio/machines-common.toml，2026-11-24 22:45 用户定稿）：
 //     energetic 256 / pulsating 1024 / vibrant 4096 µI/t（原版默认 4/16/64，整体 ×64，梯级仍 4×）
@@ -26,7 +28,7 @@ ServerEvents.recipes(event => {
 	var hasEIO = Platform.mods['enderio'] != null || Platform.mods['enderio_evolution'] != null
 
 	// ========================================================
-	// 1) IE 三档蓄电池：恢复配方（材料换代，骨架沿用原版 3×2/3×3 布局）
+	// 1) IE 蓄电池：2026-12-18 起仅低压(LV)保留配方；中压/高压配方删除（见 1b）
 	//    R = 阴电芯 cathode_cell（镍压）｜P = 阳电芯 anode_cell（铜压）
 	//    原版用「红石酸 1000mB」当电解液 —— 红石酸在本包没有稳定来源（搅拌机未开），
 	//    改用阴阳电芯对（同一套电解液概念，且能在冲压机上量产）
@@ -43,30 +45,13 @@ ServerEvents.recipes(event => {
 		P: 'kubejs:anode_cell'
 	})
 
-	// 1b) 中压蓄电池 8,000,000 FE（EIO advanced 2M 的 4 倍）
-	event.remove({ id: 'immersiveengineering:crafting/capacitor_mv' })
-	event.shaped('immersiveengineering:capacitor_mv', ['eRe', 'cPc', 'aWa'], {
-		e: '#c:ingots/electrum',
-		R: 'kubejs:cathode_cell',
-		c: '#c:plates/iron',
-		P: 'kubejs:anode_cell',
-		a: '#c:plates/nickel',
-		W: 'immersiveengineering:basic_engineering'
-	})
-
-	// 1c) 高压蓄电池 32,000,000 FE（EIO vibrant 4M 的 8 倍；避雷针结构料）
-	//     原版高压电池吃 hop 石墨板 → 石墨板要瓶装机 + 杂酚油，会额外卡一条链，
-	//     这里换成高强度铁合金板（板位语义一致：极板 = 高强度结构板）
-	event.remove({ id: 'immersiveengineering:crafting/capacitor_hv' })
-	event.shaped('immersiveengineering:capacitor_hv', ['eRe', 'aPa', 'cWc'], {
-		e: '#c:ingots/aluminum',
-		R: 'kubejs:cathode_cell',
-		a: '#c:plates/aluminum',
-		P: 'kubejs:anode_cell',
-		c: 'kubejs:hs_iron_alloy_plate',
-		W: 'immersiveengineering:basic_engineering'
-	})
-	console.info('[发电恢复] IE 蓄电池三档已恢复（LV 1M / MV 8M / HV 32M），红石酸→阴阳电芯，HV 石墨板→高强度铁合金板')
+	// 1b) 中压(MV)/高压(HV)蓄电池：2026-12-18 用户要求删除配方。
+	//     bank_cut.js 与 capacitor_ban.js 早已按 id 删除，本文件原先在后面又恢复；
+	//     现在撤销恢复，并按 output 再删一次兜底（避免任何来源的 MV/HV 合成残留）。
+	//     ⚠ 下游：railgun 磁轨炮、tesla_coil 特斯拉线圈 以 HV 蓄电池为材料 → 变死配方（待用户决定）
+	event.remove({ output: 'immersiveengineering:capacitor_mv' })
+	event.remove({ output: 'immersiveengineering:capacitor_hv' })
+	console.info('[发电恢复] IE 蓄电池：仅低压 LV 1M 保留；中压/高压配方已删除（2026-12-18 用户要求）')
 
 	// ========================================================
 	// 2) IE 热电发电机（thermoelectric = "热传导"）：重建 + 自造零件 ×2

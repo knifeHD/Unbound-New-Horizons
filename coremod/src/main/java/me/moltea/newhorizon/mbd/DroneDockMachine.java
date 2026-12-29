@@ -572,7 +572,7 @@ public final class DroneDockMachine {
                         itemOutPortBlock, chemOutPortBlock, fluidOutPortBlock)
                 // 能量接口：全结构最多 4 个（第 5 个位置直接不匹配 → 结构不成形）
                 // 第二参数 = JEI 结构预览里放几个：0 → 预览不填能量口，回落显示机身
-                .or(Predicates.blocks(energyPortBlock).setMaxGlobalLimited(4, 0));
+                .or(Predicates.blocks(energyPortBlock).setMaxGlobalLimited(4, 0)).or(NHParallelChamber.predicate());
         // 船坞仓库：固定主控正右一格，只有一个位置，缺它结构不成形（必装）
         TraceabilityPredicate warehouse = Predicates.blocks(warehouseBlock);
         TraceabilityPredicate foundation = Predicates.blocks(foundationBlock);

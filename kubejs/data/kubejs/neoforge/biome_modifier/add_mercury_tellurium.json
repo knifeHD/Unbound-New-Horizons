@@ -5,6 +5,10 @@
     "unbound:mercury_hollows",
     "unbound:mercury_scorched_plains"
   ],
-  "features": "kubejs:mercury_tellurium",
+  "features": [
+    "kubejs:mercury_tellurium",
+    "kubejs:mercury_tellurium_assoc",
+    "kubejs:mercury_tellurium_indicator"
+  ],
   "step": "underground_ores"
 }

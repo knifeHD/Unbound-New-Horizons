@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:venus_biomes",
+  "features": [
+    "kubejs:venus_galena_ore",
+    "kubejs:venus_galena_ore_assoc",
+    "kubejs:venus_galena_ore_indicator",
+    "kubejs:venus_bismuth_ore",
+    "kubejs:venus_bismuth_ore_assoc",
+    "kubejs:venus_bismuth_ore_indicator",
+    "kubejs:venus_brimstone_ore",
+    "kubejs:venus_brimstone_ore_assoc",
+    "kubejs:venus_brimstone_ore_indicator"
+  ],
+  "step": "underground_ores"
+}

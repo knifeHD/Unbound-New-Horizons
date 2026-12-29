@@ -19,19 +19,20 @@ import net.neoforged.neoforge.energy.IEnergyStorage;
 /**
  * 可导电机器外壳 —— 纯能量中转（导管）。
  *
- * <p><b>零改动原则</b>：三个外壳沿用原方块 / 原物品 id（{@code kubejs:modern_machine_casing}、
- * {@code kubejs:elite_machine_casing}、{@code new_horizoncore:elite_high_casing}），
+ * <p><b>零改动原则</b>：外壳沿用原方块 / 原物品 id（{@code kubejs:modern_machine_casing}、
+ * {@code kubejs:elite_machine_casing}、{@code new_horizoncore:elite_high_casing}、
+ * {@code new_horizoncore:ultimate_high_casing}），
  * 不新增方块、不加 BlockEntity、不碰 KubeJS 注册脚本 —— 因此所有引用这些 id 的配方、
  * 多方块结构、战利品表、语言文件<b>一个字节都不用改</b>。这里只通过 {@code registerBlock}
- * 给这三个已存在的方块挂上标准 FE 能力。
+ * 给这些已存在的方块挂上标准 FE 能力。
  *
  * <p><b>不存电</b>：能力是无状态的 —— {@code receiveEnergy} 收到多少，当场推给相邻 6 面中
  * 能接收能量的方块 / 管道（跳过来的一面），推不出去的就返回 0（源头不会因它而掉电），
  * 内部没有任何缓冲，重启无残留。电从一面进、另一面出，与移动电池的「无耗电设备不掉电」
  * 语义一致。
  *
- * <p>三档吞吐上限（单次 receiveEnergy 的转发上限）：
- * 现代化 8192、高级现代化 32768、精英高端 131072 FE/t。
+ * <p>四档吞吐上限（单次 receiveEnergy 的转发上限）：
+ * 现代化 8192、高级现代化 32768、精英高端 131072、终极高端 524288 FE/t。
  */
 @EventBusSubscriber(modid = NewHorizonCore.MODID, bus = EventBusSubscriber.Bus.MOD)
 public final class ConductiveCasing {
@@ -42,16 +43,20 @@ public final class ConductiveCasing {
             ResourceLocation.parse("kubejs:elite_machine_casing");
     private static final ResourceLocation ID_HIGH =
             ResourceLocation.parse("new_horizoncore:elite_high_casing");
+    private static final ResourceLocation ID_ULTIMATE =
+            ResourceLocation.parse("new_horizoncore:ultimate_high_casing");
 
     private static final int CAP_MODERN = 8192;
     private static final int CAP_ELITE = 32768;
     private static final int CAP_HIGH = 131072;
+    private static final int CAP_ULTIMATE = 524288;
 
     @SubscribeEvent
     public static void register(RegisterCapabilitiesEvent event) {
         bind(event, ID_MODERN, CAP_MODERN);
         bind(event, ID_ELITE, CAP_ELITE);
         bind(event, ID_HIGH, CAP_HIGH);
+        bind(event, ID_ULTIMATE, CAP_ULTIMATE);
     }
 
     private static void bind(RegisterCapabilitiesEvent event, ResourceLocation id, int capacity) {

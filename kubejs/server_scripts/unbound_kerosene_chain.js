@@ -6,7 +6,10 @@
 // 产物流体真实 ID = unbound:rocket_fuel（包内燃气轮机配方已在用）；
 //       unbound:chemical 只是 lang 内部别名，不能当流体 ID。
 // 删除：燃料厂配方 + 火箭燃料罐两条工作台配方；方块/物品/硬编码逻辑均保留。
-// 新增：MMCR 化学反应釜产煤油（煤焦油深度加氢，主世界自给路线）。
+// 2026-12-25 用户定稿：煤油配方从 MMCR 化学反应釜移植到
+//   COREMOD 新机器「初代火箭燃料合成机」(new_horizoncore:early_rocket_fuel_synthesizer)，
+//   配方类型 new_horizoncore:rocket_fuel_synthesis（编程电路固定 #1）。
+//   输入：煤焦油 600 mB(流体) + 氢 1500 mB(MEK 化学品) → 输出：火箭燃料 600 mB(流体)。
 // ============================================================
 
 ServerEvents.recipes(event => {
@@ -15,19 +18,32 @@ ServerEvents.recipes(event => {
 	event.remove({ id: 'unbound:fuel_canister_from_hydrogen' })     // 燃料罐（氢电池路线）
 	event.remove({ id: 'unbound:fuel_canister_from_methane' })      // 燃料罐（甲烷晶体路线）
 
-	// ---------- ② 新增煤油产线：MMCR 化学反应釜 ----------
-	// 煤焦油 600mB + 氢 1500mB → 煤油 600mB（400t / 64FE/t）
-	// 氢量用 1500 而非 1000：尼龙链②B 是「煤焦油600+氢1000→加氢焦油600」，
-	//   若完全同输入会与反应釜配方匹配冲突；1500 对应更深加氢，考据上合理。
-	// 2026-12-16 防串方（CL #29）：与「加氢焦油=氢1000+焦油600」部分重叠。
-	//   MBD2 按 priority 升序取首个匹配，故高阶（氢1500）煤油给 priority=-1 优先：
-	//     投 1500 氢 → 煤油优先命中；投 1000~1499 氢 → 只匹配加氢焦油。
-	global.UB_CHEM_REACTOR(event, 400, [
-			{ type: 'minecraft:fluid', io: 'input', fluid: { fluid: 'kubejs:coal_tar' }, amount: 600 },
-			{ type: 'mekanism:chemical', io: 'input', id: 'mekanism:hydrogen', amount: 1500 },
-			{ type: 'minecraft:fluid', io: 'output', stack: { id: 'unbound:rocket_fuel', amount: 600 } },
-			{ type: 'neoforge:energy', io: 'input', fe_per_tick: 210 }
-		], 'unboundmm:chem_reactor/kerosene_from_coal_tar', -1)
+	// ---------- ② 煤油产线：初代火箭燃料合成机（2026-12-25 移植，不再走化学反应釜） ----------
+	// 煤焦油 600mB(流体) + 氢 1500mB(MEK 化学品) → 火箭燃料 600mB(流体)；400t / 210 FE/t
+	// 固定编程电路 #1（见 CircuitAssignments.pinnedOf）。
+	// 旧化学反应釜配方显式删除兜底（/reload 时旧动态数据包若有残留一并清掉）。
+	event.remove({ id: 'unboundmm:chem_reactor/kerosene_from_coal_tar' })
+	event.custom({
+		type: 'new_horizoncore:rocket_fuel_synthesis',
+		priority: 0,
+		duration: 400,
+		inputs: {
+			fluid: [
+				{ content: { fluid: 'kubejs:coal_tar', amount: 600 } }
+			],
+			mek_chemical: [
+				{ content: { chemical: 'mekanism:hydrogen', amount: 1500 } }
+			],
+			forge_energy: [
+				{ content: 210, perTick: true }
+			]
+		},
+		outputs: {
+			fluid: [
+				{ content: { fluid: 'unbound:rocket_fuel', amount: 600 } }
+			]
+		}
+	}).id('kubejs:rocket_fuel_synthesis/kerosene_from_coal_tar')
 
-	console.info('[煤油产线] 已删燃料厂/燃料罐3条旧配方；新增 煤焦油600+氢1500 → 煤油600（MMCR反应釜 400t/64FE）')
+	console.info('[煤油产线] 已删燃料厂/燃料罐3条旧配方；煤油配方移植到初代火箭燃料合成机（电路#1）：煤焦油600+氢1500 → 煤油600（400t / 210FE/t）')
 })

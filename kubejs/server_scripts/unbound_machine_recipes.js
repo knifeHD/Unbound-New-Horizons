@@ -71,6 +71,7 @@ ServerEvents.recipes(event => {
 	var BARM = 'kubejs:basic_mechanical_arm'                     // 基础机械臂
 	var BMOTOR = 'kubejs:basic_electric_motor'                   // 基础电动马达
 	var BPISTON = 'kubejs:basic_electric_piston'                 // 基础电动活塞
+	var BEMIT = 'kubejs:signal_emitter'                          // 基础发射器（2026-12-19 基础激光切割机改用）
 	var HVCOIL = 'immersiveengineering:wirecoil_steel'           // 高压线圈（IE 物品版线圈）
 	var MCASE = 'kubejs:modern_machine_casing'                   // 现代化机器外壳（LV 档机身）
 
@@ -158,9 +159,9 @@ ServerEvents.recipes(event => {
 			[[ECASE, 1], [PLATE, 4], [PISTON, 2], [ARM, 1], [UHV, 2], [CIRC, 1]]],
 
 		// ── 基础系列单方块（2026-12-11 用户定稿，现代化机器外壳机身，LV 档）──
-		// 基础激光切割机：泵走液路 + 马达驱动（MMCR 激光雕刻机池原样镜像）
+		// 基础激光切割机：发射器作激光头 + 马达驱动（2026-12-19 泵→基础发射器；原泵走液路）
 		['basic_laser_cutter', 'new_horizoncore:basic_laser_cutter', 1, 200, 20,
-			[[MCASE, 1], [COMP_PLATE, 4], [BPUMP, 1], [BMOTOR, 1], [BARM, 1], [T1CIRC, 2]], 96],
+			[[MCASE, 1], [COMP_PLATE, 4], [BEMIT, 1], [BMOTOR, 1], [BARM, 1], [T1CIRC, 2]], 96],
 
 		// 2026-12-11 用户定稿：基础车床 / 基础冲压机 / 基础电弧炉 改工作台合成（见下方 SHAPED 段），
 		// 不再走高级装配机、不带液态焊锡。
@@ -193,7 +194,8 @@ ServerEvents.recipes(event => {
 		// 化学反应釜（3×3×3）：**LV 档机器**（2026-12-10 用户修正）——
 		// 外壳直接是四氟乙烯块（它的结构壳本来就是聚四氟乙烯），配现代化复合材料板 +
 		// 基础零件套 + 基础电路芯片，不用高级机器外壳、不用超高压线圈
-		['chemical_reactor', 'new_horizoncore:chemical_reactor', 1, 160, 20,
+		// 2026-12-18 用户指令：装配机这条配方产出 1 → 3（工作台合成那条保持 1）
+		['chemical_reactor', 'new_horizoncore:chemical_reactor', 3, 160, 20,
 			[[TEFLON, 4], [COMP_PLATE, 4], [BPUMP, 2], [BARM, 1], [BMOTOR, 1], [T1CIRC, 2]], 96],
 
 		// 球形蒸汽储罐（7×7×10）：钛壳球罐 + 合金框架底座，压力传感 + 大流量热导线
@@ -409,4 +411,32 @@ ServerEvents.recipes(event => {
 	}).id('unbound:assembling/basic_combustion_engine')
 
 	console.info('[机器配方] 基础内燃机：高级装配机配方保留 + 基础装配机配方新增（均为基础件）')
+
+	// ── 基础激光切割机 · 基础装配机版本（2026-12-17 用户定稿）─────────────
+	//   TABLE 里的高级装配机版本保留（两条并存，机器本体不变）；
+	//   这里新增基础装配机版本，用料与 TABLE 一致（LV 档基础件），焊锡 20mB、96 FE/t。
+	//   2026-12-19：泵 → 基础发射器 kubejs:signal_emitter（与高级装配机版同步）
+	//   TABLE 循环的 remove 只清 unbound:advanced_assembling，不会碰本条。
+	event.custom({
+		type: 'unbound:assembling',
+		duration: 200,
+		priority: 0,
+		inputs: {
+			item: [
+				{ content: { item: MCASE, count: 1 } },
+				{ content: { item: COMP_PLATE, count: 4 } },
+				{ content: { item: BEMIT, count: 1 } },
+				{ content: { item: BMOTOR, count: 1 } },
+				{ content: { item: BARM, count: 1 } },
+				{ content: { tag: 'c:circuits/lv', count: 2 } }
+			],
+			fluid: [{ content: { fluid: S, amount: 20 } }],
+			forge_energy: [{ content: 96, perTick: true }]
+		},
+		outputs: {
+			item: [{ content: { item: 'new_horizoncore:basic_laser_cutter', count: 1 } }]
+		}
+	}).id('unbound:assembling/basic_laser_cutter')
+
+	console.info('[机器配方] 基础激光切割机：高级装配机配方保留 + 基础装配机配方新增（LV基础件，焊锡20mB）')
 })

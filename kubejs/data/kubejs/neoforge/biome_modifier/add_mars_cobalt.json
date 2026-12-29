@@ -6,6 +6,10 @@
     "unbound:mars_dunes",
     "unbound:mars_plains"
   ],
-  "features": "kubejs:mars_cobalt",
+  "features": [
+    "kubejs:mars_cobalt",
+    "kubejs:mars_cobalt_assoc",
+    "kubejs:mars_cobalt_indicator"
+  ],
   "step": "underground_ores"
 }

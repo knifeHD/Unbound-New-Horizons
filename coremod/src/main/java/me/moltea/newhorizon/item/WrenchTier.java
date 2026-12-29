@@ -33,7 +33,14 @@ public enum WrenchTier implements Tier {
     COPPER(Tiers.STONE, 157, 1),
     STEEL(Tiers.IRON, 325, 2),
     COMPOSITE_ALLOY(Tiers.IRON, 363, 3),
-    TITANIUM(Tiers.DIAMOND, 1717, 4);
+    TITANIUM(Tiers.DIAMOND, 1717, 4),
+    /**
+     * 2026-12-27 电动扳手（HV，等级 5）：下界合金级挖掘 + 速度 +20%（9.0 × 1.2 = 10.8），
+     * 扳手头耐久 = 3 × 高级(MV)电动工具 2029 = 6087；只有它能拆/旋转精英高端机器（除装配机）、
+     * HV 接口、MEK 管道、精英 MEK 工厂；同时兼容钛扳手及以下全部扳手等级（t1~t4 通吃）。
+     * 电量（29400 次，= 3× 高级 9800）在 {@link ElectricWrenchItem} 的 CustomData 里。
+     */
+    ELECTRIC(Tiers.NETHERITE, 6087, 5);
 
     /**
      * 扳手「正确工具」等级标签 t1~t4。KubeJS（unbound_wrench_dismantle.js 末尾的
@@ -55,6 +62,8 @@ public enum WrenchTier implements Tier {
     public static final TagKey<Block> WRENCH_MINEABLE_T2 = levelTag(2);
     public static final TagKey<Block> WRENCH_MINEABLE_T3 = levelTag(3);
     public static final TagKey<Block> WRENCH_MINEABLE_T4 = levelTag(4);
+    /** 2026-12-27：电动扳手专属等级 5（精英高端机器/接口/MEK管道/精英MEK工厂）。 */
+    public static final TagKey<Block> WRENCH_MINEABLE_T5 = levelTag(5);
 
     private static TagKey<Block> levelTag(int level) {
         return TagKey.create(Registries.BLOCK,
@@ -63,6 +72,8 @@ public enum WrenchTier implements Tier {
 
     /** 拆机器速度：24.0f，远高于机器硬度所需，解决「高级扳手拆对应机器太慢」。 */
     private static final float MACHINE_MINE_SPEED = 24.0f;
+    /** 电动扳手普通挖掘速度：下界合金 9.0 × 1.20 = 10.8f（2026-12-27 用户定稿）。 */
+    private static final float ELECTRIC_SPEED = 10.8f;
 
     private final Tier base;
     private final int uses;
@@ -83,12 +94,18 @@ public enum WrenchTier implements Tier {
     public float getSpeed() {
         // 机器方块硬度多为 4~5，母版石镐 4.0 太慢（进度条几乎不动）。
         // 统一提到 8.0（钻石镐级），拆机器手感正常；耐久仍按用户倍率，不受影响。
-        return 8.0f;
+        // 电动扳手：下界合金 9.0 × 1.20 = 10.8。
+        return this == ELECTRIC ? ELECTRIC_SPEED : 8.0f;
     }
 
     @Override
     public float getAttackDamageBonus() {
         return base.getAttackDamageBonus();
+    }
+
+    /** 扳手等级 1..4（铜/钢/复合/钛），供 KubeJS 标签门禁 Mixin 判定。 */
+    public int rank() {
+        return rank;
     }
 
     @Override
@@ -136,12 +153,19 @@ public enum WrenchTier implements Tier {
     public Tool createToolProperties(TagKey<Block> defaultMineableTag) {
         TagKey<Block>[] levelTags = new TagKey[]{
                 WRENCH_MINEABLE_T1, WRENCH_MINEABLE_T2,
-                WRENCH_MINEABLE_T3, WRENCH_MINEABLE_T4
+                WRENCH_MINEABLE_T3, WRENCH_MINEABLE_T4, WRENCH_MINEABLE_T5
         };
         List<Tool.Rule> rules = new ArrayList<>();
         // 本等级及以下全部登记为正确工具（累进兼容：高级通吃低级）
         for (int i = 0; i < rank; i++) {
             rules.add(Tool.Rule.minesAndDrops(levelTags[i], MACHINE_MINE_SPEED));
+        }
+        if (this == ELECTRIC) {
+            // 2026-12-27 电动扳手（HV）：下界合金级 + 20% 挖掘速度，兼作镐类工具（普通方块可挖）。
+            // 机器 t1~t5 规则在前（24 速），普通可镐方块走 10.8，其余按母版 defaultMiningSpeed=1.
+            rules.add(Tool.Rule.minesAndDrops(BlockTags.MINEABLE_WITH_PICKAXE, ELECTRIC_SPEED));
+            rules.add(Tool.Rule.deniesDrops(Tiers.NETHERITE.getIncorrectBlocksForDrops()));
+            return new Tool(rules, 1.0f, 1);
         }
         rules.add(Tool.Rule.deniesDrops(getIncorrectBlocksForDrops()));
         // 不再登记 mineable/pickaxe 规则：普通方块/矿石不命中任何 minesAndDrops。

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "new_horizoncore:block/basic_charger" },
+    "facing=south": { "model": "new_horizoncore:block/basic_charger" },
+    "facing=east": { "model": "new_horizoncore:block/basic_charger" },
+    "facing=west": { "model": "new_horizoncore:block/basic_charger" }
+  }
+}

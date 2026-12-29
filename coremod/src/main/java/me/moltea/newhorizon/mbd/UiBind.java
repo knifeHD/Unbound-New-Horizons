@@ -388,12 +388,18 @@ public final class UiBind {
         int index = 0;
         for (ItemSlotCapabilityTrait trait : traits) {
             int slots = trait.storage.getSlots();
+            // 2026-12-29：输出槽 GUI 同样禁止放入（与 capabilityIO=IO.OUT 一致）
+            boolean outputOnly = trait.getDefinition().getGuiIO() == IO.OUT;
             for (int s = 0; s < slots; s++) {
                 List<ItemSlot> found = ui.selectId(prefix + index, ItemSlot.class).toList();
                 if (found.isEmpty()) {
                     return;
                 }
-                found.get(0).bind(new LargeItemHandlerSlot(trait.storage, s));
+                LargeItemHandlerSlot slot = new LargeItemHandlerSlot(trait.storage, s);
+                if (outputOnly) {
+                    slot.setCanPlace(stack -> false);
+                }
+                found.get(0).bind(slot);
                 index++;
             }
         }
@@ -429,12 +435,21 @@ public final class UiBind {
 
     /** 流体槽：罐列表按序绑到 prefix_0…；多余的模板槽隐藏。 */
     public static void bindFluidSlots(UI ui, String prefix, List<FluidStorage> tanks) {
+        bindFluidSlots(ui, prefix, tanks, false);
+    }
+
+    /** 流体槽（outputOnly=true 时 GUI 只可取液、不可灌入）。 */
+    public static void bindFluidSlots(UI ui, String prefix, List<FluidStorage> tanks, boolean outputOnly) {
         for (int i = 0; i < tanks.size(); i++) {
             List<FluidSlot> found = ui.selectId(prefix + i, FluidSlot.class).toList();
             if (found.isEmpty()) {
                 return;
             }
-            found.get(0).bind(tanks.get(i), 0);
+            FluidSlot slot = found.get(0);
+            if (outputOnly) {
+                slot.setAllowClickFilled(false).setAllowClickDrained(true);
+            }
+            slot.bind(tanks.get(i), 0);
         }
         hideRest(ui, prefix, tanks.size(), 32);
     }
@@ -446,6 +461,8 @@ public final class UiBind {
     public static void bindChemSlots(UI ui, String prefix, List<ChemicalTankCapabilityTrait> traits) {
         int index = 0;
         for (ChemicalTankCapabilityTrait trait : traits) {
+            // 2026-12-29：输出槽 GUI 只可取走、不可灌入；按 guiIO 绑定只出包装
+            boolean outputOnly = trait.getDefinition().getGuiIO() == IO.OUT;
             for (int j = 0; j < trait.storages.length; j++) {
                 List<ChemicalSlot> found = ui.selectId(prefix + index, ChemicalSlot.class).toList();
                 if (found.isEmpty()) {
@@ -453,7 +470,12 @@ public final class UiBind {
                 }
                 ChemicalSlot slot = found.get(0);
                 slot.setCapacity(trait.storages[j].getCapacity());
-                slot.bind(trait.getCapContent(IO.BOTH), j);
+                if (outputOnly) {
+                    slot.setAllowClickFilled(false).setAllowClickDrained(true);
+                    slot.bind(trait.getCapContent(IO.OUT), j);
+                } else {
+                    slot.bind(trait.getCapContent(IO.BOTH), j);
+                }
                 index++;
             }
         }

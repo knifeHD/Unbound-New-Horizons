@@ -9,11 +9,11 @@
 //   ③ 氧化中和除铁 BD2 化学反应釜  MnSO4 + 水 + 方解石 + MnO2 → 精制锰液
 //   ④ 硫化净化   BD2 化学反应釜  精制锰液 + 硫粉 → 净化锰液
 //   ⑤ 电解      LTX 电解离心机    净化锰液 1000mB → 电解锰片×1
-//   ⑥ 烧制      HTR (tier3/MK3铌线圈) 电解锰片×2 → 锰锭×1（2000t = 100秒）
-//      ⚠ 2026-12-11 用户定：锰锭必须用 HTR 的 MK3 铌线圈等级（htr_tier=3）才能烧制，
-//        低档线圈被 HtrEvents 取消；tier≥3 需 ≥2 能量接口。恰好 MK3 无超档加成 → 100秒原样。
+//   ⑥ 烧制      HTR (tier2/MK2钛线圈) 电解锰片×2 → 锰锭×1（2000t = 100秒）
+//      ⚠ 2026-12-20 用户改定：tier3/MK3铌线圈 → tier2/MK2钛线圈（钛线圈即可烧制），
+//        低档线圈（MK1）被 HtrEvents 取消；tier2 无 ≥2 能量接口限制。MK2 无超档加成 → 100秒原样。
 //
-//   ⚠ 多方块机器功率统一 2048 FE/t（沿铌线档位）；HTR 烧制走 tier3 档 240 FE/t。
+//   ⚠ 多方块机器功率统一 2048 FE/t（沿铌线档位）；HTR 烧制走 tier2 档 240 FE/t。
 //   ⚠ 硫酸走流体通道 mekanism:sulfuric_acid（MEK 10.x chemical=fluid）。
 // ============================================================
 
@@ -96,14 +96,14 @@ ServerEvents.recipes(event => {
 		]
 	}).id('kubejs:manganese/electrolysis')
 
-	// ---------- ⑥ 烧制：电解锰片×2 → 锰锭（HTR, tier3 = MK3 铌线圈, 100秒） ----------
-	//   htr_tier=3 要求结构内最低线圈档 ≥3（MK3 铌线圈），低档线圈被 HtrEvents 取消；
-	//   tier≥3 需 ≥2 个能量接口；恰好 MK3 无超档加成 → duration 2000t 原样生效。
-	event.custom({
+	// ---------- ⑥ 烧制：电解锰片×2 → 锰锭（HTR, tier2 = MK2 钛线圈, 100秒） ----------
+	//   2026-12-20 用户改定：htr_tier=2，钛线圈（MK2）即可烧制（MK1 被 HtrEvents 取消）；
+	//   tier2 不再要求 ≥2 能量接口；MK2 恰好无超档加成 → duration 2000t 原样生效。
+	global.UB_RFH(event, {
 		type: 'new_horizoncore:htr',
 		priority: 0,
 		duration: 2000,
-		data: { htr_tier: 3 },
+		data: { htr_tier: 2 },
 		inputs: {
 			item: [{ content: { item: 'kubejs:manganese_flake', count: 2 } }],
 			forge_energy: [{ content: 240, perTick: true }]
@@ -111,17 +111,17 @@ ServerEvents.recipes(event => {
 		outputs: {
 			item: [{ content: { item: 'abyssia:manganese_ingot', count: 1 } }]
 		}
-	}).id('new_horizoncore:htr/manganese_ingot')
+	}, 'new_horizoncore:htr/manganese_ingot')
 
-	// ---------- ⑦ 718 合金锭：铌×4 + 镍×2 + 锰×1（HTR tier3 / MK3铌线圈, 120秒） ----------
+	// ---------- ⑦ 718 合金锭：铌×4 + 镍×2 + 锰×1（HTR tier2 / MK2钛线圈, 120秒） ----------
 	//   铌为主料（S4 高纯铌 ltxi:niobium_ingot），镍为基体，锰为脱氧/脱硫辅料（S3 终点 abyssia:manganese_ingot）。
-	//   htr_tier=3 → 结构内最低线圈档 ≥3（MK3 铌线圈），低档线圈被 HtrEvents 取消；tier≥3 需 ≥2 能量接口。
-	//   恰好 MK3 无超档加成 → duration 2400t = 120 秒原样生效。
-	event.custom({
+	//   2026-12-20 用户改定：htr_tier=2 → 钛线圈（MK2）即可烧制（MK1 被 HtrEvents 取消）；
+	//   tier2 不再要求 ≥2 能量接口；MK2 恰好无超档加成 → duration 2400t = 120 秒原样生效。
+	global.UB_RFH(event, {
 		type: 'new_horizoncore:htr',
 		priority: 0,
 		duration: 2400,
-		data: { htr_tier: 3 },
+		data: { htr_tier: 2 },
 		inputs: {
 			item: [
 				{ content: { item: 'ltxi:niobium_ingot', count: 4 } },
@@ -133,17 +133,17 @@ ServerEvents.recipes(event => {
 		outputs: {
 			item: [{ content: { item: 'kubejs:alloy_718', count: 1 } }]
 		}
-	}).id('new_horizoncore:htr/alloy_718')
+	}, 'new_horizoncore:htr/alloy_718')
 
 	// ---------- ⑧ 718 合金板：718锭 + IE板模具 → 板（高级冲压机专属，模具不消耗） ----------
 	//   ⚠ 直接注册 advanced_pressing（不进 basic 池），基础冲压机无此配方。
 	//   ⚠ 槽位 Spec(2入/1出)：2 物品入 = 718锭 + 板模具；1 物品出 = 718板。
 	//   ⚠ 模具不消耗 = 输入模具 chance: 0.0（同 zz_unbound_series_mirror.applyMolds 写法）。
-	//   ⚠ 高级档标准：320 FE/t；工时 320t = 16 秒（毕业材料，比航天板 240t 略高）。
+	//   ⚠ 高级档标准：320 FE/t；工时 320t → 256t（2026-12-20 冲压机整体 ×0.8）
 	event.custom({
 		type: 'new_horizoncore:advanced_pressing',
 		priority: 0,
-		duration: 320,
+		duration: 256,
 		inputs: {
 			item: [
 				{ content: { item: 'kubejs:alloy_718', count: 1 } },
@@ -156,5 +156,5 @@ ServerEvents.recipes(event => {
 		}
 	}).id('kubejs:alloy_718/advanced_press_plate')
 
-	console.info('[S3锰线] 6 步 + 718合金收尾全注册：718锭=tier3 HTR / 718板=高级冲压专属（模具不消耗）')
+	console.info('[S3锰线] 6 步 + 718合金收尾全注册：锰锭/718锭=tier2 HTR（MK2钛线圈） / 718板=高级冲压专属（模具不消耗）')
 })

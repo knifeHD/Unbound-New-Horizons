@@ -14,7 +14,7 @@
 //   高级钻头   = 钛锭       + 钻头模具   → new_horizoncore:advanced_drill_head
 //   基础链锯头 = 复合合金锭 + 链锯头模具 → new_horizoncore:basic_chainsaw_head
 //   高级链锯头 = 钛锭       + 链锯头模具 → new_horizoncore:advanced_chainsaw_head
-//   与剪线钳头模具同规格：基础 40 FE/t·160t；高级 320 FE/t·136t（工时×0.85）。
+//   与剪线钳头模具同规格：基础 40 FE/t·128t；高级 320 FE/t·109t（冲压机工时整体 ×0.8）。
 //   材料映射按用户定稿：基础=复合合金（对应基础款配色）、高级=钛（对应高级款原色）。
 //
 // 【生效】server 脚本，/kubejs reload 即可（物品注册需重启）。
@@ -60,11 +60,11 @@ ServerEvents.recipes(event => {
 	]
 
 	HEAD_PRESS.forEach(h => {
-		// 基础冲压机：40 FE/t，160t；2 物品入（锭+模具）、1 物品出，模具 chance=0
+		// 基础冲压机：40 FE/t，128t；2 物品入（锭+模具）、1 物品出，模具 chance=0
 		event.custom({
 			type: 'new_horizoncore:basic_pressing',
 			priority: 0,
-			duration: 160,
+			duration: 128,
 			inputs: {
 				item: [
 					{ content: { tag: h.ingot, count: 1 } },
@@ -77,11 +77,11 @@ ServerEvents.recipes(event => {
 			}
 		}).id('new_horizoncore:press/' + h.id + '/basic')
 
-		// 高级冲压机：320 FE/t（3~4 项档），工时 160×0.85≈136t
+		// 高级冲压机：320 FE/t（3~4 项档），工时 160×0.85×0.8≈109t
 		event.custom({
 			type: 'new_horizoncore:advanced_pressing',
 			priority: 0,
-			duration: 136,
+			duration: 109,
 			inputs: {
 				item: [
 					{ content: { tag: h.ingot, count: 1 } },

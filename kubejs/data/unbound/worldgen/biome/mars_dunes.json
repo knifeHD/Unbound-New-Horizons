@@ -1,0 +1,84 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 13145192,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "sky_color": 14196848,
+    "ambient_sound": {
+      "sound_id": "unbound:ambience.mars.dunes.loop"
+    },
+    "mood_sound": {
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": {
+        "sound_id": "unbound:ambience.mars.dunes.mood"
+      }
+    },
+    "additions_sound": {
+      "sound": {
+        "sound_id": "unbound:ambience.mars.dunes.additions"
+      },
+      "tick_chance": 0.003
+    }
+  },
+  "carvers": {
+    "air": [
+      "kubejs:mars_ore_tunnels",
+      "kubejs:mars_ore_chambers"
+    ],
+    "liquid": []
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "unbound:ore_perchlorate_ore"
+    ],
+    [],
+    [],
+    [
+      "unbound:flora/spider_lichen_1"
+    ],
+    []
+  ],
+  "spawners": {
+    "monster": [
+      {
+        "type": "unbound:canyon_raptor",
+        "weight": 3,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
+        "type": "unbound:rust_scorpion",
+        "weight": 9,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ],
+    "creature": [
+      {
+        "type": "unbound:canyon_roller",
+        "weight": 12,
+        "minCount": 2,
+        "maxCount": 4
+      },
+      {
+        "type": "unbound:dust_devil",
+        "weight": 5,
+        "minCount": 1,
+        "maxCount": 1
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.0
+}

@@ -18,7 +18,7 @@
 //                                 干净粉沿用 IE dust_* / abyssia *_powder / unbound:titanium_dust
 //                                 铌没有原版粉 → 自造 kubejs:dust_niobium
 //
-// 覆盖 16 种金属（2026-11-25 追加钛 / 铌）；矿石/粗矿/粗矿块 一律不能直烧锭（绕道全清）
+// 覆盖 16 种金属（2026-11-25 追加钛 / 铌）；矿石/粗矿块不能直烧锭；粗矿可直烧 1 锭（钛/铌/锰除外，12-18 恢复）
 // 锭口唯一化（2026-12-15 改）：钛→unbound:titanium_ingot、铅/铀→MEK 锭、银→IE 银锭；
 //   副锭（ltxi 钛锭 / unbound 铅锭 / IE 铅铀锭 / EIO 银锭）靠 1:1 兑换补
 // ⚠ 自造物品在 startup（unbound_ore_items.js），需完整重启；配方 /reload
@@ -34,6 +34,16 @@ ServerEvents.tags('item', event => {
 	})
 	// 2026-11-25 追加：砷化镓污浊粉（IE 碎石机 15% 副产 → 洗净 → 干净粉）
 	event.add('c:dirty_dusts/gallium_arsenide', 'kubejs:dirty_gallium_arsenide_dust')
+	// 2026-12-20：地表碎石新增 5 种污浊粉挂进 MEK 同规格标签，
+	//   否则三条洗净路径（丢水 / IE灌装机 / MEK富集室）全部漏掉，玩家洗不干净。
+	//   干净粉口径与 unbound_ore_unify.js 的标准件一致（粉类以 MEK 为准，红石用原版）。
+	;[
+		['coal', 'kubejs:dirty_dust_coal'],
+		['redstone', 'kubejs:dirty_dust_redstone'],
+		['lapis', 'kubejs:dirty_dust_lapis'],
+		['diamond', 'kubejs:dirty_dust_diamond'],
+		['sulfur', 'kubejs:dirty_dust_sulfur']
+	].forEach(p => event.add(`c:dirty_dusts/${p[0]}`, p[1]))
 
 	// 2026-11-25 电路板等级统一（用户拍板）：以 ltxi 为标准
 	//   电路芯片(ltxi:t1_circuit) = MEK 基础控制电路板
@@ -90,6 +100,10 @@ ServerEvents.recipes(event => {
 		{ k: 'copper',    clump: 'mekanism:clump_copper',    dirty: 'mekanism:dirty_dust_copper',    dust: 'mekanism:dust_copper',            ingot: 'minecraft:copper_ingot',             block: 'minecraft:raw_copper_block' },
 		{ k: 'lead',      clump: 'mekanism:clump_lead',      dirty: 'mekanism:dirty_dust_lead',      dust: 'mekanism:dust_lead',              ingot: 'mekanism:ingot_lead',             block: 'mekanism:block_raw_lead' },
 		{ k: 'uranium',   clump: 'mekanism:clump_uranium',   dirty: 'mekanism:dirty_dust_uranium',   dust: 'mekanism:dust_uranium',           ingot: 'mekanism:ingot_uranium',          block: 'mekanism:block_raw_uranium' },
+		// 2026-12-20 矿辞彻底统一：锡并入统一矿链（标准 = MEK，全系用 MEK 自带物品）
+		//   此前 mek_integration 把 MEK 锡锭产出全按 output 删了，锡又不在 METALS 里 →
+		//   MEK 锡锭只剩 Forestry 兑换一条死路。补回统一链：粗锡/锡块/碎块/粉 → MEK 锡锭。
+		{ k: 'tin',       clump: 'mekanism:clump_tin',       dirty: 'mekanism:dirty_dust_tin',       dust: 'mekanism:dust_tin',               ingot: 'mekanism:ingot_tin',              block: 'mekanism:block_raw_tin' },
 		{ k: 'nickel',    clump: 'kubejs:clump_nickel',      dirty: 'kubejs:dirty_dust_nickel',      dust: 'immersiveengineering:dust_nickel',    ingot: 'immersiveengineering:ingot_nickel' },
 		{ k: 'silver',    clump: 'kubejs:clump_silver',      dirty: 'kubejs:dirty_dust_silver',      dust: 'immersiveengineering:dust_silver',    ingot: 'immersiveengineering:ingot_silver' },
 		{ k: 'aluminum',  clump: 'kubejs:clump_aluminum',    dirty: 'kubejs:dirty_dust_aluminum',    dust: 'immersiveengineering:dust_aluminum',  ingot: 'immersiveengineering:ingot_aluminum' },
@@ -233,11 +247,17 @@ ServerEvents.recipes(event => {
 				: [{ output: { item: m.clump, count: 1 }, chance: 0.25 }]
 		})
 		// 矿石 → 粗矿（深渊矿挖了掉矿石块时的兜底；主世界矿本来就掉粗矿，1:1 不增收益）
-		event.custom({
-			type: 'enderio:sag_milling', energy: 1200,
-			input: { tag: `c:ores/${m.k}` },
-			outputs: [{ item: { count: 1, tag: `c:raw_materials/${m.k}` } }]
-		})
+		// ⚠ 2026-12-20 去重：铝 / 镍在通用循环之外有专属 SAG 配方
+		//   （铝：unbound_circuit_components.js 原版产率 1粗铝+33%+15%圆石；
+		//    镍：unbound_grinder_unify.js 原版产率 1粗镍+33%+15%圆石），
+		//   通用 1:1 版再注册会与专属配方抢同一输入 → 这里跳过。
+		if (m.k !== 'aluminum' && m.k !== 'nickel') {
+			event.custom({
+				type: 'enderio:sag_milling', energy: 1200,
+				input: { tag: `c:ores/${m.k}` },
+				outputs: [{ item: { count: 1, tag: `c:raw_materials/${m.k}` } }]
+			})
+		}
 		// 同上，IE 碎石机也补一条（否则 JEI 里「铝土矿」这类矿石在碎石机里查不到配方）
 		event.custom({
 			type: 'immersiveengineering:crusher', energy: 3000,
@@ -343,15 +363,16 @@ ServerEvents.recipes(event => {
 		event.smelting(m.ingot, `#c:dusts/${m.k}`).xp(1.0).cookingTime(200).id(`kubejs:ore_chain/${m.k}_dust_smelt`)
 		event.blasting(m.ingot, `#c:dusts/${m.k}`).xp(1.0).cookingTime(100).id(`kubejs:ore_chain/${m.k}_dust_blast`)
 	})
-	// 2026-12-15 用户定稿：铁/铜粗矿允许直接烧成锭（否则开局连铁镐都做不出来）。
-	//   仅这两种开例外，其余金属粗矿仍禁止直烧；数值用原版默认（xp 0.7 / 200t）。
-	;['iron', 'copper'].forEach(k => {
-		const raw = k === 'iron' ? 'minecraft:raw_iron' : 'minecraft:raw_copper'
-		const ingot = k === 'iron' ? 'minecraft:iron_ingot' : 'minecraft:copper_ingot'
-		event.smelting(ingot, raw).xp(0.7).cookingTime(200).id(`kubejs:ore_chain/${k}_raw_smelt`)
-		event.blasting(ingot, raw).xp(0.7).cookingTime(100).id(`kubejs:ore_chain/${k}_raw_blast`)
+	// 2026-12-18 修订：粗矿直烧恢复（玩家反馈粗金等烧不出锭；此前仅铁/铜开了例外）。
+	//   除 钛 / 铌 / 锰（专属产线，见上两段与锰封口）外，所有金属粗矿都可直接熔炉/高炉烧成 1 锭；
+	//   输入走 #c:raw_materials/* 标签，兼容各模组粗矿变种（包括 IE/EIO 银粗矿等）。
+	//   直烧 1 锭仍低于「粗矿→2~3 碎块→2~3 锭」，只是保底便利，不破坏矿链。
+	const RAW_SMELT_SKIP = ['titanium', 'niobium', 'manganese']
+	METALS.filter(m => !RAW_SMELT_SKIP.includes(m.k)).forEach(m => {
+		event.smelting(m.ingot, `#c:raw_materials/${m.k}`).xp(0.7).cookingTime(200).id(`kubejs:ore_chain/${m.k}_raw_smelt`)
+		event.blasting(m.ingot, `#c:raw_materials/${m.k}`).xp(0.7).cookingTime(100).id(`kubejs:ore_chain/${m.k}_raw_blast`)
 	})
-	console.info('[矿链] 烧炼只留两档：碎块=1锭 / 干净粉=1锭（粗矿、粗矿块不可直烧；钛/铌/锰除外；铁/铜粗矿例外可直烧）')
+	console.info('[矿链] 烧炼：碎块/干净粉/粗矿均可烧 1 锭（钛/铌/锰粗矿仍封禁，走专属产线）')
 
 	// ========================================================
 	// 5. 洗净口 ①：IE 灌装机（水 250mB + 污浊粉 → 干净粉）
@@ -375,6 +396,20 @@ ServerEvents.recipes(event => {
 			output: { count: 1, id: m.dust }
 		})
 	})
+	// 2026-12-20：地表碎石新增 5 种污浊粉的 MEK 富集室洗净（口径同 unbound_ore_unify 标准件）
+	;[
+		['coal', 'mekanism:dust_coal'],
+		['redstone', 'minecraft:redstone'],
+		['lapis', 'mekanism:dust_lapis_lazuli'],
+		['diamond', 'mekanism:dust_diamond'],
+		['sulfur', 'mekanism:dust_sulfur']
+	].forEach(p => {
+		event.custom({
+			type: 'mekanism:enriching',
+			input: { count: 1, tag: `c:dirty_dusts/${p[0]}` },
+			output: { count: 1, id: p[1] }
+		})
+	})
 	console.info('[矿链] 洗净口就绪：IE灌装机(水) + MEK富集室；炼药锅见 BlockEvents')
 
 	// ========================================================
@@ -384,41 +419,49 @@ ServerEvents.recipes(event => {
 	//    · 钛铁矿线    ：钛铁矿 → 钛铁矿碎块 → 污浊钛铁矿粉 → 钛铁矿粉
 	//                     → 四氯化钛 → 金红石 → 海绵钛 →(HTR) ltxi:titanium_ingot
 	//    两条线的碎块/粉/坯互不通用；钛锭出口统一 ltxi:titanium_ingot。
-	//    单向兑换仅用于消化旧存档的 unbound:titanium_ingot（已无任何产出）。
-	event.shapeless('ltxi:titanium_ingot', ['unbound:titanium_ingot'])
+	// ========================================================
+	// 8. 锭口径兑换（2026-12-20 全部改走【切石机】，不再用无序合成）
+	//    ⚠ 原因（用户反馈「IE 银锭不能直接做银粒，要先生成 EIO 银锭」的根因）：
+	//      各模组自己的「锭→9 粒 / 块→9 锭」都是单材料无序合成；
+	//      旧版把 1:1 兑换也写成单材料 shapeless，和它们抢同一输入 →
+	//      工作台只命中一条，把原版的锭→粒/块→锭挤掉了。
+	//      切石机是独立配方类型，同一输入可列出全部输出，互不抢占、不影响任何原配方。
+	//    （切石机白送 1:1 兑换，材料数量不变）
+	// ========================================================
+	// 钛锭：ltxi 钛锭为标准（火箭主线），旧存档 unbound:titanium_ingot 单列 → ltxi
+	event.stonecutting('ltxi:titanium_ingot', 'unbound:titanium_ingot')
 		.id('kubejs:ore_chain/titanium_ingot_ltxi_convert')
-	// 副锭兑换：链口出 MEK 铅/铀锭、IE 银锭，各模组第二锭靠 1:1 换
-	event.shapeless('unbound:lead_ingot', ['mekanism:ingot_lead'])
+	// 铅：MEK 标准；unbound / IE 为旧存档副锭，闭环互转
+	event.stonecutting('unbound:lead_ingot', 'mekanism:ingot_lead')
 		.id('kubejs:ore_chain/lead_ingot_unbound_convert')
-	event.shapeless('immersiveengineering:ingot_lead', ['mekanism:ingot_lead'])
+	event.stonecutting('immersiveengineering:ingot_lead', 'unbound:lead_ingot')
 		.id('kubejs:ore_chain/lead_ingot_ie_convert')
-	event.shapeless('mekanism:ingot_lead', ['immersiveengineering:ingot_lead'])
+	event.stonecutting('mekanism:ingot_lead', 'immersiveengineering:ingot_lead')
 		.id('kubejs:ore_chain/lead_ingot_ie_to_mek_convert')
-	event.shapeless('immersiveengineering:ingot_uranium', ['mekanism:ingot_uranium'])
+	event.stonecutting('immersiveengineering:ingot_uranium', 'mekanism:ingot_uranium')
 		.id('kubejs:ore_chain/uranium_ingot_ie_convert')
-	event.shapeless('mekanism:ingot_uranium', ['immersiveengineering:ingot_uranium'])
+	event.stonecutting('mekanism:ingot_uranium', 'immersiveengineering:ingot_uranium')
 		.id('kubejs:ore_chain/uranium_ingot_ie_to_mek_convert')
-	event.shapeless('immersiveengineering:raw_lead', ['mekanism:raw_lead'])
+	event.stonecutting('immersiveengineering:raw_lead', 'mekanism:raw_lead')
 		.id('kubejs:ore_chain/raw_lead_ie_convert')
-	event.shapeless('mekanism:raw_lead', ['immersiveengineering:raw_lead'])
+	event.stonecutting('mekanism:raw_lead', 'immersiveengineering:raw_lead')
 		.id('kubejs:ore_chain/raw_lead_ie_to_mek_convert')
-	event.shapeless('immersiveengineering:raw_uranium', ['mekanism:raw_uranium'])
+	event.stonecutting('immersiveengineering:raw_uranium', 'mekanism:raw_uranium')
 		.id('kubejs:ore_chain/raw_uranium_ie_convert')
-	event.shapeless('mekanism:raw_uranium', ['immersiveengineering:raw_uranium'])
+	event.stonecutting('mekanism:raw_uranium', 'immersiveengineering:raw_uranium')
 		.id('kubejs:ore_chain/raw_uranium_ie_to_mek_convert')
-	event.shapeless('enderio_evolution:silver_ingot', ['immersiveengineering:ingot_silver'])
+	event.stonecutting('enderio_evolution:silver_ingot', 'immersiveengineering:ingot_silver')
 		.id('kubejs:ore_chain/silver_ingot_eio_convert')
-	// 2026-12-15 锡统一 MEK：玩家旧存档挖到的 Forestry 锡锭/粗矿/矿石可 1:1 转 MEK，
-	//    bidirectional 让 MEK 锡也能换回 Forestry 锡（Forestry 机器/蜜蜂链可能写死引用）。
-	event.shapeless('mekanism:ingot_tin', ['forestry:tin_ingot'])
+	// 锡：MEK 标准；Forestry 旧锭/粗锡 1:1 转 MEK（反向保留，Forestry 机器/蜜蜂链可能写死引用）
+	event.stonecutting('mekanism:ingot_tin', 'forestry:tin_ingot')
 		.id('kubejs:ore_chain/tin_ingot_forestry_to_mek_convert')
-	event.shapeless('forestry:tin_ingot', ['mekanism:ingot_tin'])
+	event.stonecutting('forestry:tin_ingot', 'mekanism:ingot_tin')
 		.id('kubejs:ore_chain/tin_ingot_mek_to_forestry_convert')
-	event.shapeless('mekanism:raw_tin', ['forestry:raw_tin'])
+	event.stonecutting('mekanism:raw_tin', 'forestry:raw_tin')
 		.id('kubejs:ore_chain/raw_tin_forestry_to_mek_convert')
-	event.shapeless('forestry:raw_tin', ['mekanism:raw_tin'])
+	event.stonecutting('forestry:raw_tin', 'mekanism:raw_tin')
 		.id('kubejs:ore_chain/raw_tin_mek_to_forestry_convert')
-	console.info('[矿链] 锭口径兑换：钛(unbound→ltxi) / 铅铀(MEK↔unbound,IE) / 银(IE→EIO) / 锡(MEK↔Forestry)，粗矿 MEK↔IE/Forestry，均 1:1')
+	console.info('[矿链] 锭/粗矿口径兑换全部改走切石机（不再抢工作台单料配方）：钛/铅/铀/银/锡 共 14 条；其余见 unbound_ore_unify.js')
 })
 
 // ============================================================
@@ -434,6 +477,7 @@ const CAULDRON_WASH = {
 	'mekanism:dirty_dust_copper': 'mekanism:dust_copper',
 	'mekanism:dirty_dust_lead': 'mekanism:dust_lead',
 	'mekanism:dirty_dust_uranium': 'mekanism:dust_uranium',
+	'mekanism:dirty_dust_tin': 'mekanism:dust_tin',
 	'kubejs:dirty_dust_nickel': 'immersiveengineering:dust_nickel',
 	'kubejs:dirty_dust_silver': 'immersiveengineering:dust_silver',
 	'kubejs:dirty_dust_aluminum': 'immersiveengineering:dust_aluminum',
@@ -451,7 +495,15 @@ const CAULDRON_WASH = {
 	// 2026-11-25 并链：锇（第 17 种，全用 MEK 物品）
 	'mekanism:dirty_dust_osmium': 'mekanism:dust_osmium',
 	// 2026-11-25：砷化镓（IE 碎石机 15% 副产 → 洗成粉）
-	'kubejs:dirty_gallium_arsenide_dust': 'kubejs:gallium_arsenide_dust'
+	'kubejs:dirty_gallium_arsenide_dust': 'kubejs:gallium_arsenide_dust',
+	// 2026-12-20：地表碎石新增 5 种污浊粉（口径同 unbound_ore_unify 标准件）
+	'kubejs:dirty_dust_coal': 'mekanism:dust_coal',
+	'kubejs:dirty_dust_redstone': 'minecraft:redstone',
+	'kubejs:dirty_dust_lapis': 'mekanism:dust_lapis_lazuli',
+	'kubejs:dirty_dust_diamond': 'mekanism:dust_diamond',
+	'kubejs:dirty_dust_sulfur': 'mekanism:dust_sulfur',
+	// 2026-12-26：泡碱污浊粉（unbound_natron.js 自造；地表泡碱碎石也掉这个）
+	'kubejs:dirty_dust_natron': 'kubejs:natron_dust'
 }
 
 // 物品实体的 id：多通道取值（原生 ItemStack → Item → ResourceLocation），
@@ -464,77 +516,141 @@ function washStackId(stack) {
 	return ''
 }
 
+function washBlockId(lvl, pos) {
+	try { return String(lvl.getBlockState(pos).getBlock().builtInRegistryHolder().key().location()) } catch (e) { return '' }
+}
+
+// 是否在水里：实体标记优先，再退到所在方块/下方方块是水（流水、静水都算）
+function washIsWet(lvl, ent) {
+	try { if (ent.isInWater() === true) return true } catch (e1) { }
+	try { if (ent.wasTouchingWater === true) return true } catch (e2) { }
+	var bp = null
+	try { bp = ent.blockPosition() } catch (e3) { }
+	if (bp == null) return false
+	if (washBlockId(lvl, bp).indexOf('water') >= 0) return true
+	try { if (washBlockId(lvl, bp.below()).indexOf('water') >= 0) return true } catch (e4) { }
+	return false
+}
+
+// 单个实体尝试洗净；成功返回 true
+function washTryEntity(lvl, ent) {
+	if (ent == null) return false
+	if (!washIsWet(lvl, ent)) return false
+	var stack = null
+	try { if (typeof ent.getItem === 'function') stack = ent.getItem() } catch (e3) { }
+	if (stack == null) return false
+	var empty = false
+	try { empty = stack.isEmpty() } catch (ee) { }
+	if (empty) return false
+
+	var itemId = washStackId(stack)
+	var out = CAULDRON_WASH[itemId]
+	if (!out) return false
+
+	var count = 1
+	try { count = stack.getCount() } catch (e4) { }
+	if (!(count > 0)) count = 1
+
+	var x = 0, y = 0, z = 0
+	try { x = ent.getX(); y = ent.getY(); z = ent.getZ() } catch (e5) { }
+
+	var newStack = Item.of(out, count)
+	var done = false
+	// 首选：ItemEntity.setItem() 原位替换（不增删实体，最安全）
+	try { ent.setItem(newStack); done = true } catch (e6) { }
+	// 兜底：原地生成干净粉 + 丢弃原实体
+	if (!done) {
+		try {
+			ent.spawnAtLocation(newStack, 0)
+			ent.discard()
+			done = true
+		} catch (e7) { }
+	}
+	if (!done) {
+		console.error('[矿链] 丢水洗净替换失败：' + itemId + ' → ' + out)
+		return false
+	}
+
+	if (_washDiagN < 20) {
+		_washDiagN++
+		console.info('[洗矿·丢水] ' + itemId + ' ×' + count + ' → ' + out + ' @ ' + x.toFixed(1) + ',' + y.toFixed(1) + ',' + z.toFixed(1))
+	}
+	return true
+}
+
+// 2026-12-26 修正：旧实现走 LevelEvents.tick + level.entities（属性名歧义，静默不生效）。
+//   改为 ServerEvents.tick（与 unbound_moon_flora_slow.js 同款已验证写法），
+//   实体列表用 ServerLevel.getAllEntities()（公共方法，最稳），拿不到再退 KubeJS 的 kjs$getEntities()。
+//   只扫在线玩家 96 格内的实体，每 10 tick 一次。
 var _washTick = 0
 var _washDiagN = 0
-LevelEvents.tick(event => {
-	var level = event.level
-	if (level == null || level.isClientSide()) return
-	// 每 10 tick（0.5 秒）扫一次，降低开销
+var _washProbeN = 0
+var _washErrN = 0
+ServerEvents.tick(event => {
+	var server = null
+	try { server = event.server } catch (e0) { }
+	if (server == null) return
 	_washTick++
 	if (_washTick % 10 !== 0) return
 
-	// 实体列表：KubeJS 暴露为 level.entities（kjs$getEntities），兼容 kjs$getMcEntities
-	var entities = null
-	try { entities = level.entities } catch (e0) { }
-	if (entities == null) { try { entities = level.kjs$getEntities() } catch (e0b) { } }
-	if (entities == null) { try { entities = level.kjs$getMcEntities() } catch (e0c) { } }
-	if (entities == null) return
+	var players = null
+	try { players = server.players } catch (e1) { }
+	if (players == null) return
+	var n = 0
+	try { n = players.size() } catch (e2) { n = 0 }
+	if (n <= 0) return
 
-	var it = null
-	try { it = entities.iterator() } catch (e1) { }
-	if (it == null) return
+	for (var i = 0; i < n; i++) {
+		var p = null
+		try { p = players.get(i) } catch (e3) { }
+		if (p == null) continue
+		var lvl = null
+		try { lvl = p.serverLevel() } catch (e4) { }
+		if (lvl == null) { try { lvl = p.level() } catch (e5) { } }
+		if (lvl == null) continue
 
-	while (it.hasNext()) {
-		var ent = it.next()
-		if (ent == null) continue
+		var px = 0, py = 0, pz = 0
+		try { px = p.getX(); py = p.getY(); pz = p.getZ() } catch (e6) { }
 
-		// 只处理真正在水里的物品实体（isInWater 是 MC 原生 public boolean）
-		var inWater = false
-		try { inWater = ent.isInWater() === true } catch (e2) { }
-		if (!inWater) continue
-
-		// 只看 item 实体：能拿到 ItemStack 且有 getItem()
-		var stack = null
-		try {
-			if (typeof ent.getItem === 'function') stack = ent.getItem()
-		} catch (e3) { }
-		var empty = false
-		try { empty = stack.isEmpty() } catch (ee) { }
-		if (stack == null || empty) continue
-
-		var itemId = washStackId(stack)
-		var out = CAULDRON_WASH[itemId]
-		if (!out) continue
-
-		var count = 1
-		try { count = stack.getCount() } catch (e4) { }
-		if (!(count > 0)) count = 1
-
-		// 记录坐标（item 实体原地替换不需要，兜底生成时用）
-		var x = 0, y = 0, z = 0
-		try { x = ent.getX(); y = ent.getY(); z = ent.getZ() } catch (e5) { }
-
-		var newStack = Item.of(out, count)
-		var done = false
-		// 首选：ItemEntity.setItem() 原位替换（不增删实体，最安全，反编译确认存在）
-		try { ent.setItem(newStack); done = true } catch (e6) { }
-		// 兜底：原地生成干净粉 + 丢弃原实体
-		if (!done) {
-			try {
-				ent.spawnAtLocation(newStack, 0)
-				ent.discard()
-				done = true
-			} catch (e7) { }
+		// 实体来源：① ServerLevel.getAllEntities()（公共 vanilla） ② KubeJS kjs$getEntities()
+		var ents = null
+		var via = ''
+		try { ents = lvl.getAllEntities(); if (ents != null) via = 'getAllEntities' } catch (ea) { }
+		if (ents == null) { try { ents = lvl.kjs$getEntities(); if (ents != null) via = 'kjs$getEntities' } catch (eb) { }
 		}
-		if (!done) {
-			console.error('[矿链] 丢水洗净替换失败：' + itemId + ' → ' + out)
+		if (ents == null) {
+			if (_washErrN < 3) { _washErrN++; console.info('[洗矿·丢水] 取实体列表失败（getAllEntities / kjs$getEntities 均不可用）') }
 			continue
 		}
 
-		if (_washDiagN < 20) {
-			_washDiagN++
-			console.info('[洗矿·丢水] ' + itemId + ' ×' + count + ' → ' + out + ' @ ' + x.toFixed(1) + ',' + y.toFixed(1) + ',' + z.toFixed(1))
+		if (_washProbeN < 3) { _washProbeN++; console.info('[洗矿·丢水] 扫描就绪：via=' + via) }
+
+		var it = null
+		try { it = ents.iterator() } catch (ec) { }
+		if (it == null) continue
+
+		while (true) {
+			var has = false
+			try { has = it.hasNext() === true } catch (ed) { break }
+			if (!has) break
+			var ent = null
+			try { ent = it.next() } catch (ee) { break }
+			if (ent == null) continue
+
+			// 只处理玩家 96 格内的实体（性能）
+			var near = true
+			try {
+				if (ent !== p) {
+					var dx = ent.getX() - px
+					var dy = ent.getY() - py
+					var dz = ent.getZ() - pz
+					near = (dx * dx + dy * dy + dz * dz) <= 9216
+				}
+			} catch (ef) { }
+			if (!near) continue
+
+			try { washTryEntity(lvl, ent) } catch (eg) { }
 		}
 	}
 })
-console.info('[矿链] 丢水洗净已挂载（LevelEvents.tick 每10t轮询）：污浊粉丢进水里 → 干净粉（按堆叠数量，不耗水）')
+console.info('[矿链] 丢水洗净已挂载（ServerEvents.tick 每10t 玩家周边轮询）：污浊粉丢进水里 → 干净粉（按堆叠数量，不耗水）')

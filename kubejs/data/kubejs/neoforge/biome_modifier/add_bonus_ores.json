@@ -8,7 +8,21 @@
     "kubejs:bonus_gold",
     "kubejs:bonus_redstone",
     "kubejs:bonus_lapis",
-    "kubejs:bonus_diamond"
+    "kubejs:bonus_diamond",
+    "kubejs:gt_bonus_coal_assoc",
+    "kubejs:gt_bonus_coal_indicator",
+    "kubejs:gt_bonus_iron_assoc",
+    "kubejs:gt_bonus_iron_indicator",
+    "kubejs:gt_bonus_copper_assoc",
+    "kubejs:gt_bonus_copper_indicator",
+    "kubejs:gt_bonus_gold_assoc",
+    "kubejs:gt_bonus_gold_indicator",
+    "kubejs:gt_bonus_redstone_assoc",
+    "kubejs:gt_bonus_redstone_indicator",
+    "kubejs:gt_bonus_lapis_assoc",
+    "kubejs:gt_bonus_lapis_indicator",
+    "kubejs:gt_bonus_diamond_assoc",
+    "kubejs:gt_bonus_diamond_indicator"
   ],
   "step": "underground_ores"
 }

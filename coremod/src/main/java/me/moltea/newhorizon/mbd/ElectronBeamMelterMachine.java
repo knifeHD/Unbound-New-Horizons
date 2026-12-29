@@ -122,7 +122,7 @@ public final class ElectronBeamMelterMachine {
         // 机器界面 / JEI 模板按用户要求「全部机器做完再统一做」，这里只登记配方类型。
         event.register(new MBDRecipeType(RECIPE_TYPE_ID)
                 // 2026-12-11：2 物品入（锭/辅料）+ 1 出 + 2 流体入（SoC 晶圆线辅料）
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(2, 1, 2, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(3, 2, 4, 0, 0, 0))));
     }
 
     private static MultiblockMachineDefinition controllerDefinition() {
@@ -177,14 +177,25 @@ public final class ElectronBeamMelterMachine {
         Block itemOut = BuiltInRegistries.BLOCK.get(NHMvPorts.ITEM_OUT);
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block energyIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvItemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_IN);
+        Block lvItemOut = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_OUT);
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-                // 2026-12-10 22:30 任意机身：机身格可换成接口（各自上限 2），关键部位不可替换
+        // 2026-12-10 22:30 任意机身：机身格可换成接口，关键部位不可替换。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：四类接口只保留上限 1、不设下限，按需放置
+        // （部分配方（如纯铌电子束精炼）不需要冷却液/酸液入口，缺哪类只影响对应配方）。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(itemIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(itemOut).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(fluidIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(energyIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0));
+                .or(Predicates.blocks(itemIn, lvItemIn, hvItemIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(itemOut, lvItemOut, hvItemOut).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(energyIn, lvEnergyIn, hvEnergyIn).setMaxGlobalLimited(1, 0)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate k = Predicates.blocks(crucible);
         TraceabilityPredicate g = Predicates.blocks(glass);

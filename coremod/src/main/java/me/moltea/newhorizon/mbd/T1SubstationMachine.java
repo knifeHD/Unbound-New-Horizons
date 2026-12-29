@@ -134,11 +134,11 @@ public final class T1SubstationMachine {
         Block out = BuiltInRegistries.BLOCK.get(NHMvPorts.T1_ENERGY_OUT);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-        // 2026-12-15 用户定稿 · 模板规则：变电站功能 = 电进/电出 → 输入口与输出口各强制
-        // 至少 1 个（各上限 2）；电池/玻璃/主控不可替换。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：能源输入口 / 输出口各上限 2、不设下限、
+        // 任意机壳格按需放置；电池/玻璃/主控不可替换。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(in).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1))
-                .or(Predicates.blocks(out).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1));
+                .or(Predicates.blocks(in).setMaxGlobalLimited(2, 1))
+                .or(Predicates.blocks(out).setMaxGlobalLimited(2, 1)).or(NHParallelChamber.predicate());
         TraceabilityPredicate b = Predicates.blocks(cell);
         TraceabilityPredicate g = Predicates.blocks(glass);
 

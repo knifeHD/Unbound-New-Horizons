@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/lead",
+  "products": [
+    {
+      "item": "mekanism:dust_lead",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_lead"
+  },
+  "processing_steps": 40
+}

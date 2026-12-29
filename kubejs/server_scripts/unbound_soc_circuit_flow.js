@@ -45,7 +45,7 @@ ServerEvents.recipes(event => {
 	}).id('kubejs:soc_flow/ferrite_powder_mixing')
 
 	// ② 铁氧体磁芯：铁氧体粉×2 → ×1（陶瓷工艺烧结致密化；HTR 400t / 256 FE/t，与电容器烧结同档）
-	global.poolApi.regPoolRecipe(event, {
+	global.UB_RFH(event, {
 		type: 'new_horizoncore:htr',
 		priority: 0,
 		duration: 400,
@@ -57,7 +57,7 @@ ServerEvents.recipes(event => {
 		outputs: {
 			item: [{ content: { item: 'kubejs:ferrite_core', count: 1 } }]
 		}
-	}).id('kubejs:soc_flow/ferrite_core')
+	}, 'kubejs:soc_flow/ferrite_core')
 
 	// ③ 漆包铜线：铜线×2 + 树脂×1 → ×2（铜杆拉丝+绝缘漆漆覆；化学釜 160t / 150 FE/t）
 	global.UB_CHEM_REACTOR(event, 160, [
@@ -117,7 +117,7 @@ ServerEvents.recipes(event => {
 
 	// A1 外延硅晶圆：三氯硅烷 100mB + 电子级氢 100mB → ×1（外延炉 1100°C 气相沉积）
 	//    挂 HTR（高温炉档），tier 1
-	global.poolApi.regPoolRecipe(event, {
+	global.UB_RFH(event, {
 		type: 'new_horizoncore:htr',
 		priority: 0,
 		duration: 300,
@@ -133,7 +133,7 @@ ServerEvents.recipes(event => {
 		outputs: {
 			item: [{ content: { item: 'kubejs:epitaxial_wafer', count: 1 } }]
 		}
-	}).id('kubejs:soc_flow/epitaxial_wafer')
+	}, 'kubejs:soc_flow/epitaxial_wafer')
 
 	// A2 SOI 晶圆（2026-12-11 用户要求改造：走电子束炼炉 + 加辅料）：
 	//   外延硅晶圆 + 石英粉（二氧化硅源）+ 熔融二氧化硅 250mB（埋氧层熔封）
@@ -209,11 +209,11 @@ ServerEvents.recipes(event => {
 		{ type: 'neoforge:energy', io: 'input', fe_per_tick: 150 }
 	], 'kubejs:soc_flow/pi_resin')
 
-	// B1 PI 覆铜基板：PI 树脂×3 + 铜板×2 → ×1（热压叠层 3 层；高级冲压 320 FE/t / 260t）
+	// B1 PI 覆铜基板：PI 树脂×3 + 铜板×2 → ×1（热压叠层 3 层；高级冲压 320 FE/t / 208t）
 	global.poolApi.regPoolRecipe(event, {
 		type: 'new_horizoncore:advanced_pressing',
 		priority: 0,
-		duration: 260,
+		duration: 208,
 		inputs: {
 			item: [
 				{ content: { item: 'kubejs:pi_resin', count: 3 } },

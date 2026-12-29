@@ -1,0 +1,72 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 14207160,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "sky_color": 13152408,
+    "ambient_sound": {
+      "sound_id": "unbound:ambience.mars.polar_cap.loop"
+    },
+    "mood_sound": {
+      "tick_delay": 6000,
+      "block_search_extent": 8,
+      "offset": 2.0,
+      "sound": {
+        "sound_id": "unbound:ambience.mars.polar_cap.mood"
+      }
+    },
+    "additions_sound": {
+      "sound": {
+        "sound_id": "unbound:ambience.mars.polar_cap.additions"
+      },
+      "tick_chance": 0.003
+    }
+  },
+  "carvers": {
+    "air": [
+      "kubejs:mars_ore_tunnels",
+      "kubejs:mars_ore_chambers"
+    ],
+    "liquid": []
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "unbound:dry_ice_spike"
+    ],
+    [],
+    [],
+    [
+      "unbound:flora/spider_lichen_0"
+    ],
+    []
+  ],
+  "spawners": {
+    "ambient": [
+      {
+        "type": "unbound:dusk_moth",
+        "weight": 6,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ],
+    "creature": [
+      {
+        "type": "unbound:frost_shag",
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
+      }
+    ]
+  },
+  "spawn_costs": {},
+  "creature_spawn_probability": 0.0
+}

@@ -1,0 +1,13 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:mars_biomes",
+  "features": [
+    "kubejs:mars_sperrylite_ore",
+    "kubejs:mars_sperrylite_ore_assoc",
+    "kubejs:mars_sperrylite_ore_indicator",
+    "kubejs:mars_osmiridium_ore",
+    "kubejs:mars_osmiridium_ore_assoc",
+    "kubejs:mars_osmiridium_ore_indicator"
+  ],
+  "step": "underground_ores"
+}

@@ -82,11 +82,11 @@ ServerEvents.recipes(event => {
 		{ ingot: 'c:ingots/titanium',        head: 'new_horizoncore:head_titanium',        id: 'head_titanium' }
 	]
 	HEAD_PRESS.forEach(h => {
-		// 基础冲压机：40 FE/t，160t；2 物品入（锭+模具）、1 物品出
+		// 基础冲压机：40 FE/t，128t；2 物品入（锭+模具）、1 物品出
 		event.custom({
 			type: 'new_horizoncore:basic_pressing',
 			priority: 0,
-			duration: 160,
+			duration: 128,
 			inputs: {
 				item: [
 					{ content: { tag: h.ingot, count: 1 } },
@@ -99,11 +99,11 @@ ServerEvents.recipes(event => {
 			}
 		}).id('new_horizoncore:press/' + h.id + '/basic')
 
-		// 高级冲压机：320 FE/t（3~4 项档），工时 160×0.85≈136t
+		// 高级冲压机：320 FE/t（3~4 项档），工时 160×0.85×0.8≈109t
 		event.custom({
 			type: 'new_horizoncore:advanced_pressing',
 			priority: 0,
-			duration: 136,
+			duration: 109,
 			inputs: {
 				item: [
 					{ content: { tag: h.ingot, count: 1 } },

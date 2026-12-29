@@ -190,14 +190,21 @@ public final class CspTowerMachine {
         Block energyPort = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block fluidOut = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_OUT);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvEnergyPort = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvFluidOut = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_OUT);
+        Block hvEnergyPort = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-                // 2026-12-15 用户定稿 · 模板规则：solar_steam 配方有水输入、蒸汽输出、跟踪电输入
-        // → 流体进 / 流体出 / 能源进 全部强制至少 1 个（各上限 2），其余部位不可替换。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：流体进 / 流体出 / 能源进各自上限 2、
+        // 不设下限、任意机壳格按需放置（白天被动档配方不需要电，没电源口也能成型运行）。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(energyPort).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1))
-                .or(Predicates.blocks(fluidIn).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1))
-                .or(Predicates.blocks(fluidOut).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1));
+                .or(Predicates.blocks(energyPort, lvEnergyPort, hvEnergyPort).setMaxGlobalLimited(2, 1))
+                .or(Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(2, 1))
+                .or(Predicates.blocks(fluidOut, lvFluidOut, hvFluidOut).setMaxGlobalLimited(2, 1)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate m = Predicates.blocks(mirror);
         TraceabilityPredicate r = Predicates.blocks(absorber);
@@ -343,7 +350,8 @@ public final class CspTowerMachine {
                     continue;
                 }
                 // 2026-12-15：只从流体输入口抽水（输出口只出蒸汽，别混进来）
-                if (!isPort(fluid, NHMvPorts.FLUID_IN)) {
+                if (!isPort(fluid, NHMvPorts.FLUID_IN) && !isPort(fluid, NHLvPorts.FLUID_IN)
+                        && !isPort(fluid, NHHvPorts.FLUID_IN)) {
                     continue;
                 }
                 for (FluidStorage src : fluid.storages) {
@@ -369,7 +377,8 @@ public final class CspTowerMachine {
                     continue;
                 }
                 // 2026-12-15：只推给流体输出口；输入口同时存在时绝不能把蒸汽灌进输入口（会卡死）
-                if (!isPort(fluid, NHMvPorts.FLUID_OUT)) {
+                if (!isPort(fluid, NHMvPorts.FLUID_OUT) && !isPort(fluid, NHLvPorts.FLUID_OUT)
+                        && !isPort(fluid, NHHvPorts.FLUID_OUT)) {
                     continue;
                 }
                 for (FluidStorage dst : fluid.storages) {

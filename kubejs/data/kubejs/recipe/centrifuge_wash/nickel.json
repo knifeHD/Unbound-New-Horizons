@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/nickel",
+  "products": [
+    {
+      "item": "immersiveengineering:dust_nickel",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_nickel"
+  },
+  "processing_steps": 40
+}

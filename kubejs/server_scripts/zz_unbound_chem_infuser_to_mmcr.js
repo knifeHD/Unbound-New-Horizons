@@ -28,6 +28,9 @@
 //   ⚠ 结构侧必须放 api.anyOfChemicalPorts() 才能实际使用这些配方
 //     （见 server_scripts/mmcr_multiblock_structures.js）。
 //
+//   2026-12-26 吞吐放大：反应釜副本按输出量整条等比放大（原灌注器配方不动）——
+//     输出 1~2 mB → 放大到输出 240 mB；输出 3 mB 及以上（几 mB）→ ×10（几十 mB）。
+//
 //   日志格式（/reload 后在 latest.log 里搜 [MEK→MMCR] 即可核对）：
 //     + <产物>  <左输入> + <右输入> → <产物量>
 //     = <产物>  已有，跳过
@@ -120,11 +123,18 @@ ServerEvents.recipes(event => {
 	MIRROR.forEach(c => collect(c.lid, c.rid, c.la, c.ra, c.oid, c.oa, c.src + ' [mirror]'))
 
 	// ---------- ③ 注册为 BD2 化学反应釜配方 ----------
+	// 2026-12-26 玩家反馈：灌注配方移植进反应釜后吞吐只有 1~2 mB，太小。
+	//   现整条等比放大（保持化学计量比不变）：
+	//     · 输出 1~2 mB（最大类）→ 放大到输出 240 mB（200 多 mB）
+	//     · 输出 3 mB 及以上（几 mB）→ 等比 ×10（输出 30~50 mB，几十 mB）
+	const scaleOf = (oa) => (oa <= 2 ? Math.round(240 / oa) : 10)
 	pending.forEach(c => {
+		const k = scaleOf(c.oa)
+		const la = c.la * k, ra = c.ra * k, oa = c.oa * k
 		global.UB_CHEM_REACTOR(event, TICK_TIME, [
-			{ type: 'mekanism:chemical', io: 'input', id: c.lid, amount: c.la },
-			{ type: 'mekanism:chemical', io: 'input', id: c.rid, amount: c.ra },
-			{ type: 'mekanism:chemical', io: 'output', id: c.oid, amount: c.oa },
+			{ type: 'mekanism:chemical', io: 'input', id: c.lid, amount: la },
+			{ type: 'mekanism:chemical', io: 'input', id: c.rid, amount: ra },
+			{ type: 'mekanism:chemical', io: 'output', id: c.oid, amount: oa },
 			{ type: 'neoforge:energy', io: 'input', fe_per_tick: FE_PER_TICK }
 		],
 		// ⚠ c.oid 是 JsonElement.getAsString() 返回的 java.lang.String，
@@ -132,8 +142,9 @@ ServerEvents.recipes(event => {
 		//   重载而抛 "Cannot convert /.../ to char"，必须先用 String() 转成 JS 原生字符串。
 		'unbound:mmcr/chem_infuser/' + String(c.oid).replace(/[^a-z0-9_]/gi, '_'))
 
-		console.info('[MEK→MMCR] + ' + c.oid + '  ' + c.lid + ':' + c.la +
-			' + ' + c.rid + ':' + c.ra + ' → ' + c.oid + ':' + c.oa + '   (源 ' + c.src + ')')
+		console.info('[MEK→MMCR] + ' + c.oid + '  ' + c.lid + ':' + la +
+			' + ' + c.rid + ':' + ra + ' → ' + c.oid + ':' + oa +
+			'   (源 ' + c.la + '+' + c.ra + '→' + c.oa + '，×' + k + '；' + c.src + ')')
 	})
 
 	skipped.forEach(id => {

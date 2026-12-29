@@ -2,8 +2,8 @@
 // 登月火箭「独立零件组」配套脚本（2026-12-02）
 //
 // 结构（14 格，从地面往上）：
-//   y0  lunar_nozzle        喷口
-//   y1  lunar_chamber       燃烧室
+//   y0  lunar_nozzle        一级引擎
+//   y1  lunar_chamber       引擎支架
 //   y2-5 lunar_tank_a ×4    一级燃料箱
 //   y6  lunar_engine_b      二级引擎
 //   y7-9 lunar_tank_b ×3    二级燃料箱

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "new_horizoncore:block/proton_cabin_mars_top",
+    "bottom": "new_horizoncore:block/proton_cabin_mars_bottom",
+    "side": "new_horizoncore:block/proton_cabin_mars_side",
+    "particle": "new_horizoncore:block/proton_cabin_mars_side"
+  }
+}

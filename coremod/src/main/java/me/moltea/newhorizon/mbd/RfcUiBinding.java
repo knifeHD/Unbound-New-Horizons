@@ -29,7 +29,7 @@ public final class RfcUiBinding {
     static void bind(UI ui, MBDMachine machine) {
         // ── 能量条（合计 = 主控缓冲 + 全部输出口缓冲）────────────────────────
         final List<com.lowdragmc.mbd2.common.trait.forgeenergy.ForgeEnergyCapabilityTrait> outPorts =
-                UiBind.energyTraits(machine, NHMvPorts.ENERGY_OUT);
+                UiBind.energyTraits(machine, NHMvPorts.ENERGY_OUT, NHLvPorts.ENERGY_OUT, NHHvPorts.ENERGY_OUT);
         UiBind.bindBar(ui, RegenFuelCellUi.ENERGY_BAR,
                 () -> (int) Math.min(Integer.MAX_VALUE,
                         RegenFuelCellTraits.mainStored(machine) + UiBind.sumStored(outPorts)),
@@ -90,13 +90,13 @@ public final class RfcUiBinding {
         // ── 槽位：按结构里实际接口数量绑定，缺的隐藏 ────────────────────────
         UiBind.bindChemSlots(ui, RegenFuelCellUi.CHEM_PREFIX, chemTraits(machine));
         UiBind.bindFluidSlots(ui, RegenFuelCellUi.FLUID_PREFIX,
-                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT));
+                UiBind.fluidTanks(machine, NHMvPorts.FLUID_OUT, NHLvPorts.FLUID_OUT, NHHvPorts.FLUID_OUT));
     }
 
     private static List<com.lowdragmc.mbd2.integration.mekanism.trait.chemical.ChemicalTankCapabilityTrait> chemTraits(MBDMachine machine) {
         java.util.List<com.lowdragmc.mbd2.integration.mekanism.trait.chemical.ChemicalTankCapabilityTrait> out =
                 new java.util.ArrayList<>();
-        for (MBDMachine pm : UiBind.ports(machine, NHMvPorts.CHEM_IN)) {
+        for (MBDMachine pm : UiBind.ports(machine, NHMvPorts.CHEM_IN, NHLvPorts.CHEM_IN, NHHvPorts.CHEM_IN)) {
             com.lowdragmc.mbd2.common.trait.ITrait trait = pm.getTraitByName("port_chemical");
             if (trait instanceof com.lowdragmc.mbd2.integration.mekanism.trait.chemical.ChemicalTankCapabilityTrait chem) {
                 out.add(chem);

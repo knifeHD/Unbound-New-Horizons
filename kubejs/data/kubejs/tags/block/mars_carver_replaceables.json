@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "unbound:mars_rock",
+    "unbound:mars_strata_dark",
+    "unbound:mars_strata_light"
+  ]
+}

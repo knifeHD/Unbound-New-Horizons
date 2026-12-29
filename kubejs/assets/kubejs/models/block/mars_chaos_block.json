@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/mars_chaos_block",
+    "particle": "kubejs:block/mars_chaos_block"
+  }
+}

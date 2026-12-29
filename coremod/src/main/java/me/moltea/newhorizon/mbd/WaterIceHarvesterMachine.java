@@ -27,6 +27,7 @@ import com.lowdragmc.mbd2.common.trait.forgeenergy.ForgeEnergyCapabilityTraitDef
 import com.lowdragmc.mbd2.common.trait.item.ItemSlotCapabilityTrait;
 import com.lowdragmc.mbd2.common.trait.item.ItemSlotCapabilityTraitDefinition;
 import java.util.List;
+import java.util.Set;
 import me.moltea.newhorizon.NewHorizonCore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -50,16 +51,20 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
  * 创造页挂 {@code unbound:devices}（UNBOUND-新视野：设备）。无配方类型：产出完全由环境驱动，
  * 走自定义 Energy trait 的 {@code serverTick}，不接 MBD2 配方系统。
  *
- * <p><b>工作条件</b>（全部满足才工作，否则停机且状态退回 base）：
+ * <p><b>工作条件</b>（两套环境，满足其一且能量足够才工作，否则停机且状态退回 base）：
  * <ol>
- *   <li>维度 = {@code unbound:moon}；</li>
- *   <li>所在生物群系 = {@code unbound:moon_cold_trap}（冷陷群系）；</li>
- *   <li>机体正下方一格 = 三种水冰之一（kubejs:water_ice / mid_water_ice / deep_water_ice）；</li>
+ *   <li><b>月球模式</b>：维度 {@code unbound:moon} + 群系 {@code unbound:moon_cold_trap}（冷陷群系）
+ *       + 正下方一格 = 三种水冰之一（water_ice / mid_water_ice / deep_water_ice）；</li>
+ *   <li><b>火星极冠模式</b>（2026-12-28 新增）：维度 {@code unbound:mars} +
+ *       群系 ∈ 极冠五群系（mars_polar_cap / mars_polar_glacier / mars_polar_spiral /
+ *       mars_polar_tongue / mars_polar_polygon）+ 正下方非空气即可钻探；</li>
  *   <li>能量 ≥ {@link #FE_PER_TICK}（248 FE/t）。</li>
  * </ol>
  *
- * <p><b>产出</b>：随机产出三种水冰之一，速率 60 ~ 192 个/分钟之间波动（60 个/分保底，
- * 192 个/分 = 3 组上限）。按 tick 累加产出进度，不写配方、不消耗下方冰块。
+ * <p><b>产出</b>：速率 60 ~ 192 个/分钟之间波动（60 个/分保底，192 个/分 = 3 组上限）。
+ * 月球模式随机产出三种水冰之一；火星极冠模式产出火星冰川冰 / 水冰 / 火星深层冰川冰之一，
+ * 每次产出另有 2% 概率挖到远古冰冻生物结块、9% 概率挖到疑远古冰冻生物结块（互斥）。
+ * 按 tick 累加产出进度，不写配方、不消耗下方冰块。
  *
  * <p><b>外观</b>：机身五面复用高级现代化机器外壳，正面是钻头观察窗、正下方一格是钻头洞；
  * 工作时切到 {@code working} 状态，正面/底部贴图播放 4 帧钻头旋转动画（每帧严格 16×16）。
@@ -104,13 +109,34 @@ public final class WaterIceHarvesterMachine {
     private static final ResourceLocation MOON = ResourceLocation.fromNamespaceAndPath("unbound", "moon");
     private static final ResourceLocation COLD_TRAP =
             ResourceLocation.fromNamespaceAndPath("unbound", "moon_cold_trap");
+    private static final ResourceLocation MARS = ResourceLocation.fromNamespaceAndPath("unbound", "mars");
+    /** 火星极冠 5 群系（与 PolarCapBiomeSource 的 snow/glacier/spiral/tongue/polygon 一一对应）。 */
+    private static final Set<ResourceLocation> MARS_POLAR_BIOMES = Set.of(
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars_polar_cap"),
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars_polar_glacier"),
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars_polar_spiral"),
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars_polar_tongue"),
+            ResourceLocation.fromNamespaceAndPath("unbound", "mars_polar_polygon"));
 
-    /** 三种水冰：下方需要其一，产出也是这三者随机。 */
+    /** 月球三种水冰：下方需要其一，产出也是这三者随机。 */
     private static final ResourceLocation[] ICE_IDS = {
             ResourceLocation.fromNamespaceAndPath("kubejs", "water_ice"),
             ResourceLocation.fromNamespaceAndPath("kubejs", "mid_water_ice"),
             ResourceLocation.fromNamespaceAndPath("kubejs", "deep_water_ice")
     };
+    /** 火星极冠三种冰：火星冰川冰 / 水冰 / 火星深层冰川冰。 */
+    private static final ResourceLocation[] MARS_ICE_IDS = {
+            ResourceLocation.fromNamespaceAndPath("kubejs", "mars_glacier_ice"),
+            ResourceLocation.fromNamespaceAndPath("kubejs", "water_ice"),
+            ResourceLocation.fromNamespaceAndPath("kubejs", "mars_glacier_ice_deep")
+    };
+    /** 火星极冠稀有掉落：远古冰冻生物结块 2% / 疑远古冰冻生物结块 9%（互斥）。 */
+    private static final ResourceLocation ANCIENT_FROZEN_CREATURE =
+            ResourceLocation.fromNamespaceAndPath("kubejs", "ancient_frozen_creature");
+    private static final ResourceLocation ANCIENT_FROZEN_PSEUDO_CREATURE =
+            ResourceLocation.fromNamespaceAndPath("kubejs", "ancient_frozen_pseudo_creature");
+    private static final double CHANCE_ANCIENT_CREATURE = 0.02;
+    private static final double CHANCE_ANCIENT_PSEUDO = 0.09;
 
     /** 产出区间（个/分钟）：60 保底 ~ 192（3 组）上限。 */
     private static final double RATE_MIN_PER_MIN = 60.0;
@@ -152,9 +178,9 @@ public final class WaterIceHarvesterMachine {
         output.setGuiIO(IO.OUT);
         output.getCapabilityIO().setAllIO(IO.OUT);
         ToggleAutoIO autoIO = output.getAutoIO();
-        autoIO.setAllIO(IO.OUT);
         autoIO.setInterval(1);
-        autoIO.setEnable(true);
+        // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
+        NHIoLayout.ejectBack(autoIO);
 
         ConfigMachineSettings settings = ConfigMachineSettings.builder()
                 .machineLevel(0)
@@ -175,8 +201,9 @@ public final class WaterIceHarvesterMachine {
                         .itemTooltips(List.of(
                                 Component.literal("§7单方块：机身 = 高级现代化机器外壳，正面钻头视窗 / 底面钻头洞"),
                                 Component.literal("§8仅输入 FE、自动输出物品；GUI 只有能量条 + 16 格存储"),
-                                Component.literal("§8条件：月球·冷陷群系 + 下方一格是水冰/中层水冰/深层水冰 + 248 FE/t"),
-                                Component.literal("§8随机产出三种水冰之一，60 ~ 192 个/分钟（最高 3 组）")))
+                                Component.literal("§8月球·冷陷群系 + 下方水冰：随机产出三种水冰之一"),
+                                Component.literal("§8火星·极冠群系：产出火星冰川冰 / 水冰 / 火星深层冰川冰，2% 远古冰冻生物结块、9% 疑结块"),
+                                Component.literal("§8两处均需 248 FE/t，60 ~ 192 个/分钟（最高 3 组）")))
                         .build())
                 .machineSettings(() -> settings)
                 .build();
@@ -233,29 +260,37 @@ public final class WaterIceHarvesterMachine {
             }
             final BlockPos pos = machine.getPos();
 
-            // 1) 维度：只在月球
-            if (!MOON.equals(level.dimension().location())) {
+            // 1) 维度：月球或火星
+            ResourceLocation dimId = level.dimension().location();
+            boolean moonMode = MOON.equals(dimId);
+            boolean marsMode = MARS.equals(dimId);
+            if (!moonMode && !marsMode) {
                 stop(machine, ST_WRONG_DIM);
                 return;
             }
-            // 2) 群系：只在冷陷群系
+            // 2) 群系：月球冷陷群系 / 火星极冠五群系
             var biomeHolder = level.getBiome(pos);
             ResourceLocation biomeId = biomeHolder.unwrapKey()
                     .map(key -> key.location()).orElse(null);
-            if (!COLD_TRAP.equals(biomeId)) {
+            if (moonMode ? !COLD_TRAP.equals(biomeId) : !MARS_POLAR_BIOMES.contains(biomeId)) {
                 stop(machine, ST_WRONG_BIOME);
                 return;
             }
-            // 3) 正下方一格必须是三种水冰之一
+            // 3) 正下方：月球需三种水冰之一；火星极冠只要非空气即可钻探
             Block below = level.getBlockState(pos.below()).getBlock();
-            boolean hasIce = false;
-            for (ResourceLocation ice : ICE_IDS) {
-                Block candidate = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ice);
-                if (candidate != null && candidate != net.minecraft.world.level.block.Blocks.AIR
-                        && candidate == below) {
-                    hasIce = true;
-                    break;
+            boolean hasIce;
+            if (moonMode) {
+                hasIce = false;
+                for (ResourceLocation ice : ICE_IDS) {
+                    Block candidate = net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ice);
+                    if (candidate != null && candidate != net.minecraft.world.level.block.Blocks.AIR
+                            && candidate == below) {
+                        hasIce = true;
+                        break;
+                    }
                 }
+            } else {
+                hasIce = below != net.minecraft.world.level.block.Blocks.AIR;
             }
             if (!hasIce) {
                 stop(machine, ST_NO_ICE);
@@ -285,8 +320,21 @@ public final class WaterIceHarvesterMachine {
             progress += ratePerMin / 1200.0;
             while (progress >= 1.0) {
                 progress -= 1.0;
-                ResourceLocation ice = ICE_IDS[server.getRandom().nextInt(ICE_IDS.length)];
-                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ice);
+                ResourceLocation drop;
+                if (marsMode) {
+                    // 火星极冠：2% 远古冰冻生物结块 / 9% 疑远古冰冻生物结块（互斥），其余出三种冰
+                    double roll = server.getRandom().nextDouble();
+                    if (roll < CHANCE_ANCIENT_CREATURE) {
+                        drop = ANCIENT_FROZEN_CREATURE;
+                    } else if (roll < CHANCE_ANCIENT_CREATURE + CHANCE_ANCIENT_PSEUDO) {
+                        drop = ANCIENT_FROZEN_PSEUDO_CREATURE;
+                    } else {
+                        drop = MARS_ICE_IDS[server.getRandom().nextInt(MARS_ICE_IDS.length)];
+                    }
+                } else {
+                    drop = ICE_IDS[server.getRandom().nextInt(ICE_IDS.length)];
+                }
+                Item item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(drop);
                 if (item == null || item == Items.AIR) {
                     continue;
                 }

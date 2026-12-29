@@ -1,0 +1,19 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_bottom_top",
+  "connections": {
+    "type": "fusion:or",
+    "predicates": [
+      {
+        "type": "fusion:is_same_block"
+      }
+    ]
+  },
+  "textures": {
+    "top": "new_horizoncore:block/proton_separator_top",
+    "bottom": "new_horizoncore:block/proton_separator_bottom",
+    "side": "new_horizoncore:block/proton_separator_side",
+    "particle": "new_horizoncore:block/proton_separator_side"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/aluminum",
+  "products": [
+    {
+      "item": "immersiveengineering:dust_aluminum",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_aluminum"
+  },
+  "processing_steps": 40
+}

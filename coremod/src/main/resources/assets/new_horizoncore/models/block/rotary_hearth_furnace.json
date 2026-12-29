@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "new_horizoncore:block/rotary_hearth_furnace_side",
+    "north": "new_horizoncore:block/rotary_hearth_furnace_front",
+    "south": "new_horizoncore:block/rotary_hearth_furnace_side",
+    "east": "new_horizoncore:block/rotary_hearth_furnace_side",
+    "west": "new_horizoncore:block/rotary_hearth_furnace_side",
+    "up": "new_horizoncore:block/rotary_hearth_furnace_side",
+    "down": "new_horizoncore:block/rotary_hearth_furnace_side"
+  }
+}

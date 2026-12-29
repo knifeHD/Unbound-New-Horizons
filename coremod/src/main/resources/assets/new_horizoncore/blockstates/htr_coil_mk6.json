@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "new_horizoncore:block/htr_coil_mk6"
+    },
+    "lit=true": {
+      "model": "new_horizoncore:block/htr_coil_mk6_lit"
+    }
+  }
+}

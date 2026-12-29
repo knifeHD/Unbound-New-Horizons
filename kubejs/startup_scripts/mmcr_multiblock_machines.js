@@ -1,6 +1,6 @@
 // ============================================================
 // MMCR 多方块机器注册（KubeJS startup，注册新方块需重启游戏）
-// 前置：mods/mmcr-neoforge-mc1.21.1-0.1.8.jar
+// 前置：mods/mmcr-neoforge-mc1.21.1-0.2.9.jar
 // 文档：https://github.com/Nibelungorum/ModularMachinery-Community-Refoxed
 //       example/ 目录有官方 KubeJS 示例
 //
@@ -64,7 +64,8 @@ StartupEvents.registry('item', event => {
 MMCREvents.startup(event => {
 	const api = event.getAPI()
 
-	// ---- 超频 Modifier：加工机器（速度×2，每tick耗电×2，总能耗不变）----
+	// ---- 双电源超频 Modifier（占位定义：单口基准 duration×0.5/energy×2；
+	//      2 口起由 coremod MmcrDualPowerMixin 改为 duration×0.35、energy×2.0（每 tick 功率不变）= 时间-30%/单件总耗电-30%）----
 	event.registerModifier('unboundmm:overclock', api.modifierDefinition([
 		api.modifier('duration', 'input', 0.5, 'multiply', false),
 		api.modifier('energy', 'input', 2.0, 'multiply', false)
@@ -90,13 +91,14 @@ MMCREvents.startup(event => {
 		.displayNameKey('machine.unboundmm.assembly_foundry')
 		.recipePool('unboundmm:assembly_foundry')
 		.appearance('ltxi:titanium_panel')
-		.allowModifiers()
+		// MMCR 0.2.9：allowModifiers() 已移除，空 allowedModifierIds=不允许任何 modifier，必须逐个显式放行
+		.allowModifier('unboundmm:overclock')
 		.allowParallelism()
 		.maxParallelAmount(8)
 		.allowMultithreading()
 				.controllerTooltip('接口：物品输入接口×1 + 物品输出接口×1 + 能量输入接口×1~4',
 			'接口可放在塔身任意位置（JEI 搜「接口」）；含流体配方可另加流体输入接口',
-			'并行 8 + 多线程；每个能量输入接口 = 速度×2',
+			'并行 8 + 多线程；2 个能源输入口触发双电源超频：时间 -30%、总耗电 -30%',
 			'结构：3×10×3 竖塔，控制器嵌在底部后墙中央；内部 1×1×8 竖井填「装配机械」×8',
 			'可装配全部星舰组件/模块/套件/控制台')
 		.register()
@@ -115,7 +117,7 @@ MMCREvents.startup(event => {
 		.displayNameKey('machine.unboundmm.thermal_generator')
 		.recipePool('unboundmm:thermal_generator')
 		.appearance('ltxi:titanium_panel')
-		.allowModifiers()
+		.allowModifier('unboundmm:overclock_gen')
 		.recipeBehavior(b => {
 			b.recipeTick(ctx => {
 				const mcx = ctx.machineContext()

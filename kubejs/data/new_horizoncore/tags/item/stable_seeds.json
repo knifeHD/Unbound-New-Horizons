@@ -1,0 +1,10 @@
+{
+  "values": [
+    "new_horizoncore:stable_seed_cold",
+    "new_horizoncore:stable_seed_rad",
+    "new_horizoncore:stable_seed_lowg",
+    "new_horizoncore:stable_seed_highyield",
+    "new_horizoncore:stable_seed_highfiber",
+    "new_horizoncore:stable_seed_disease"
+  ]
+}

@@ -4,6 +4,7 @@ import java.util.function.Supplier;
 
 import me.moltea.newhorizon.NewHorizonCore;
 import me.moltea.newhorizon.menu.ElectrodePressMenu;
+import me.moltea.newhorizon.menu.EliteIceMelterMenu;
 import me.moltea.newhorizon.menu.IceMelterMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -30,6 +31,10 @@ public final class NHMenus {
     public static final Supplier<MenuType<IceMelterMenu>> ICE_MELTER =
             MENUS.register("ice_melter",
                     () -> IMenuTypeExtension.create(IceMelterMenu::new));
+
+    public static final Supplier<MenuType<EliteIceMelterMenu>> ELITE_ICE_MELTER =
+            MENUS.register("elite_ice_melter",
+                    () -> IMenuTypeExtension.create(EliteIceMelterMenu::new));
 
     private NHMenus() {
     }

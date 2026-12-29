@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "kubejs:block/ancient_frozen_pseudo_creature"
+    }
+  }
+}

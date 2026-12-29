@@ -299,6 +299,10 @@ public class ElectricChainsawItem extends AxeItem {
                 charge, max).withStyle(cc));
         tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_chainsaw.recharge",
                 FE_PER_CHARGE, max * FE_PER_CHARGE).withStyle(ChatFormatting.DARK_GRAY));
+        tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_chainsaw.speed")
+                .withStyle(ChatFormatting.GREEN));
+        tooltip.add(Component.translatable("tooltip.new_horizoncore.electric_chainsaw.enchant")
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         if (sawTier() == ElectricChainsawTier.ADVANCED) {
             tooltip.add(Component.translatable(
                     isSingleMode(stack)

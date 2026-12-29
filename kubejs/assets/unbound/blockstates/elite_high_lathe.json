@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_lathe"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_lathe"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_lathe"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_lathe"
+    }
+  }
+}

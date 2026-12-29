@@ -7,7 +7,7 @@
 //   ② 9 台「基础工厂」：中心那台初代机器 → 现代化机器外壳
 //      原版模板（mekanism:mek_data）：
 //          A C B       A/B/D/E = 该类型专属件（四角，IE 阶段材料优先）
-//          I P I       C = #c:circuits/mv（高级电路芯片标签，本包统一）
+//          I P I       C = #c:circuits/lv（电路芯片 T1 标签，本包统一；2026-12-18 由 MV 降为 LV）
 //          D C E       I = #c:ingots/iron
 //                      P = 现代化机器外壳
 //      为什么四角要换：原版四角是红石，9 台工厂原本靠中心那台机器区分；
@@ -39,6 +39,15 @@
 //   ⑩ 高级工厂 5 台改造（2026-12-12 用户定稿，见 ②-2）：提纯/粉碎/富集/熔炼/灌注，
 //      按《MEK基础工厂摆法模板.md》T2 档 = 强化合金 + 本包高级部件 + 高级电路芯片标签(#c:circuits/mv)，
 //      中心统一高级现代化外壳(kubejs:elite_machine_casing)；提纯左右中保留高级泵×2 以与粉碎工厂区分。
+//   ⑪ 化学溶解室配方升级（2026-12-26 用户定稿）：现代化外壳→精英高端机器外壳、
+//      纳米核心处理器(#c:circuits/ultimate)→精英电路芯片(ltxi:t3_circuit)、
+//      2 个基础化学品罐→精英高端电动泵 + 精英高端传送带、4 个强化黑曜石锭→原子合金(#mekanism:alloys/atomic)。
+//   ⑫ 热力蒸馏三件套改造（2026-12-29 用户定稿）：
+//      控制器 2 高级电路芯片→精英电路芯片、铁桶→精英高端机器外壳；
+//      蒸馏方块中心铜锭→718合金框架、钢锭→718合金锭；
+//      阀门高级电路芯片→精英电路芯片。
+//   ⑬ MEK 电动泵铁桶替换（2026-12-29 用户定稿）：
+//      顶部 B 铁桶(minecraft:bucket) → 精英高端电动泵(new_horizoncore:elite_pump)。
 //
 //   ⚠ 基础档 9 条 + 高级档 5 条已按摆法模板改造；elite / ultimate 两档原样保留
 //   ⚠ 加载顺序：本文件排在 unbound_mek_integration.js 之后（m < r）
@@ -75,30 +84,37 @@ ServerEvents.recipes(event => {
 	var MACHINES = [
 		{ id: 'mekanism:antiprotonic_nucleosynthesizer', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"mekanism:alloy_atomic"},"A":{"tag":"c:pellets/antimatter"},"C":{"tag":"c:circuits/ultimate"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["#C#","AXA","#C#"],"result":{"count":1,"id":"mekanism:antiprotonic_nucleosynthesizer"}} },
 		{ id: 'mekanism:chemical_crystallizer', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"A":{"tag":"c:gems/fluorite"},"C":{"tag":"c:circuits/ultimate"},"I":{"tag":"c:ingots/refined_obsidian"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["IAI","CXC","IAI"],"result":{"count":1,"id":"mekanism:chemical_crystallizer"}} },
-		{ id: 'mekanism:chemical_dissolution_chamber', json: {"type":"mekanism:mek_data","category":"misc","key":{"C":{"tag":"c:circuits/ultimate"},"I":{"tag":"c:ingots/refined_obsidian"},"T":{"item":"mekanism:basic_chemical_tank"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["ITI","CXC","ITI"],"result":{"count":1,"id":"mekanism:chemical_dissolution_chamber"}} },
+		// 化学溶解室（2026-12-26 用户定稿）：现代化外壳→精英高端机器外壳、纳米核心处理器→精英电路芯片、
+		//   2 个基础化学品罐→精英高端电动泵 + 精英高端传送带、4 个强化黑曜石锭→原子合金
+		//   I=原子合金（四角） P=精英高端电动泵（上中） B=精英高端传送带（下中）
+		//   C=精英电路芯片（左右中） X=精英高端机器外壳（中心）
+		{ id: 'mekanism:chemical_dissolution_chamber', json: {"type":"mekanism:mek_data","category":"misc","key":{"B":{"item":"new_horizoncore:elite_conveyor"},"C":{"item":"ltxi:t3_circuit"},"I":{"tag":"mekanism:alloys/atomic"},"P":{"item":"new_horizoncore:elite_pump"},"X":{"item":"new_horizoncore:elite_high_casing"}},"pattern":["IPI","CXC","IBI"],"result":{"count":1,"id":"mekanism:chemical_dissolution_chamber"}} },
 		// 化学灌注器（2026-12-04 用户定稿）：四个灌注合金中上排 2 个 → 基础电动泵，
 		//   下排 2 个保留灌注合金。MCM / TXT / ACA（M=电动泵，A=灌注合金）
-		{ id: 'mekanism:chemical_infuser', json: {"type":"mekanism:mek_data","category":"misc","key":{"A":{"tag":"mekanism:alloys/infused"},"C":{"tag":"c:circuits/basic"},"M":{"item":"kubejs:basic_electric_pump"},"T":{"item":"mekanism:basic_chemical_tank"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["MCM","TXT","ACA"],"result":{"count":1,"id":"mekanism:chemical_infuser"}} },
+		{ id: 'mekanism:chemical_infuser', json: {"type":"mekanism:mek_data","category":"misc","key":{"A":{"tag":"mekanism:alloys/infused"},"C":{"tag":"c:circuits/lv"},"M":{"item":"kubejs:basic_electric_pump"},"T":{"item":"mekanism:basic_chemical_tank"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["MCM","TXT","ACA"],"result":{"count":1,"id":"mekanism:chemical_infuser"}} },
 		// 化学氧化机（2026-11-26 用户定稿）：中间动态储罐→现代化机器外壳；
 		//   上面两个灌注合金 → 电动泵 / 传送带；下面两个灌注合金 → 动态储罐 / 电动活塞
 		//   M C B        M=电动泵 B=传送带   P=#mekanism:personal_storage（原样保留）
 		//   P X T        X=现代化机器外壳（原中心动态储罐位）T=基础化学品储罐（原样保留）
 		//   D C V        D=动态储罐 V=电动活塞
 		//   → 氧化机不再吃任何灌注合金，红石化学品链不再有「氧化机←灌注合金←灌注机←红石化学品←氧化机」的绕环
-		{ id: 'mekanism:chemical_oxidizer', json: {"type":"mekanism:mek_data","category":"misc","key":{"B":{"item":"kubejs:basic_conveyor_belt"},"C":{"tag":"c:circuits/basic"},"D":{"item":"mekanism:dynamic_tank"},"M":{"item":"kubejs:basic_electric_pump"},"P":{"tag":"mekanism:personal_storage"},"T":{"item":"mekanism:basic_chemical_tank"},"V":{"item":"kubejs:basic_electric_piston"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["MCB","PXT","DCV"],"result":{"count":1,"id":"mekanism:chemical_oxidizer"}} },
+		{ id: 'mekanism:chemical_oxidizer', json: {"type":"mekanism:mek_data","category":"misc","key":{"B":{"item":"kubejs:basic_conveyor_belt"},"C":{"tag":"c:circuits/lv"},"D":{"item":"mekanism:dynamic_tank"},"M":{"item":"kubejs:basic_electric_pump"},"P":{"tag":"mekanism:personal_storage"},"T":{"item":"mekanism:basic_chemical_tank"},"V":{"item":"kubejs:basic_electric_piston"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["MCB","PXT","DCV"],"result":{"count":1,"id":"mekanism:chemical_oxidizer"}} },
 		{ id: 'mekanism:chemical_washer', json: {"type":"mekanism:mek_data","category":"misc","key":{"B":{"item":"mekanism:basic_fluid_tank"},"C":{"tag":"c:circuits/ultimate"},"I":{"tag":"c:ingots/refined_obsidian"},"T":{"item":"mekanism:basic_chemical_tank"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["IBI","CXC","ITI"],"result":{"count":1,"id":"mekanism:chemical_washer"}} },
-		{ id: 'mekanism:electric_pump', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"A":{"tag":"mekanism:alloys/infused"},"B":{"item":"minecraft:bucket"},"O":{"tag":"c:ingots/osmium"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":[" B ","AXA","OOO"],"result":{"count":1,"id":"mekanism:electric_pump"}} },
-		{ id: 'mekanism:formulaic_assemblicator', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"tag":"c:chests/wooden"},"C":{"tag":"c:circuits/basic"},"P":{"item":"minecraft:crafter"},"S":{"tag":"c:ingots/steel"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["SPS","CXC","S#S"],"result":{"count":1,"id":"mekanism:formulaic_assemblicator"}} },
-		{ id: 'mekanism:fuelwood_heater', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:furnace"},"C":{"tag":"c:circuits/basic"},"S":{"tag":"c:ingots/steel"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["SCS","#X#","SSS"],"result":{"count":1,"id":"mekanism:fuelwood_heater"}} },
+		// 电动泵（2026-12-26 / 12-29 用户定稿）：中心 现代化机器外壳 → 精英高端机器外壳（new_horizoncore:elite_high_casing）；
+		//   两侧 A 灌注合金 → 原子合金（#mekanism:alloys/atomic）；
+		//   顶部 B 铁桶(minecraft:bucket) → 精英高端电动泵(new_horizoncore:elite_pump)；锇锭与摆放不动
+		{ id: 'mekanism:electric_pump', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"A":{"tag":"mekanism:alloys/atomic"},"B":{"item":"new_horizoncore:elite_pump"},"O":{"tag":"c:ingots/osmium"},"X":{"item":"new_horizoncore:elite_high_casing"}},"pattern":[" B ","AXA","OOO"],"result":{"count":1,"id":"mekanism:electric_pump"}} },
+		{ id: 'mekanism:formulaic_assemblicator', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"tag":"c:chests/wooden"},"C":{"tag":"c:circuits/lv"},"P":{"item":"minecraft:crafter"},"S":{"tag":"c:ingots/steel"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["SPS","CXC","S#S"],"result":{"count":1,"id":"mekanism:formulaic_assemblicator"}} },
+		{ id: 'mekanism:fuelwood_heater', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:furnace"},"C":{"tag":"c:circuits/lv"},"S":{"tag":"c:ingots/steel"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["SCS","#X#","SSS"],"result":{"count":1,"id":"mekanism:fuelwood_heater"}} },
 		{ id: 'mekanism:laser', json: {"type":"mekanism:mek_data","category":"misc","key":{"#":{"tag":"c:gems/diamond"},"A":{"tag":"mekanism:alloys/reinforced"},"E":{"item":"mekanism:energy_tablet"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["AE ","AX#","AE "],"result":{"count":1,"id":"mekanism:laser"}} },
 		{ id: 'mekanism:modification_station', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"A":{"tag":"c:pellets/polonium"},"C":{"tag":"c:circuits/ultimate"},"P":{"item":"mekanism:hdpe_sheet"},"W":{"tag":"c:chests/wooden"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["PWP","CXC","PAP"],"result":{"count":1,"id":"mekanism:modification_station"}} },
-		{ id: 'mekanism:nutritional_liquifier', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:bowl"},"C":{"tag":"c:circuits/basic"},"R":{"tag":"c:dusts/redstone"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["RCR","#X#","RCR"],"result":{"count":1,"id":"mekanism:nutritional_liquifier"}} },
+		{ id: 'mekanism:nutritional_liquifier', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:bowl"},"C":{"tag":"c:circuits/lv"},"R":{"tag":"c:dusts/redstone"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["RCR","#X#","RCR"],"result":{"count":1,"id":"mekanism:nutritional_liquifier"}} },
 		{ id: 'mekanism:painting_machine', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"mekanism:dye_base"},"A":{"tag":"mekanism:alloys/infused"},"C":{"tag":"c:circuits/advanced"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["ACA","#X#","ACA"],"result":{"count":1,"id":"mekanism:painting_machine"}} },
-		{ id: 'mekanism:pigment_extractor', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:flint"},"C":{"tag":"c:circuits/basic"},"R":{"tag":"c:dusts/redstone"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["RCR","#X#","RCR"],"result":{"count":1,"id":"mekanism:pigment_extractor"}} },
+		{ id: 'mekanism:pigment_extractor', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"minecraft:flint"},"C":{"tag":"c:circuits/lv"},"R":{"tag":"c:dusts/redstone"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["RCR","#X#","RCR"],"result":{"count":1,"id":"mekanism:pigment_extractor"}} },
 		{ id: 'mekanism:pigment_mixer', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"mekanism:hdpe_rod"},"A":{"tag":"mekanism:alloys/reinforced"},"C":{"tag":"c:circuits/elite"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["ACA","#X#","ACA"],"result":{"count":1,"id":"mekanism:pigment_mixer"}} },
 		{ id: 'mekanism:resistive_heater', json: {"type":"mekanism:mek_data","category":"misc","key":{"E":{"item":"mekanism:energy_tablet"},"I":{"tag":"c:ingots/tin"},"R":{"tag":"c:dusts/redstone"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["IRI","RXR","IEI"],"result":{"count":1,"id":"mekanism:resistive_heater"}} },
 		{ id: 'mekanism:security_desk', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"mekanism:network_reader"},"C":{"tag":"c:circuits/elite"},"G":{"tag":"c:glass_blocks/cheap"},"S":{"tag":"c:ingots/steel"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["SGS","CXC","S#S"],"result":{"count":1,"id":"mekanism:security_desk"}} },
-		{ id: 'mekanism:seismic_vibrator', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"tag":"c:gems/lapis"},"C":{"tag":"c:circuits/basic"},"I":{"tag":"c:ingots/tin"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["I#I","CXC","III"],"result":{"count":1,"id":"mekanism:seismic_vibrator"}} },
+		{ id: 'mekanism:seismic_vibrator', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"tag":"c:gems/lapis"},"C":{"tag":"c:circuits/lv"},"I":{"tag":"c:ingots/tin"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["I#I","CXC","III"],"result":{"count":1,"id":"mekanism:seismic_vibrator"}} },
 		{ id: 'mekanism:solar_neutron_activator', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"#":{"item":"mekanism:hdpe_sheet"},"A":{"tag":"mekanism:alloys/reinforced"},"C":{"tag":"c:circuits/elite"},"I":{"tag":"c:ingots/bronze"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["A#A","CXC","III"],"result":{"count":1,"id":"mekanism:solar_neutron_activator"}} },
 		{ id: 'mekanism:superheating_element', json: {"type":"minecraft:crafting_shaped","category":"misc","key":{"A":{"tag":"mekanism:alloys/basic"},"I":{"tag":"c:ingots/copper"},"X":{"item":"kubejs:modern_machine_casing"}},"pattern":["AIA","IXI","AIA"],"result":{"count":1,"id":"mekanism:superheating_element"}} },
 		// 传送核心（2026-12-12 用户定稿）：沿用原版 #A# / IDI / #A# 摆放
@@ -123,7 +139,7 @@ ServerEvents.recipes(event => {
 	//    [工厂产物, 工厂类型(=原配方 id 尾段), 四角件]
 	//      四角件写单个值 = 四角同款；写 4 元数组 = 左上/右上/左下/右下 分别指定
 	//      A C B
-	//      I P I       A=左上 B=右上 D=左下 E=右下  C=高级电路芯片(#c:circuits/mv)  I=铁锭  P=现代化外壳
+	//      I P I       A=左上 B=右上 D=左下 E=右下  C=电路芯片 T1(#c:circuits/lv)  I=铁锭  P=现代化外壳
 	//      D C E
 	var FACTORIES = [
 		['basic_crushing_factory', 'crushing', [                               // 传送带×2 + 电动活塞×2
@@ -169,7 +185,7 @@ ServerEvents.recipes(event => {
 			B: corner[1],
 			D: corner[2],
 			E: corner[3],
-			C: '#c:circuits/mv',
+			C: '#c:circuits/lv',
 			I: sides[0],
 			J: sides[1],
 			P: CASING
@@ -187,6 +203,7 @@ ServerEvents.recipes(event => {
 	//        A/B/D/E 四角 → 本包高级部件（按工厂类型差异化，避免互相顶掉）
 	//        C 上下中     → #c:circuits/mv 高级电路芯片（本包统一标签，含 LTX t2）
 	//        I/J 左右中   → mekanism:alloy_reinforced 强化合金（原版锭位）
+//                        ⚠ 2026-12-26 用户定稿：灌注工厂左右中改为钛板×2
 	//        P 中心       → kubejs:elite_machine_casing 高级现代化机器外壳
 	//    ⚠ 提纯与粉碎四角完全相同，提纯左右中必须保留 高级电动泵×2，
 	//      否则两条配方材料全同会互相顶掉（与基础档提纯左右中用泵的道理一致）。
@@ -212,7 +229,7 @@ ServerEvents.recipes(event => {
 		['advanced_infusing_factory', 'infusing', [
 			'kubejs:advanced_mechanical_arm', 'kubejs:advanced_electric_pump',
 			'kubejs:advanced_conveyor_belt', 'mekanism:advanced_chemical_tank'
-		]],
+		], ['kubejs:titanium_plate', 'kubejs:titanium_plate']],   // 左右中：钛板×2（2026-12-26 用户定稿，替换强化合金）
 		['advanced_purifying_factory', 'purifying', [
 			'kubejs:advanced_conveyor_belt', 'kubejs:advanced_conveyor_belt',
 			'kubejs:advanced_electric_piston', 'kubejs:advanced_electric_piston'
@@ -265,7 +282,7 @@ ServerEvents.recipes(event => {
 	// ⑥ 加压反应室配方重排（2026-12-04 用户定稿）
 	//    原版（data/mekanism/recipe/pressurized_reaction_chamber.json）：
 	//        S A S     A = #mekanism:alloys/infused（灌注合金，保留）
-	//        C P C     C = #c:circuits/basic（基础电路，保留）
+	//        C P C     C = #c:circuits/lv（电路芯片 T1，2026-12-18 由 basic 标签统一为 lv）
 	//        T # T     T = mekanism:basic_chemical_tank（基础化学品储罐，保留）
 	//    用户改定三处：
 	//        P 富集仓 mekanism:enrichment_chamber  → kubejs:modern_machine_casing
@@ -281,7 +298,7 @@ ServerEvents.recipes(event => {
 		key: {
 			'#': { item: 'kubejs:basic_electric_pump' },
 			A: { tag: 'mekanism:alloys/infused' },
-			C: { tag: 'c:circuits/basic' },
+			C: { tag: 'c:circuits/lv' },
 			P: { item: 'kubejs:modern_machine_casing' },
 			S: { item: 'kubejs:basic_electric_piston' },
 			T: { item: 'mekanism:basic_chemical_tank' }
@@ -325,7 +342,7 @@ ServerEvents.recipes(event => {
 		category: 'misc',
 		key: {
 			'#': { item: 'kubejs:modern_machine_casing' },
-			C: { tag: 'c:circuits/basic' },
+			C: { tag: 'c:circuits/lv' },
 			E: { item: 'mekanism:energy_tablet' },
 			P: { item: 'kubejs:basic_electric_pump' },
 			T: { item: 'mekanism:basic_chemical_tank' },
@@ -335,5 +352,60 @@ ServerEvents.recipes(event => {
 		result: { count: 1, id: 'mekanism:rotary_condensentrator' }
 	})
 
-	console.info('[MEK改造] 钢外壳→现代化机器外壳 ' + nCasing + ' 条｜基础工厂换中心 9 条（提纯另定稿）｜高级工厂T2改造 ' + nAdvFactory + ' 条｜初代机器退役 9 台｜热力发电机配方已删｜加压反应室/电解分离器/气液转化机已重排')
+	// --------------------------------------------------------
+	// ⑫ 热力蒸馏三件套改造（2026-12-29 用户定稿）
+	//    原版 data/mekanism/recipe/thermal_evaporation/*.json 均为 crafting_shaped，
+	//    按原 JSON 逐条重发、只替换指定 key，其余摆放与数量不动。
+	// --------------------------------------------------------
+	// 控制器：CGC / #B# / ###
+	//   C×2 高级电路芯片(#c:circuits/advanced) → 精英电路芯片(ltxi:t3_circuit)
+	//   B   铁桶(minecraft:bucket)              → 精英高端机器外壳(new_horizoncore:elite_high_casing)
+	//   #   热力蒸馏方块 / G 玻璃板 原样保留
+	event.remove({ id: 'mekanism:thermal_evaporation/controller' })
+	event.remove({ output: 'mekanism:thermal_evaporation_controller' })
+	event.custom({
+		type: 'minecraft:crafting_shaped',
+		category: 'misc',
+		key: {
+			'#': { item: 'mekanism:thermal_evaporation_block' },
+			B: { item: 'new_horizoncore:elite_high_casing' },
+			C: { item: 'ltxi:t3_circuit' },
+			G: { tag: 'c:glass_panes' }
+		},
+		pattern: ['CGC', '#B#', '###'],
+		result: { count: 1, id: 'mekanism:thermal_evaporation_controller' }
+	})
+
+	// 蒸馏方块： S / SIS / S
+	//   I 中心铜锭(#c:ingots/copper) → 718合金框架(new_horizoncore:alloy718_casing_frame)
+	//   S×4 钢锭(#c:ingots/steel)    → 718合金锭(kubejs:alloy_718)
+	event.remove({ id: 'mekanism:thermal_evaporation/block' })
+	event.remove({ output: 'mekanism:thermal_evaporation_block' })
+	event.custom({
+		type: 'minecraft:crafting_shaped',
+		category: 'misc',
+		key: {
+			I: { item: 'new_horizoncore:alloy718_casing_frame' },
+			S: { item: 'kubejs:alloy_718' }
+		},
+		pattern: [' S ', 'SIS', ' S '],
+		result: { count: 4, id: 'mekanism:thermal_evaporation_block' }
+	})
+
+	// 阀门： # / #C# / #
+	//   C 高级电路芯片(#c:circuits/advanced) → 精英电路芯片(ltxi:t3_circuit)
+	event.remove({ id: 'mekanism:thermal_evaporation/valve' })
+	event.remove({ output: 'mekanism:thermal_evaporation_valve' })
+	event.custom({
+		type: 'minecraft:crafting_shaped',
+		category: 'misc',
+		key: {
+			'#': { item: 'mekanism:thermal_evaporation_block' },
+			C: { item: 'ltxi:t3_circuit' }
+		},
+		pattern: [' # ', '#C#', ' # '],
+		result: { count: 1, id: 'mekanism:thermal_evaporation_valve' }
+	})
+
+	console.info('[MEK改造] 钢外壳→现代化机器外壳 ' + nCasing + ' 条｜基础工厂换中心 9 条（提纯另定稿）｜高级工厂T2改造 ' + nAdvFactory + ' 条｜初代机器退役 9 台｜热力发电机配方已删｜加压反应室/电解分离器/气液转化机已重排｜热力蒸馏三件套已改造｜电动泵铁桶→精英高端电动泵')
 })

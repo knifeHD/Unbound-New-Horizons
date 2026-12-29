@@ -8,7 +8,21 @@
     "kubejs:moon_base_gold",
     "kubejs:moon_base_redstone",
     "kubejs:moon_base_lapis",
-    "kubejs:moon_base_diamond"
+    "kubejs:moon_base_diamond",
+    "kubejs:moon_base_coal_assoc",
+    "kubejs:moon_base_coal_indicator",
+    "kubejs:moon_base_iron_assoc",
+    "kubejs:moon_base_iron_indicator",
+    "kubejs:moon_base_copper_assoc",
+    "kubejs:moon_base_copper_indicator",
+    "kubejs:moon_base_gold_assoc",
+    "kubejs:moon_base_gold_indicator",
+    "kubejs:moon_base_redstone_assoc",
+    "kubejs:moon_base_redstone_indicator",
+    "kubejs:moon_base_lapis_assoc",
+    "kubejs:moon_base_lapis_indicator",
+    "kubejs:moon_base_diamond_assoc",
+    "kubejs:moon_base_diamond_indicator"
   ],
   "step": "underground_ores"
 }

@@ -88,7 +88,7 @@ ServerEvents.recipes(event => {
 
 	// ---------- ⓪ 2026-12-06 15:14 用户定稿：基础装配机移除 8 条高阶部件 ----------
 	//   巨构装配厂控制器 / 机械臂（装配核心件）/ 装配机械 /
-	//   钛·铌·托林·深渊钽线圈 / 光学模块(LTX) —— 改为「仅高级装配机可制作」。
+	//   钛·铌·深渊钽线圈（原托林线圈 MK4 已移除，5N 超强集热线圈接替第 4 档）/ 光学模块(LTX) —— 改为「仅高级装配机可制作」。
 	//   TABLE 里那 8 条经 global.UB_ASSEMBLY 桥按 ADV_ONLY 名单跳过基础机注册；
 	//   这里再删掉数据包自带、不走桥的机械臂旧配方，基础机才彻底没有机械臂。
 	//   （高级机版本由桥注册，id=unbound:advanced_assembling/...，不受此 remove 影响）
@@ -179,11 +179,11 @@ ServerEvents.recipes(event => {
 		['new_horizoncore:htr_coil_mk1', 2, [['ltxi:slatesteel_ingot', 4], ['kubejs:heat_resist_alloy', 4], ['kubejs:insulation_cotton', 1]], null, 600, ['mekanism:tin', 10]],
 		// 2026-12-05：加热腔核心从工作台搬到装配机，消耗 5mB 锡
 		['kubejs:htr_core', 1, [['kubejs:ceramic_insulator_pad', 4], ['kubejs:steel_bolt', 2], ['kubejs:thermocouple_pair', 1], ['kubejs:htr_casing', 1]], null, 300, ['mekanism:tin', 5]],
-		['new_horizoncore:htr_coil_mk2', 1, [['ltxi:titanium_ingot', 8], ['kubejs:heat_resist_alloy', 4], ['kubejs:insulation_cotton', 8]], null, 600],
+		// 2026-12-20 用户定：钛线圈（MK2）装配加入 300mB 液态焊锡
+		['new_horizoncore:htr_coil_mk2', 1, [['ltxi:titanium_ingot', 8], ['kubejs:heat_resist_alloy', 4], ['kubejs:insulation_cotton', 8]], ['kubejs:liquid_solder', 300], 600],
 		// 2026-12-10 用户定稿：coil_mk3 改三组元线圈（铌骨架 + 针状石墨发热层 + 氧化铝隔热层），
 		//   删旧配方（8铌锭+8耐热合金+16隔热棉），直接用最终新配方
 		['new_horizoncore:htr_coil_mk3', 1, [['ltxi:niobium_ingot', 8], ['kubejs:hop_graphite_ingot', 4], ['kubejs:alumina_brick', 4]], null, 1000],
-		['new_horizoncore:htr_coil_mk4', 1, [['kubejs:tholin_alloy_ingot', 8], ['kubejs:heat_resist_alloy', 8], ['kubejs:insulation_cotton', 16], ['enderio:octadic_capacitor', 1]], null, 1000],
 		['new_horizoncore:htr_coil_mk5', 1, [['spaceploitation:tantalum_ingot', 8], ['kubejs:tholin_alloy_ingot', 4], ['unbound:void_shard', 4], ['kubejs:heat_resist_alloy', 8], ['kubejs:insulation_cotton', 16]], null, 1200],
 		['kubejs:nylon_cloth', 2, [['kubejs:nylon_fiber', 4]], null, 200],
 		['kubejs:computer_chassis', 1, [['kubejs:computer_motherboard', 1], ['kubejs:computer_cpu', 1], ['kubejs:computer_gpu', 1], ['kubejs:computer_ram', 1], ['kubejs:computer_hard_drive', 1], ['kubejs:computer_psu_case', 1]], null, 200],

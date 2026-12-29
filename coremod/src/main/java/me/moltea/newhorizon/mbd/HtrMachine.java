@@ -35,7 +35,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
  * <p><b>结构 4宽×4高×5深（80 格）</b>：底层后排排气口 ×2 + 主控嵌底层正面，
  * 两层整片线圈（各 16 格共 32），中央层加热腔核心 2×2。
  *
- * <p><b>线圈 5 档</b>（{@code htr_coil_mk1..5}）：MBD2 部件，冷/热只是 MachineState——
+ * <p><b>线圈 4 档 MBD2 部件</b>（{@code htr_coil_mk1..3, mk5}）+ 5N 超强集热线圈（接替原 MK4 托林线圈，第 4 档）：
+ * MBD2 部件冷/热只是 MachineState——
  * 根状态 = 冷线圈模型，{@code working} 子状态 = 炽热发光模型（沿用 unboundmm 的
  * {@code coil_mkN} / {@code coil_mkN_lit} 原贴图，材质零新画）。主机开跑 → 全部部件
  * 自动切 working 态（部件状态名跟随主机，{@code ProxyPartBlockEntity.getProxyState()}
@@ -46,7 +47,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *   <li>配方档位（tholin=3 / tantalum=4 / abyss=5，其余=1）；结构内最低线圈档
  *       &lt; 配方档 → 取消；</li>
  *   <li>超档加成（原规则）：时长 ×0.8×0.4^(extra-1)、能耗 -5%/档；</li>
- *   <li>档位 ≥3（超频配方）需 ≥2 个能量接口（LV/MV 电源输入口都算）；</li>
+ *   <li>档位 ≥3（超频配方）需 ≥2 个能量接口（LV/MV/HV 电源输入口都算）；</li>
  *   <li>轰鸣：工作时每 40t 播 unboundmm:htr_furnace（sounds.json 走原版注册）。</li>
  * </ul>
  *
@@ -61,10 +62,25 @@ public final class HtrMachine {
     /** 配方类型 {@code new_horizoncore:htr}。 */
     public static final ResourceLocation RECIPE_TYPE_ID = rl("htr");
 
-    /** 线圈部件 ×5 档。 */
+    /**
+     * MBD2 线圈部件 ×4 档（2026-12-29 移除原 MK4 托林线圈，由 5N 超强集热线圈接替第 4 档）：
+     * MK1 石板钢 / MK2 钛 / MK3 铌 / MK5 深渊钽。
+     */
     public static final ResourceLocation[] COILS = {
             rl("htr_coil_mk1"), rl("htr_coil_mk2"), rl("htr_coil_mk3"),
-            rl("htr_coil_mk4"), rl("htr_coil_mk5")};
+            rl("htr_coil_mk5")};
+
+    /** 原 MK4 托林线圈：已从 HTR 线圈体系移除（保留常量仅为明确禁用口径）。 */
+    public static final ResourceLocation COIL_MK4_REMOVED = rl("htr_coil_mk4");
+
+    /**
+     * 5N 超强集热线圈（第 4 档，2026-12-29 接替原 MK4 托林线圈，拥有其功率与性能）：
+     * 普通方块（走原版渲染才能用 Fusion 连接纹理），不放进 {@link #COILS}（那些是 MBD2 部件注册），
+     * 但结构线圈位同样接受它，判档按第 4 档处理（超档加成公式与原 MK4 完全一致）、炽热态由事件同步。
+     */
+    public static final ResourceLocation COIL_MK6 = rl("htr_coil_mk6");
+    /** 5N 超强集热线圈在 HTR 中的等效档位（继承原 MK4 托林线圈）。 */
+    public static final int COIL_MK6_TIER = 4;
 
     // 结构方块：直接复用 kubejs 旧版（材质/硬度不变，材质零新画）
     /** 机壳。 */
@@ -96,7 +112,7 @@ public final class HtrMachine {
     public static void onRecipeTypeRegistry(MBDRegistryEvent.MBDRecipeType event) {
         // 物品入×4 / 出×2 / 流体入×1（钢配方带液态氧）
         event.register(new MBDRecipeType(RECIPE_TYPE_ID)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 2, 1, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 3, 4, 3, 0, 0))));
     }
 
     // ---------------- 线圈部件（冷/热两态，材质全部沿用旧贴图） ----------------
@@ -216,7 +232,7 @@ public final class HtrMachine {
      * y1：   XXXX | KKKK | XOOX | KKKK | XXXX      加热腔核心 2×2
      * y0 底：XVVX | KKKK | XXXX | KKKK | XCXX      排气口 ×2（底·后）、主控（底·前）
      * </pre>
-     * K = 线圈（5 档任意，整片不可替换）；X = 机壳（可嵌接口）；V = 排气口或机壳。
+     * K = 线圈（MK1/MK2/MK3/5N超强集热线圈/MK5 任意，整片不可替换）；X = 机壳（可嵌接口）；V = 排气口或机壳。
      */
     private static BlockPattern buildPattern(MBDMultiblockMachine machine) {
         Block casing = BuiltInRegistries.BLOCK.get(CASING);
@@ -225,8 +241,8 @@ public final class HtrMachine {
         Block coil1 = BuiltInRegistries.BLOCK.get(COILS[0]);
         Block coil2 = BuiltInRegistries.BLOCK.get(COILS[1]);
         Block coil3 = BuiltInRegistries.BLOCK.get(COILS[2]);
-        Block coil4 = BuiltInRegistries.BLOCK.get(COILS[3]);
-        Block coil5 = BuiltInRegistries.BLOCK.get(COILS[4]);
+        Block coil5 = BuiltInRegistries.BLOCK.get(COILS[3]);
+        Block coil6 = BuiltInRegistries.BLOCK.get(COIL_MK6);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
         // 通用接口族：MV + LV 两套都认（铁律：不许单独注册新接口）
@@ -240,12 +256,19 @@ public final class HtrMachine {
         Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
         Block lvFluidOut = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_OUT);
         Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        // 2026-12-26：HV 通用接口兼容（三套通用口都认）
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
 
-        // 线圈位：5 档任意混放（实际档位要求由 HtrEvents 判档）。
+        // 线圈位：MK1/MK2/MK3/5N超强集热线圈/MK5 任意混放（实际档位要求由 HtrEvents 判档）。
+        // 2026-12-29：原 MK4 托林线圈已移除，5N 线圈接替第 4 档；旧存档中的 mk4 不再被结构接受。
         // 2026-12-14 复审撤销"朝向修复"：反编译核实 PredicateBlocks 只比对 getBlock()
         // 的方块身份，facing 不参与匹配；rotateFollowController 对线圈成型无影响。
         // 先前 noRotateFollow 无效，已移除线圈位调用（方法一并删除）。
-        TraceabilityPredicate coil = Predicates.blocks(coil1, coil2, coil3, coil4, coil5);
+        TraceabilityPredicate coil = Predicates.blocks(coil1, coil2, coil3, coil5, coil6);
 
         // 2026-12-14 根因修复：接口 LV/MV 必须"任一即可"，不能写成两个 predicate 各自 or。
         // 反编译核实：TraceabilityPredicate.or() 会生成【两个独立 PatternPredicate】，
@@ -254,22 +277,22 @@ public final class HtrMachine {
         // 前期只有 LV 口时 MV 那半永远凑不齐 → 表现"换什么线圈都不成型"（线圈朝向无关）。
         // 正解：把 LV/MV 塞进同一个 Predicates.blocks(mv, lv)，minCount/maxCount 就作用于
         // "这一类接口的总数"，MV 或 LV 任一满足即可；energy 合并计数 ≤2 也与此一致。
-        TraceabilityPredicate itemIn = Predicates.blocks(mvItemIn, lvItemIn)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(1, 0);
-        TraceabilityPredicate itemOut = Predicates.blocks(mvItemOut, lvItemOut)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(1, 0);
-        TraceabilityPredicate fluidIn = Predicates.blocks(mvFluidIn, lvFluidIn)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(1, 0);
-        // 2026-12-15 用户定稿 · 模板规则：HTR 配方没有任何流体输出 → 流体输出口不强制
-        // （保留可放、上限 1），只有「配方里出现过」的四类口强制至少 1 个。
-        TraceabilityPredicate fluidOut = Predicates.blocks(mvFluidOut, lvFluidOut)
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：HTR 11 条配方里只有「铁+液氧→钢」要流体输入，
+        // 其余 10 条纯物品烧制 → 四类接口一律只保留上限、不设下限、按需放置（缺哪类只影响对应配方）。
+        TraceabilityPredicate itemIn = Predicates.blocks(mvItemIn, lvItemIn, hvItemIn)
                 .setMaxGlobalLimited(1, 0);
-        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn, lvEnergyIn)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(2, 0);
+        TraceabilityPredicate itemOut = Predicates.blocks(mvItemOut, lvItemOut, hvItemOut)
+                .setMaxGlobalLimited(1, 0);
+        TraceabilityPredicate fluidIn = Predicates.blocks(mvFluidIn, lvFluidIn, hvFluidIn)
+                .setMaxGlobalLimited(1, 0);
+        TraceabilityPredicate fluidOut = Predicates.blocks(mvFluidOut, lvFluidOut, hvFluidOut)
+                .setMaxGlobalLimited(1, 0);
+        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn, lvEnergyIn, hvEnergyIn)
+                .setMaxGlobalLimited(2, 0);
 
         // 机壳位可嵌接口（沿旧版「接口嵌前/中/后三片机壳位」）
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(itemIn).or(itemOut).or(fluidIn).or(fluidOut).or(energyIn);
+                .or(itemIn).or(itemOut).or(fluidIn).or(fluidOut).or(energyIn).or(NHParallelChamber.predicate());
         TraceabilityPredicate v = Predicates.blocks(vent).or(Predicates.blocks(casing));
 
         FactoryBlockPattern factory = FactoryBlockPattern.start(
@@ -295,10 +318,19 @@ public final class HtrMachine {
         return new MultiblockShapeInfo[]{new MultiblockShapeInfo(pattern.getPreview(repetition))};
     }
 
-    /** 线圈档位：部件 id → 1..5，非线圈返回 0。 */
+    /**
+     * 线圈档位：部件 id → 1..5（其中 5N 超强集热线圈 = 4，接替已移除的 MK4 托林线圈），
+     * 非线圈或已移除的 mk4 返回 0。
+     */
     public static int coilTierOf(ResourceLocation partId) {
         if (!NewHorizonCore.MODID.equals(partId.getNamespace())
                 || !partId.getPath().startsWith("htr_coil_mk")) {
+            return 0;
+        }
+        if (partId.equals(COIL_MK6)) {
+            return COIL_MK6_TIER;
+        }
+        if (partId.equals(COIL_MK4_REMOVED)) {
             return 0;
         }
         try {

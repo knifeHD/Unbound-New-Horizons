@@ -232,8 +232,8 @@ public final class HabitatMachines {
         // v10：氧气/燃料罐与电力都来自结构里的 MV 接口 part，MBD2 会把 part 的
         // recipe handler 汇总到主控 holder，配方从接口读写；主控自身不再放重复 trait，
         // 避免同一路流体/能量被两个 handler 各扣一次。
-        // 配件数量在 buildPattern 强制：1~2 个 MV 流体口（燃料/氧气）+ 1~2 个化学品口（MEK 氧）
-        // + 严格 2 个 MV 能量口。
+        // 配件上限在 buildPattern 限制：MV 流体口 ≤2、化学品口（MV/LV）≤2、MV 能量口 ≤2；
+        // 下限不强制（2026-12-20 同步反应釜：按需放置，流体氧版/化学品氧版不必被迫摆两类口）。
 
         // 运行配方逻辑：氧气+燃料+电力，无物品、无产物，按 priority 择优燃料。
         // 核心舱 / 走廊用各自配方类型，消耗量相差 4 倍。
@@ -293,24 +293,27 @@ public final class HabitatMachines {
         Block part = BuiltInRegistries.BLOCK.get(DOOR_PART);
         Block controller = BuiltInRegistries.BLOCK.get(id);
 
-        // v14（2026-12-15 用户定稿 · 模板规则）：配方里存在流体输入、化学品输入（化学品氧版）
-        // 与能量输入 → 三类接口全部强制至少 1 个：
-        //   · 流体口 1~2 个（化学品氧版接燃料；流体氧版接氧气+燃料）；
-        //   · 化学品口 1~2 个（MEK 氧气，MV/LV 都认）；
-        //   · 能量口严格 2 个 MV（沿用 2026-12-12 定稿）。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：三类接口只保留上限、不设下限、按需放置：
+        //   · MV 流体口 0~2 个（流体氧版接氧气+燃料；化学品氧版接燃料）；
+        //   · 化学品口 0~2 个（MV/LV 都认，MEK 气管氧气）；
+        //   · MV 能量口 0~2 个。
         Block mvFluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block mvEnergyIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
         Block mvChemIn = BuiltInRegistries.BLOCK.get(NHMvPorts.CHEM_IN);
         Block lvChemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.CHEM_IN);
+        // 2026-12-26：LV / HV 通用接口全部兼容（三套通用口都认）
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvChemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.CHEM_IN);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
 
-        TraceabilityPredicate fluidIn = Predicates.blocks(mvFluidIn)
-                .setMinGlobalLimited(1, 2).setMaxGlobalLimited(2, 2);
-        // 2026-12-15 用户定稿 · 模板规则：化学品氧版配方需要化学品输入 → 化学品输入口强制
-        // 至少 1 个（MV 与 LV 口都认，上限 2）。
-        TraceabilityPredicate chemIn = Predicates.blocks(mvChemIn, lvChemIn)
-                .setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1);
-        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn)
-                .setMinGlobalLimited(2, 2).setMaxGlobalLimited(2, 2);
+        TraceabilityPredicate fluidIn = Predicates.blocks(mvFluidIn, lvFluidIn, hvFluidIn)
+                .setMaxGlobalLimited(2, 2);
+        TraceabilityPredicate chemIn = Predicates.blocks(mvChemIn, lvChemIn, hvChemIn)
+                .setMaxGlobalLimited(2, 1);
+        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn, lvEnergyIn, hvEnergyIn)
+                .setMaxGlobalLimited(2, 2);
         // v12：三种导电机器外壳可插入结构实心位。四种外壳谓词都或进 X/G/S/F，
         // 共用同一个实例 → setMaxGlobalLimited 的计数在整个 pattern 内共享，
         // 也就是「核心舱/走廊各自最多 10 个机器外壳」（三种合计），与端口限制同理。
@@ -325,25 +328,30 @@ public final class HabitatMachines {
         Block iFluidOut = BuiltInRegistries.BLOCK.get(IndoorPorts.FLUID_OUT);
         Block iChemIn = BuiltInRegistries.BLOCK.get(IndoorPorts.CHEM_IN);
         Block iChemOut = BuiltInRegistries.BLOCK.get(IndoorPorts.CHEM_OUT);
-        TraceabilityPredicate indoorFluidIn = Predicates.blocks(iFluidIn)
+        // 2026-12-26：HV 室内传输口也认（与 MV 室内口同槽位）
+        Block hiFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.INDOOR_FLUID_IN);
+        Block hiFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.INDOOR_FLUID_OUT);
+        Block hiChemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.INDOOR_CHEM_IN);
+        Block hiChemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.INDOOR_CHEM_OUT);
+        TraceabilityPredicate indoorFluidIn = Predicates.blocks(iFluidIn, hiFluidIn)
                 .setMaxGlobalLimited(MAX_INSERTED_PORT, 0);
-        TraceabilityPredicate indoorFluidOut = Predicates.blocks(iFluidOut)
+        TraceabilityPredicate indoorFluidOut = Predicates.blocks(iFluidOut, hiFluidOut)
                 .setMaxGlobalLimited(MAX_INSERTED_PORT, 0);
-        TraceabilityPredicate indoorChemIn = Predicates.blocks(iChemIn)
+        TraceabilityPredicate indoorChemIn = Predicates.blocks(iChemIn, hiChemIn)
                 .setMaxGlobalLimited(MAX_INSERTED_PORT, 0);
-        TraceabilityPredicate indoorChemOut = Predicates.blocks(iChemOut)
+        TraceabilityPredicate indoorChemOut = Predicates.blocks(iChemOut, hiChemOut)
                 .setMaxGlobalLimited(MAX_INSERTED_PORT, 0);
 
         // X/G/S 壳位允许被能量/流体/化学品端口替换；F 框架；门、C 主控、空气不替换。
         // 四种实心结构位都额外接受机器外壳（10 个上限）与四种室内传输口（每种 4 个上限）。
         TraceabilityPredicate x = Predicates.blocks(casing).or(fluidIn).or(chemIn).or(energyIn)
-                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut);
+                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut).or(NHParallelChamber.predicate());
         TraceabilityPredicate g = Predicates.blocks(glass).or(fluidIn).or(chemIn).or(energyIn)
-                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut);
+                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame).or(machineCasing)
-                .or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut);
+                .or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut).or(NHParallelChamber.predicate());
         TraceabilityPredicate s = Predicates.blocks(casing).or(fluidIn).or(chemIn).or(energyIn)
-                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut);
+                .or(machineCasing).or(indoorFluidIn).or(indoorFluidOut).or(indoorChemIn).or(indoorChemOut).or(NHParallelChamber.predicate());
 
         FactoryBlockPattern factory = FactoryBlockPattern.start(
                 RelativeDirection.LEFT, RelativeDirection.FRONT, RelativeDirection.UP);

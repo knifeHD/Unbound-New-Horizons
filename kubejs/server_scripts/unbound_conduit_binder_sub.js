@@ -9,6 +9,8 @@
 //   ⚠ 排除清单（重生成时勿再加回）：
 //   · conduit/construction_alloy_energy_conduit —— 2026-12-06 21:11 工作台配方
 //     全退役，改走装配机（unbound_rubber.js：4超高压线圈+200mB液态橡胶→×8）
+//   · conduit/energetic_silver_energy_conduit 与 _from_diamond —— 2026-12-27 用户指令：
+//     两个工作台配方连同 EIO 原版两个全部退役，改走精英高端装配机（unbound_energetic_silver_conduit_elite.js，25 号电路）
 //   · conduit/crude_energy_conduit 的 I 位已手动改为 仅铜锭（2026-12-15，
 //     原铜/铁二选一会与极速物品导管同形同料冲突），重生成后须再改回仅铜
 // ============================================================
@@ -55,10 +57,6 @@ ServerEvents.recipes(event => {
 	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:energetic_silver_energy_conduit"},"I":{"item":"enderio_evolution:crystalline_alloy_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:crystalline_energy_conduit"},"count":8,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_crystalline_energy_conduit')
 	// conduit/crystalline_pink_slime_energy_conduit
 	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:crystalline_energy_conduit"},"I":{"item":"enderio_evolution:crystalline_pink_slime_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:crystalline_pink_slime_energy_conduit"},"count":8,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_crystalline_pink_slime_energy_conduit')
-	// conduit/energetic_silver_energy_conduit
-	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:construction_alloy_energy_conduit"},"I":{"item":"enderio_evolution:energetic_silver_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:energetic_silver_energy_conduit"},"count":8,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_energetic_silver_energy_conduit')
-	// conduit/energetic_silver_energy_conduit_from_diamond
-	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"item":"minecraft:diamond"},"I":{"item":"enderio_evolution:energetic_silver_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:energetic_silver_energy_conduit"},"count":8,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_energetic_silver_energy_conduit_from_diamond')
 	// conduit/gold_crude_energy_conduit
 	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:crude_energy_conduit"},"I":{"item":"enderio_evolution:crude_steel_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:gold_crude_energy_conduit"},"count":8,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_gold_crude_energy_conduit')
 	// conduit/melodic_chemical_conduit
@@ -79,5 +77,5 @@ ServerEvents.recipes(event => {
 	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:melodic_fluid_conduit"},"I":{"item":"enderio_evolution:stellar_alloy_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:stellar_fluid_conduit"},"count":6,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_stellar_fluid_conduit')
 	// conduit/stellar_item_conduit
 	event.custom({"type":"minecraft:crafting_shaped","category":"misc","key":{"B":{"item":"kubejs:coated_resin"},"C":{"type":"enderio:conduit","conduit_type":"enderio_evolution:melodic_item_conduit"},"I":{"item":"enderio_evolution:stellar_alloy_ingot"}},"pattern":["BBB","ICI","BBB"],"result":{"components":{"enderio:conduit":"enderio_evolution:stellar_item_conduit"},"count":6,"id":"enderio:conduit"}}).id('kubejs:conduit_alt/conduit_stellar_item_conduit')
-	console.info('[EIO线缆] 涂胶树脂替代配方已注册：EIO 16 条 + EVO 16 条' )
+	console.info('[EIO线缆] 涂胶树脂替代配方已注册：EIO 16 条 + EVO 14 条（充能银能量导管 2 条已删除，改走精英高端装配机）')
 })

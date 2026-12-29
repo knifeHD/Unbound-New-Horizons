@@ -25,8 +25,8 @@
       "tick_chance": 0.003
     },
     "music": {
-      "max_delay": 7200,
-      "min_delay": 4800,
+      "max_delay": 400,
+      "min_delay": 200,
       "replace_current_music": true,
       "sound": "unbound:music.moon"
     }
@@ -40,7 +40,6 @@
     [],
     [],
     [
-      "unbound:ore_ilmenite_ore",
       "unbound:moon_boulder"
     ],
     [],

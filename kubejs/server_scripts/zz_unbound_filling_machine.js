@@ -44,7 +44,13 @@ ServerEvents.recipes(event => {
 		['kubejs:dirty_dust_tellurium',   'abyssia:tellurium_powder'],
 		['kubejs:dirty_dust_titanium',    'unbound:titanium_dust'],
 		['kubejs:dirty_dust_niobium',     'kubejs:dust_niobium'],
-		['mekanism:dirty_dust_osmium',    'mekanism:dust_osmium']
+		['mekanism:dirty_dust_osmium',    'mekanism:dust_osmium'],
+		// 2026-12-20：地表碎石新增 5 种污浊粉（口径同 unbound_ore_unify 标准件）
+		['kubejs:dirty_dust_coal',        'mekanism:dust_coal'],
+		['kubejs:dirty_dust_redstone',    'minecraft:redstone'],
+		['kubejs:dirty_dust_lapis',       'mekanism:dust_lapis_lazuli'],
+		['kubejs:dirty_dust_diamond',     'mekanism:dust_diamond'],
+		['kubejs:dirty_dust_sulfur',      'mekanism:dust_sulfur']
 	]
 	WASH.forEach(function (w) {
 		list.push({ in: { item: w[0] }, fluid: { tag: 'minecraft:water' }, amount: 250, out: w[1], count: 1, duration: 100 })

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "kubejs:block/venus_highland_rock",
+    "particle": "kubejs:block/venus_highland_rock"
+  }
+}

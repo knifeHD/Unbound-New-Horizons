@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/vanadium",
+  "products": [
+    {
+      "item": "abyssia:vanadium_powder",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_vanadium"
+  },
+  "processing_steps": 40
+}

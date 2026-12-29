@@ -108,7 +108,7 @@ ServerEvents.recipes(event => {
 		if (inp.item.item != null) content.item = inp.item.item
 		else content.tag = inp.item.tag
 		content.count = inp.count
-		event.custom({
+		global.UB_RFH(event, {
 			type: 'new_horizoncore:htr',
 			priority: 0,
 			duration: tick,
@@ -117,7 +117,7 @@ ServerEvents.recipes(event => {
 				forge_energy: [{ content: FPT, perTick: true }]
 			},
 			outputs: { item: [{ content: { item: out, count: n } }] }
-		}).id('kubejs:htr_port/' + p.id.replace(/[:\/]/g, '_'))
+		}, 'kubejs:htr_port/' + p.id.replace(/[:\/]/g, '_'))
 		console.info('[HTR移植] ' + p.id + ' → ' + out + ' x' + n + ' @ ' + tick + 't x ' + FPT + ' FE/t')
 	}
 
@@ -184,7 +184,7 @@ ServerEvents.recipes(event => {
 	// ---- 新配方：三锭直烧复合锭 ×1（不走坯的捷径）
 	//   2026-11-28 用户定稿铁律：复杂合金锭（多输入合成的锭）产出必须只有 1 个，
 	//   否则配合粉碎链（MEK ×2 等）会价值增殖 ----
-	event.custom({
+	global.UB_RFH(event, {
 		type: 'new_horizoncore:htr',
 		priority: 0,
 		duration: 400,
@@ -197,7 +197,7 @@ ServerEvents.recipes(event => {
 			forge_energy: [{ content: FPT, perTick: true }]
 		},
 		outputs: { item: [{ content: { item: 'kubejs:composite_alloy_ingot', count: 1 } }] }
-	}).id('kubejs:htr_port/composite_direct')
+	}, 'kubejs:htr_port/composite_direct')
 	console.info('[HTR移植] 新配方：高强度铁合金锭+康铜锭+生动合金锭 → 复合材料锭 x1（400t，复杂合金锭=产出1铁律）')
 
 	console.info('[HTR移植] 完成：普通粉锭 ' + ports.length + ' 条 + 坯体 17 条（硬编码，产量+1）+ 下界合金碎片 1 条 + 直烧捷径 1 条')

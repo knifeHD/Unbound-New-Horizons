@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/cobalt",
+  "products": [
+    {
+      "item": "abyssia:cobalt_powder",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_cobalt"
+  },
+  "processing_steps": 40
+}

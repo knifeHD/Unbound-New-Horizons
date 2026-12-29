@@ -36,13 +36,10 @@ ServerEvents.recipes(event => {
 		{ k: 'vanadium',  ingot: 'abyssia:vanadium_ingot' },
 		{ k: 'yttrium',   ingot: 'abyssia:yttrium_ingot' },
 		{ k: 'tellurium', ingot: 'abyssia:tellurium_ingot' },
-		// 2026-11-25 并链：钛（ltxi 钛锭）
-		// 2026-12-06 用户定稿：钛坯体的原料锁 c:dusts/titanium = LTX 纯净钛粉（unbound:titanium_dust），
-		//   不吃 c:dusts/ilmenite（钛铁矿粉走金红石产线）—— 两条独立的矿物处理线。
-		//   unbound:titanium_ingot 已退场，坯体出口改 ltxi:titanium_ingot。
+		// 2026-12-25 用户定稿：钛退出坯体体系——删除纯净钛坯体 → 钛锭的烧炼配方
+		//   （电弧炉 kubejs:purified_billet/titanium_arc；普通熔炉/高炉本就已封死）。
 		// 2026-12-10 铌退出坯体体系（替换老链）：ltxi:niobium_ingot 唯一来源 = S4 湿法线电子束炉，
 		//   不再有 purified_billet_niobium → 电弧炉 → 铌锭 这条路径。
-		{ k: 'titanium',  ingot: 'ltxi:titanium_ingot' }
 	]
 
 	// --------------------------------------------------------
@@ -98,5 +95,13 @@ ServerEvents.recipes(event => {
 		event.remove({ type: 'minecraft:smelting', input: `kubejs:purified_billet_${m.k}` })
 		event.remove({ type: 'minecraft:blasting', input: `kubejs:purified_billet_${m.k}` })
 	})
-	console.info('[纯净矿坯体] 16 种：9 粉 + 立方体模具 →(冲压机) 坯体 →(电弧炉) ×10 锭')
+
+	// 2026-12-25：钛坯体退出后显式清残留（含旧存档数据包/其他脚本可能补回的烧炼配方）
+	event.remove({ id: 'kubejs:purified_billet/titanium_arc' })
+	event.remove({ type: 'immersiveengineering:arc_furnace', input: { item: 'kubejs:purified_billet_titanium' } })
+	event.remove({ type: 'minecraft:smelting', input: 'kubejs:purified_billet_titanium' })
+	event.remove({ type: 'minecraft:blasting', input: 'kubejs:purified_billet_titanium' })
+	event.remove({ type: 'minecraft:smelting', output: 'ltxi:titanium_ingot', input: 'kubejs:purified_billet_titanium' })
+	event.remove({ type: 'minecraft:blasting', output: 'ltxi:titanium_ingot', input: 'kubejs:purified_billet_titanium' })
+	console.info('[纯净矿坯体] 15 种（钛已退出）：9 粉 + 立方体模具 →(冲压机) 坯体 →(电弧炉) ×10 锭；纯净钛坯体全部配方已移除')
 })

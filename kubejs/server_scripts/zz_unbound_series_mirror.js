@@ -129,8 +129,8 @@ ServerEvents.recipes(event => {
 		return n
 	}
 
-	function applyAdvancedStandard(c, tickTime, fallback) {
-		var dur = Math.max(1, Math.round((tickTime || fallback) * 0.85))
+	function applyAdvancedStandard(c, tickTime, fallback, factor) {
+		var dur = Math.max(1, Math.round((tickTime || fallback) * 0.85 * (factor || 1)))
 		var fe = complexityOf(c) <= 2 ? 280 : (complexityOf(c) <= 4 ? 320 : 360)
 		var probe = { inputs: c.inputs, outputs: c.outputs }
 		if (global.UB_ASSEMBLY_IS_HIGH_PRECISION && global.UB_ASSEMBLY_IS_HIGH_PRECISION(probe)) {
@@ -141,11 +141,12 @@ ServerEvents.recipes(event => {
 	}
 
 	// ---------- 镜像执行 ----------
-	// [池名, 基础配方类型, 基础工时兜底, 高级配方类型, 高级工时兜底, 是否冲压模具处理]
+	// [池名, 基础配方类型, 基础工时兜底, 高级配方类型, 高级工时兜底, 是否冲压模具处理, 工时倍率]
+	// 2026-12-20：冲压机（基础+高级）整体工时 ×0.8（加快 20%）；激光/电弧保持 ×1.0
 	var MIRROR = [
-		['unboundmm:basic_laser_engraver', 'new_horizoncore:basic_laser_cutting', 200, 'new_horizoncore:advanced_laser_cutting', 200, false],
-		['unboundmm:plate_roller',         'new_horizoncore:basic_pressing',      160, 'new_horizoncore:advanced_pressing',      160, true],
-		['unboundmm:arc_alloy_furnace',    'new_horizoncore:basic_arc_furnacing', 200, 'new_horizoncore:advanced_arc_furnacing', 200, false]
+		['unboundmm:basic_laser_engraver', 'new_horizoncore:basic_laser_cutting', 200, 'new_horizoncore:advanced_laser_cutting', 200, false, 1.0],
+		['unboundmm:plate_roller',         'new_horizoncore:basic_pressing',      160, 'new_horizoncore:advanced_pressing',      160, true, 0.8],
+		['unboundmm:arc_alloy_furnace',    'new_horizoncore:basic_arc_furnacing', 200, 'new_horizoncore:advanced_arc_furnacing', 200, false, 1.0]
 	]
 
 	var stat = {}
@@ -157,23 +158,24 @@ ServerEvents.recipes(event => {
 		for (var ri = 0; ri < list.length; ri++) {
 			var j = list[ri]
 			var tickTime = j.tick_time
+			var factor = MIRROR[mIdx][6] || 1
 			var c = convert(j.requirements || [])
 
-			// —— 基础版（原样复制）——
+			// —— 基础版（原样复制，工时按池倍率）——
 			var cBasic = { inputs: JSON.parse(JSON.stringify(c.inputs)), outputs: JSON.parse(JSON.stringify(c.outputs)), moldsIn: c.moldsIn }
 			if (MIRROR[mIdx][5]) applyMolds(cBasic)
 			event.custom({
 				type: MIRROR[mIdx][1],
 				priority: 0,
-				duration: tickTime || MIRROR[mIdx][2],
+				duration: Math.max(1, Math.round((tickTime || MIRROR[mIdx][2]) * factor)),
 				inputs: cBasic.inputs,
 				outputs: cBasic.outputs
 			}).id('kubejs:series_mirror/basic_' + pool.replace(/[:_]/g, '_') + '_' + stat[pool])
 
-			// —— 高级版（高级标准）——
+			// —— 高级版（高级标准，工时再乘池倍率）——
 			var cAdv = { inputs: JSON.parse(JSON.stringify(c.inputs)), outputs: JSON.parse(JSON.stringify(c.outputs)), moldsIn: c.moldsIn }
 			if (MIRROR[mIdx][5]) applyMolds(cAdv)
-			var durAdv = applyAdvancedStandard(cAdv, tickTime, MIRROR[mIdx][4])
+			var durAdv = applyAdvancedStandard(cAdv, tickTime, MIRROR[mIdx][4], factor)
 			event.custom({
 				type: MIRROR[mIdx][3],
 				priority: 0,

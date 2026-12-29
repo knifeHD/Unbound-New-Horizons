@@ -51,7 +51,7 @@ import org.appliedenergistics.yoga.YogaOverflow;
  *
  * <p><b>能力</b>：收录 MEK 化学氧化机全部配方（Mekanism 本体 22 + Elements 1 +
  * Extras 9 + KubeJS 氟气 1 = 33 条），格式同 MEK 氧化机：1 物品进 → 1 化学品出。
- * 单格物品槽（六面进出）、单格流体槽（六面输出）、单格化学品槽（六面输出）。
+ * 单格物品槽（六面只进）、单格流体槽（六面只出）、单格化学品槽（六面只出）。
  *
  * <p><b>高级档规格</b>：储电 150000 FE、接收 5120 FE/t，配方统一 352 FE/t；
  * 工时按高级机默认 ×0.85（MEK 原生 100t → 85t）。
@@ -131,7 +131,7 @@ public final class AdvancedChemicalOxidizerMachine {
                 .child("working", working -> working.modelRenderer(MODEL_WORKING).lightLevel(2))
                 .build();
 
-        // 物品槽：单格，六面可进可出（IO.BOTH）；配方只把它当输入
+        // 物品槽：单格，六面只进（IO.IN）；配方只把它当输入
         ItemSlotCapabilityTraitDefinition itemIn = itemTrait(TRAIT_ITEM_IN);
         // 流体 / 化学品：单格，六面输出
         FluidTankCapabilityTraitDefinition fluidOut = fluidTrait(TRAIT_FLUID_OUT, IO.OUT);
@@ -173,7 +173,7 @@ public final class AdvancedChemicalOxidizerMachine {
                         .creativeTab(new ToggleCreativeTab(DEVICES_TAB))
                         .itemTooltips(List.of(
                                 Component.literal("§7单方块：高级现代化机器外壳，正面方形氧化视窗动画"),
-                                Component.literal("§8物品六面进出 / 流体、化学品六面输出，各一格"),
+                                Component.literal("§8物品六面只进 / 流体、化学品六面只出，各一格"),
                                 Component.literal("§8收录 MEK 化学氧化机全部 33 条配方（1 物品 → 1 化学品）"),
                                 Component.literal("§8工时 ×0.85（100t→85t）；352 FE/t，储电 150000 FE")))
                         .build())
@@ -186,10 +186,10 @@ public final class AdvancedChemicalOxidizerMachine {
         ItemSlotCapabilityTraitDefinition trait = new ItemSlotCapabilityTraitDefinition();
         trait.setName(name);
         trait.setSlotSize(1);
-        // 配方只吃物品输入；但对外六面可进可出
+        // 配方只吃物品输入；对外六面只进（禁止管道抽出输入槽）
         trait.setRecipeHandlerIO(IO.IN);
         trait.setGuiIO(IO.BOTH);
-        trait.getCapabilityIO().setAllIO(IO.BOTH);
+        trait.getCapabilityIO().setAllIO(IO.IN);
         return trait;
     }
 
@@ -202,10 +202,10 @@ public final class AdvancedChemicalOxidizerMachine {
         trait.setGuiIO(io);
         trait.getCapabilityIO().setAllIO(io);
         if (io == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
@@ -219,10 +219,10 @@ public final class AdvancedChemicalOxidizerMachine {
         trait.setGuiIO(io);
         trait.getCapabilityIO().setAllIO(io);
         if (io == IO.OUT) {
+            // 2026-12-21：弹出方向固定走背面（正面留作操作面）。
             ToggleAutoIO autoIO = trait.getAutoIO();
-            autoIO.setAllIO(IO.OUT);
             autoIO.setInterval(1);
-            autoIO.setEnable(true);
+            NHIoLayout.ejectBack(autoIO);
         }
         return trait;
     }
@@ -343,7 +343,7 @@ public final class AdvancedChemicalOxidizerMachine {
         FluidTankCapabilityTrait fluidOut = UiBind.controllerTrait(
                 machine, FluidTankCapabilityTrait.class, TRAIT_FLUID_OUT);
         UiBind.bindFluidSlots(ui, FLUID_OUT_PREFIX,
-                fluidOut == null ? List.of() : List.of(fluidOut.storages[0]));
+                fluidOut == null ? List.of() : List.of(fluidOut.storages[0]), true);
 
         ChemicalTankCapabilityTrait chemOut = UiBind.controllerTrait(
                 machine, ChemicalTankCapabilityTrait.class, TRAIT_CHEM_OUT);

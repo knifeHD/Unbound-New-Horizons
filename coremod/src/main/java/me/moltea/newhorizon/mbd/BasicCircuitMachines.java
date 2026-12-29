@@ -27,8 +27,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *       unboundmm:basic_laser_engraver 全池，任意角度物品/流体/化学品/FE。</li>
  *   <li><b>基础车床</b> {@code basic_lathe}：新机器，配方后续添加
  *       （功率与冲压机对齐），任意角度物品/FE。</li>
- *   <li><b>基础电弧炉</b> {@code basic_arc_furnace}：新机器，默认 6 个物品栏
- *       （进 3 + 出 3）+ 3 个流体格子，任意角度物品/流体/FE。</li>
+ *   <li><b>基础电弧炉</b> {@code basic_arc_furnace}：9 个物品栏（进 6 + 出 3）
+ *       + 3 个流体格子，任意角度物品/流体/FE。进槽 6 个是因为电弧池配方有
+ *       4 种物品输入（耐热合金锭：铁+铜+红砖+下界砖），3 槽放不下。</li>
  *   <li><b>高级电弧炉</b> {@code advanced_arc_furnace}：以高级同级机器为模板
  *       （elite 外壳 + 150k/5120），槽位布局与基础电弧炉相同。</li>
  * </ul>
@@ -81,13 +82,16 @@ public final class BasicCircuitMachines {
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 1, 1, 1, 1, 0))));
         event.register(new MBDRecipeType(BASIC_LATHE_RECIPE)
                 .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(1, 2, 0, 0, 0, 0))));
-        // 模具 chance=0 不消耗，JEI 页只显示成品输出（模具槽在机器 GUI 里）
+        // 模具 chance=0 不消耗。2026-12-21：冲压池最多 4 种物品输入（轨道板/成像板 4 种 + 其余 1 材料 1 模具），
+        // 原来只给 2 格 → JEI 页把后面的原料吞了，现给足 4 格；产物最多 1 种。
         event.register(new MBDRecipeType(BASIC_PRESS_RECIPE)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(2, 1, 0, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 1, 0, 0, 0, 0))));
+        // 2026-12-21：电弧池最多 4 种物品输入（耐热合金锭：铁+铜+红砖+下界砖），原来只给 3 格 → JEI 只显示 3 种材料；
+        // 现给足 4 格；另 1 条配方需 1 种流体；产物最多 1 种。
         event.register(new MBDRecipeType(BASIC_ARC_RECIPE)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(3, 3, 1, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 1, 1, 0, 0, 0))));
         event.register(new MBDRecipeType(ADV_ARC_RECIPE)
-                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(3, 3, 1, 0, 0, 0))));
+                .setUiTemplate(MBDRecipeUi.page(new MBDRecipeUi.Spec(4, 1, 1, 0, 0, 0))));
     }
 
     // ── 1. 基础激光切割机 ──────────────────────────────────────────────────
@@ -151,7 +155,8 @@ public final class BasicCircuitMachines {
                 .hasUI(true)
                 .uiTemplate(MachineUiBuilder.basicPress())
                 .build();
-        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(3));
+        // 4 个物品进槽：冲压池里有 4 种物品输入的配方（轨道板 orbital_plate / 成像板 imaging_plate）
+        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(4));
         settings.addTraitDefinition(AdvancedCircuitMachines.moldSlot());
         settings.addTraitDefinition(AdvancedCircuitMachines.itemsOut(3));
         settings.addTraitDefinition(AdvancedCircuitMachines.energyIn(FE_CAPACITY, FE_MAX_IN));
@@ -174,7 +179,7 @@ public final class BasicCircuitMachines {
                 .hasUI(true)
                 .uiTemplate(MachineUiBuilder.basicArcFurnace())
                 .build();
-        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(3));
+        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(6));
         settings.addTraitDefinition(AdvancedCircuitMachines.itemsOut(3));
         settings.addTraitDefinition(AdvancedCircuitMachines.fluidIn(3));
         settings.addTraitDefinition(AdvancedCircuitMachines.energyIn(FE_CAPACITY, FE_MAX_IN));
@@ -197,7 +202,7 @@ public final class BasicCircuitMachines {
                 .hasUI(true)
                 .uiTemplate(MachineUiBuilder.advancedArcFurnace())
                 .build();
-        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(3));
+        settings.addTraitDefinition(AdvancedCircuitMachines.itemsIn(6));
         settings.addTraitDefinition(AdvancedCircuitMachines.itemsOut(3));
         settings.addTraitDefinition(AdvancedCircuitMachines.fluidIn(3));
         settings.addTraitDefinition(AdvancedCircuitMachines.energyIn(ARC_FE_CAPACITY, ARC_FE_MAX_IN));

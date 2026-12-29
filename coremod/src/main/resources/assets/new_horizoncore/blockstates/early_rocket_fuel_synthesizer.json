@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "new_horizoncore:block/early_rocket_fuel_synthesizer"
+    },
+    "facing=south": {
+      "model": "new_horizoncore:block/early_rocket_fuel_synthesizer"
+    },
+    "facing=east": {
+      "model": "new_horizoncore:block/early_rocket_fuel_synthesizer"
+    },
+    "facing=west": {
+      "model": "new_horizoncore:block/early_rocket_fuel_synthesizer"
+    }
+  }
+}

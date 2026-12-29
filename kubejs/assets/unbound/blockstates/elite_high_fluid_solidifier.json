@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "unbound:block/elite_high_fluid_solidifier"
+    },
+    "facing=south": {
+      "model": "unbound:block/elite_high_fluid_solidifier"
+    },
+    "facing=east": {
+      "model": "unbound:block/elite_high_fluid_solidifier"
+    },
+    "facing=west": {
+      "model": "unbound:block/elite_high_fluid_solidifier"
+    }
+  }
+}

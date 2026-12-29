@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "new_horizoncore:block/common_5n_composite_alloy_casing_item_top",
+    "side": "new_horizoncore:block/common_5n_composite_alloy_casing_item_side",
+    "bottom": "new_horizoncore:block/common_5n_composite_alloy_casing_item_bottom",
+    "particle": "new_horizoncore:block/common_5n_composite_alloy_casing_item_side"
+  }
+}

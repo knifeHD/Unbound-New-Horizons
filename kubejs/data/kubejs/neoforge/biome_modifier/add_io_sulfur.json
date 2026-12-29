@@ -5,6 +5,10 @@
     "unbound:io_patera",
     "unbound:io_plains"
   ],
-  "features": "kubejs:io_sulfur",
+  "features": [
+    "kubejs:io_sulfur",
+    "kubejs:io_sulfur_assoc",
+    "kubejs:io_sulfur_indicator"
+  ],
   "step": "underground_ores"
 }

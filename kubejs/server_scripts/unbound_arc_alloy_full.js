@@ -45,7 +45,9 @@ ServerEvents.recipes(event => {
 	// --------------------------------------------------------
 	// A. EIO 原版基础合金（锭输入版，与 A1 段粉尘版并存）
 	// --------------------------------------------------------
-	add('conductive_ingot', [{ tag: 'c:ingots/iron', n: 1 }, { tag: 'c:ingots/copper', n: 1 }], 'enderio:conductive_alloy_ingot', 2, 3200)
+	// conductive_ingot（导电合金锭，铁锭+铜锭→×2）：2026-12-20 用户定稿删除
+	//   与 heat_resist_alloy（耐热合金锭：铁锭×2+铜锭×2+红砖+下界砖）冲突（纯铁+铜配方会被优先匹配），
+	//   基础/高级电弧炉同步移除；不支持此配方。
 	add('redstone_ingot', [{ tag: 'c:dusts/redstone', n: 1 }, { tag: 'c:ingots/copper', n: 1 }], 'enderio:redstone_alloy_ingot', 1, 3200)
 	add('dark_steel_ingot', [{ tag: 'c:ingots/iron', n: 1 }, { tag: 'c:dusts/coal', n: 1 }, { tag: 'c:obsidians', n: 1 }], 'enderio:dark_steel_ingot', 2, 3200)
 	add('energetic_ingot', [{ tag: 'c:dusts/redstone', n: 1 }, { tag: 'c:ingots/conductive_alloy', n: 1 }, { tag: 'c:ingots/gold', n: 1 }], 'enderio:energetic_alloy_ingot', 2, 4800)
@@ -121,7 +123,8 @@ ServerEvents.recipes(event => {
 	// 岩浆膏换下界砖，产出 2 → 4
 	add('heat_resist_alloy', [{ item: 'minecraft:iron_ingot', n: 2 }, { item: 'minecraft:copper_ingot', n: 2 }, { item: 'minecraft:brick', n: 2 }, { item: 'minecraft:nether_brick', n: 4 }], 'kubejs:heat_resist_alloy', 4, 4000)
 	// hull_plate（蒙皮板）：2026-11-28 用户定稿已删 —— 唯一来源 = MMCR 基础冲压机冲压航天级复合材料锭
-	add('heat_tile', [{ item: 'enderio:powdered_obsidian', n: 1 }, { tag: 'c:dusts/iron', n: 2 }, { tag: 'c:dusts/coal', n: 1 }], 'unbound:heat_tile', 2, 3200)
+	// 黑曜石粉 2026-12-18 改标签 #c:dusts/obsidian（同时包含 EIO powdered_obsidian 与 MEK dust_obsidian）
+	add('heat_tile', [{ tag: 'c:dusts/obsidian', n: 1 }, { tag: 'c:dusts/iron', n: 2 }, { tag: 'c:dusts/coal', n: 1 }], 'unbound:heat_tile', 2, 3200)
 	add('ceramic_insulator_blank', [{ item: 'minecraft:nether_brick', n: 3 }, { item: 'minecraft:clay_ball', n: 3 }, { item: 'minecraft:magma_cream', n: 3 }], 'kubejs:ceramic_insulator_blank', 3, 4800)
 	add('ceramic_insulator_pad', [{ item: 'kubejs:ceramic_insulator_blank', n: 1 }], 'kubejs:ceramic_insulator_pad', 1, 1600)
 	// copper_gear（航天级合金齿轮）：2026-11-29 用户定稿已删 —— 唯一来源 = MMCR 基础冲压机

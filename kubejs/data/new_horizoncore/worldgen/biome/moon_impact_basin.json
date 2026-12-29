@@ -25,8 +25,8 @@
       "tick_chance": 0.003
     },
     "music": {
-      "max_delay": 7200,
-      "min_delay": 4800,
+      "max_delay": 400,
+      "min_delay": 200,
       "replace_current_music": true,
       "sound": "unbound:music.moon"
     }
@@ -46,10 +46,10 @@
     [],
     [],
     [
-      "new_horizoncore:crater_certus_deep",
-      "new_horizoncore:crater_certus_shallow",
-      "new_horizoncore:crater_fluix",
-      "new_horizoncore:crater_quartz_block"
+      "kubejs:moon_basin_certus_deep",
+      "kubejs:moon_basin_certus_shallow",
+      "kubejs:moon_basin_fluix",
+      "kubejs:moon_basin_quartz"
     ],
     [],
     [],

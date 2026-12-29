@@ -1,7 +1,7 @@
 // ============================================================
 // 沉淀硬化型镍基高温合金(718) · 棒 / 滚珠 / 环（2026-12-14 用户定稿）
 //
-//   原料：kubejs:alloy_718（718 合金锭，S3 锰线 HTR tier3 毕业材料）
+//   原料：kubejs:alloy_718（718 合金锭，S3 锰线 HTR tier2 毕业材料）
 //   新物品（startup 脚本注册）：
 //     kubejs:alloy_718_rod   718 合金棒
 //     kubejs:alloy_718_ball  718 合金滚珠
@@ -21,6 +21,7 @@ ServerEvents.recipes(event => {
 
 	var INGOT = 'kubejs:alloy_718'
 	var DUR = 400            // 20 秒（常规 10 秒 + 慢 10 秒）
+	var PRESS_DUR = 320      // 2026-12-20：冲压机整体工时 ×0.8（原 400t → 320t）
 	var FE = 400             // 比高级档常规 280/320 更高
 	var N = 2                // 1 锭 → 2 件
 
@@ -56,7 +57,7 @@ ServerEvents.recipes(event => {
 	event.custom({
 		type: 'new_horizoncore:advanced_pressing',
 		priority: 0,
-		duration: DUR,
+		duration: PRESS_DUR,
 		inputs: {
 			item: [
 				{ content: { item: INGOT, count: 1 } },

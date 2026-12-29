@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#kubejs:moon_biomes",
+  "features": [
+    "kubejs:moon_ilmenite",
+    "kubejs:moon_ilmenite_indicator"
+  ],
+  "step": "underground_ores"
+}

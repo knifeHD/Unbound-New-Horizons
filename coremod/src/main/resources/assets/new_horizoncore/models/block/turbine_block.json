@@ -1,0 +1,13 @@
+{
+  "loader": "hilt:connected",
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "new_horizoncore:block/turbine_block"
+  },
+  "connection": {
+    "textures": {
+      "all": "cornerless_full"
+    },
+    "predicate": "block"
+  }
+}

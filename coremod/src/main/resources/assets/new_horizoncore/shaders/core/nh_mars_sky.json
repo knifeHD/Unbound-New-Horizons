@@ -1,0 +1,169 @@
+{
+  "vertex": "new_horizoncore:nh_mars_sky",
+  "fragment": "new_horizoncore:nh_mars_sky",
+  "samplers": [
+    {
+      "name": "EarthDay"
+    },
+    {
+      "name": "EarthLights"
+    },
+    {
+      "name": "EarthClouds"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "TanHalfFov",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.7
+      ]
+    },
+    {
+      "name": "Aspect",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.777
+      ]
+    },
+    {
+      "name": "CameraRight",
+      "type": "float",
+      "count": 3,
+      "values": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CameraUp",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "CameraForward",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "SunDir",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "EarthDir",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "EarthPhaseCos",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "name": "EarthRadius",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0015
+      ]
+    },
+    {
+      "name": "EarthBright",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "name": "PhobosDir",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "PhobosRadius",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0019
+      ]
+    },
+    {
+      "name": "DeimosDir",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "DeimosRadius",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0008
+      ]
+    },
+    {
+      "name": "PoleAxis",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "name": "StarTheta",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "SkyTime",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    }
+  ]
+}

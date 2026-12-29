@@ -1,0 +1,145 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "new_horizoncore:block/proton_fuel_tank",
+    "all": "new_horizoncore:block/proton_fuel_tank"
+  },
+  "elements": [
+    {
+      "from": [
+        1.5,
+        0.0,
+        0.0
+      ],
+      "to": [
+        14.5,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            1.5,
+            0.25,
+            2.3125,
+            1.25
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            1.5,
+            0.25,
+            2.3125,
+            1.25
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            0.25,
+            0.25,
+            1.25,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0.25,
+            0.25,
+            1.25,
+            1.25
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            2.5625,
+            0.25,
+            3.375,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            2.5625,
+            0.25,
+            3.375,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "to": [
+        16.0,
+        16.0,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0.25,
+            0.25,
+            1.25,
+            1.25
+          ]
+        },
+        "south": {
+          "texture": "#all",
+          "uv": [
+            0.25,
+            0.25,
+            1.25,
+            1.25
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            1.5,
+            0.25,
+            2.3125,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            1.5,
+            0.25,
+            2.3125,
+            1.25
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            3.625,
+            0.25,
+            4.625,
+            1.0625
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            3.625,
+            0.25,
+            4.625,
+            1.0625
+          ]
+        }
+      }
+    }
+  ]
+}

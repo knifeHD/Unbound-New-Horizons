@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/natron",
+  "products": [
+    {
+      "item": "kubejs:natron_dust",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "kubejs:dirty_dust_natron"
+  },
+  "processing_steps": 40
+}

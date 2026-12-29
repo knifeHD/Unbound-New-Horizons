@@ -1,0 +1,1 @@
+{"vertex":"unbound/post/screenquad","fragment":"unbound/post/reality","samplers":[{"name":"InSampler"},{"name":"BloomSampler"},{"name":"WideSampler"}],"uniforms":[{"name":"GameTime","type":"float","count":1,"values":[0.0]}]}

@@ -151,14 +151,20 @@ public final class CspTankMachine {
         Block frame = BuiltInRegistries.BLOCK.get(FRAME);
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block fluidOut = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_OUT);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvFluidOut = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-        TraceabilityPredicate s = Predicates.blocks(casing);
+        TraceabilityPredicate s = Predicates.blocks(casing).or(NHParallelChamber.predicate());
         TraceabilityPredicate k = Predicates.blocks(core);
         TraceabilityPredicate f = Predicates.blocks(frame);
-        // 2026-12-15 用户定稿 · 模板规则：储热罐的功能就是蒸汽进/出 → 两个流体口各强制 1 个。
-        TraceabilityPredicate w = Predicates.blocks(fluidIn).setMinGlobalLimited(1, 1).setMaxGlobalLimited(1, 1);
-        TraceabilityPredicate v = Predicates.blocks(fluidOut).setMinGlobalLimited(1, 1).setMaxGlobalLimited(1, 1);
+        // 2026-12-20 同步：W/V 位置固定（主控左右两侧），但不再强制必须放端口：
+        // 该格可放对应流体口（上限 1），也可放普通钛机壳；只接罐不接汽轮机也能成型。
+        TraceabilityPredicate w = Predicates.blocks(casing, fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(1, 1);
+        TraceabilityPredicate v = Predicates.blocks(casing, fluidOut, lvFluidOut, hvFluidOut).setMaxGlobalLimited(1, 1);
 
         FactoryBlockPattern factory = FactoryBlockPattern.start(
                 RelativeDirection.LEFT, RelativeDirection.FRONT, RelativeDirection.UP);
@@ -277,7 +283,8 @@ public final class CspTankMachine {
                 return 0;
             }
             // 2026-12-15：只从流体输入口抽（输出口里的蒸汽是待外送的，不能倒吸回来）
-            if (!isPort(port, NHMvPorts.FLUID_IN)) {
+            if (!isPort(port, NHMvPorts.FLUID_IN) && !isPort(port, NHLvPorts.FLUID_IN)
+                    && !isPort(port, NHHvPorts.FLUID_IN)) {
                 return 0;
             }
             int moved = 0;
@@ -310,7 +317,8 @@ public final class CspTankMachine {
                 return 0;
             }
             // 2026-12-15：只往流体输出口推（别灌进输入口）
-            if (!isPort(port, NHMvPorts.FLUID_OUT)) {
+            if (!isPort(port, NHMvPorts.FLUID_OUT) && !isPort(port, NHLvPorts.FLUID_OUT)
+                    && !isPort(port, NHHvPorts.FLUID_OUT)) {
                 return 0;
             }
             int moved = 0;

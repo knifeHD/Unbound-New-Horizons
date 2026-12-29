@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "unbound:venus_lava_fields",
+    "unbound:venus_tessera_highlands",
+    "unbound:venus_volcanic_plains",
+    "unbound:venus_corona",
+    "unbound:venus_arachnoid",
+    "unbound:venus_nova",
+    "unbound:venus_pancake_dome",
+    "unbound:venus_scalloped_dome",
+    "unbound:venus_chasma",
+    "unbound:venus_canali",
+    "unbound:venus_shield_field",
+    "unbound:venus_crater",
+    "unbound:venus_highlands",
+    "unbound:venus_maxwell",
+    "unbound:venus_active_volcano",
+    "unbound:venus_extinct_volcano"
+  ]
+}

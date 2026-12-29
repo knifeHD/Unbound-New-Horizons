@@ -1,0 +1,14 @@
+{
+  "type": "forestry:centrifuge",
+  "id": "kubejs:centrifuge_wash/osmium",
+  "products": [
+    {
+      "item": "mekanism:dust_osmium",
+      "chance": 1.0
+    }
+  ],
+  "ingredient": {
+    "item": "mekanism:dirty_dust_osmium"
+  },
+  "processing_steps": 40
+}

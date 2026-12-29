@@ -191,14 +191,19 @@ public final class CspTurbineMachine {
         Block glass = BuiltInRegistries.BLOCK.get(GLASS);
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block energyPort = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_OUT);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvEnergyPort = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_OUT);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvEnergyPort = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_OUT);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-        TraceabilityPredicate b = Predicates.blocks(casing);
-        // 2026-12-15 用户定稿 · 模板规则：steam_power 配方有蒸汽输入、电力输出
-        // → 流体进 / 能源出 全部强制至少 1 个（各上限 2），其余部位不可替换。
+        TraceabilityPredicate b = Predicates.blocks(casing).or(NHParallelChamber.predicate());
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：流体进 / 能源出各自上限 2、不设下限、
+        // 任意床板格按需放置；缺哪类由端口诊断提示。
         TraceabilityPredicate m = Predicates.blocks(base)
-                .or(Predicates.blocks(fluidIn).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1))
-                .or(Predicates.blocks(energyPort).setMinGlobalLimited(1, 1).setMaxGlobalLimited(2, 1));
+                .or(Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(2, 1))
+                .or(Predicates.blocks(energyPort, lvEnergyPort, hvEnergyPort).setMaxGlobalLimited(2, 1)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate r = Predicates.blocks(rotor);
         TraceabilityPredicate g = Predicates.blocks(glass);

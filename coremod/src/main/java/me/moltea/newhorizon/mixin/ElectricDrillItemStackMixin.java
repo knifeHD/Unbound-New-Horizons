@@ -9,6 +9,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.moltea.newhorizon.item.ElectricChainsawItem;
 import me.moltea.newhorizon.item.ElectricDrillItem;
+import me.moltea.newhorizon.item.ElectricWrenchItem;
+import me.moltea.newhorizon.item.ElectricWireCutterItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -45,5 +47,7 @@ public abstract class ElectricDrillItemStackMixin {
         ItemStack self = (ItemStack) (Object) this;
         ElectricDrillItem.refundOnRealBreak(self.getItem(), entity);
         ElectricChainsawItem.refundOnRealBreak(self.getItem(), entity);
+        ElectricWrenchItem.refundOnRealBreak(self.getItem(), entity);
+        ElectricWireCutterItem.refundOnRealBreak(self.getItem(), entity);
     }
 }

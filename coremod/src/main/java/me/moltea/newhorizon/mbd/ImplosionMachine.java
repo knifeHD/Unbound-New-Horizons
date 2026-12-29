@@ -32,11 +32,12 @@ import net.neoforged.fml.common.EventBusSubscriber;
  *
  * <p><b>结构 3×3×3 封闭盒（27 格）</b>：机身 = IE 钢金属板 / 石板钢面板，
  * 主控嵌前墙中排中央（2026-12-14 起，正面朝外成型），内部中央 1 格空腔。接口只嵌机壳位（主控位除外）：
- * 物品入 ×1、物品出 ×1、电源入 ×1~4（LV/MV 通用口都认）。
+ * 物品入 ×1、物品出 ×1、电源入 ×1~4（LV/MV/HV 通用口都认）。
  * ⚠ 不放流体接口：聚爆是干式冲击成型，只走物品（沿旧版铁律）。
  *
  * <p><b>超频</b>（{@link ImplosionEvents} 实现）：1 个电源口正常运行，
  * 第 2 个起每多 1 口 = 时长 ×0.5、功率 ×2（总耗电不变，沿旧版逐口叠加曲线）。
+ * 每个 HV 电源输入口默认再叠加 1 级（功率 ×2、时长 ×0.5，逐口叠加）。
  *
  * <p><b>音效</b>：工作中每 60t（3 秒）播原版 TNT 爆炸声
  * {@code minecraft:entity.generic.explode}（音量 1.2），沿旧版节拍。
@@ -167,23 +168,29 @@ public final class ImplosionMachine {
         Block lvItemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_IN);
         Block lvItemOut = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_OUT);
         Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        // 2026-12-26：HV 通用接口兼容（三套通用口都认）
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
 
         // 2026-12-14 根因修复（同 HTR）：接口 LV/MV 必须"任一即可"。
         // 旧写法 .or(blocks(lv)) 会生成两个独立 predicate，setMin 后各自 minCount=1，
         // 而 globalCount 按单个 predicate 计数 → 结构被迫 MV 口 AND LV 口各放 1 个。
         // 前期只有 LV 口时 MV 那半凑不齐 → "怎么摆都不成型"。
         // 正解：LV/MV 塞进同一个 blocks()，min/max 作用于"该类接口总数"，任一满足即可。
-        TraceabilityPredicate itemIn = Predicates.blocks(mvItemIn, lvItemIn)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(1, 0);
-        TraceabilityPredicate itemOut = Predicates.blocks(mvItemOut, lvItemOut)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(1, 0);
-        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn, lvEnergyIn)
-                .setMinGlobalLimited(1).setMaxGlobalLimited(4, 0);
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：三类接口只保留上限（物品进/出各 1、
+        // 能量进 4）、不设下限、任意机壳位按需放置；缺哪类由端口诊断提示。
+        TraceabilityPredicate itemIn = Predicates.blocks(mvItemIn, lvItemIn, hvItemIn)
+                .setMaxGlobalLimited(1, 0);
+        TraceabilityPredicate itemOut = Predicates.blocks(mvItemOut, lvItemOut, hvItemOut)
+                .setMaxGlobalLimited(1, 0);
+        TraceabilityPredicate energyIn = Predicates.blocks(mvEnergyIn, lvEnergyIn, hvEnergyIn)
+                .setMaxGlobalLimited(4, 0);
 
         // 机壳位可嵌接口（主控位除外，接口位置任意）
         TraceabilityPredicate x = Predicates.blocks(casing)
                 .or(Predicates.blocks(casingAlt))
-                .or(itemIn).or(itemOut).or(energyIn);
+                .or(itemIn).or(itemOut).or(energyIn).or(NHParallelChamber.predicate());
 
         FactoryBlockPattern factory = FactoryBlockPattern.start(
                 RelativeDirection.LEFT, RelativeDirection.FRONT, RelativeDirection.UP);

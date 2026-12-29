@@ -1,0 +1,22 @@
+{
+  "loader": "fusion:model",
+  "type": "fusion:connecting",
+  "parent": "minecraft:block/cube_all",
+  "connections": {
+    "type": "fusion:or",
+    "predicates": [
+      {
+        "type": "fusion:is_same_block"
+      },
+      {
+        "type": "fusion:match_block",
+        "blocks": [
+          "new_horizoncore:htr_coil_mk6"
+        ]
+      }
+    ]
+  },
+  "textures": {
+    "all": "new_horizoncore:block/htr_coil_mk6_lit_ctm"
+  }
+}

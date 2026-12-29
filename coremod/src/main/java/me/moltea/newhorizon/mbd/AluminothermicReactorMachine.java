@@ -174,13 +174,22 @@ public final class AluminothermicReactorMachine {
         Block itemIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ITEM_IN);
         Block itemOut = BuiltInRegistries.BLOCK.get(NHMvPorts.ITEM_OUT);
         Block energyIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvItemIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_IN);
+        Block lvItemOut = BuiltInRegistries.BLOCK.get(NHLvPorts.ITEM_OUT);
+        Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block hvItemIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_IN);
+        Block hvItemOut = BuiltInRegistries.BLOCK.get(NHHvPorts.ITEM_OUT);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-                // 2026-12-10 22:30 任意机身：机身格可换成接口（各自上限 2），关键部位不可替换
+        // 2026-12-10 22:30 任意机身：机身格可换成接口，关键部位不可替换。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：三类接口只保留上限 1、不设下限，
+        // 按需放置（缺哪类只影响需要它的配方，不会卡成型）。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(itemIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(itemOut).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(energyIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0));
+                .or(Predicates.blocks(itemIn, lvItemIn, hvItemIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(itemOut, lvItemOut, hvItemOut).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(energyIn, lvEnergyIn, hvEnergyIn).setMaxGlobalLimited(1, 0)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate b = Predicates.blocks(brick);
         TraceabilityPredicate g = Predicates.blocks(glass);

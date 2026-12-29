@@ -210,14 +210,21 @@ public final class VacuumCombustorMachine {
         Block fluidIn = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_IN);
         Block fluidOut = BuiltInRegistries.BLOCK.get(NHMvPorts.FLUID_OUT);
         Block energyIn = BuiltInRegistries.BLOCK.get(NHMvPorts.ENERGY_IN);
+        // 2026-12-26：LV / HV 通用接口兼容
+        Block lvFluidIn = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_IN);
+        Block lvFluidOut = BuiltInRegistries.BLOCK.get(NHLvPorts.FLUID_OUT);
+        Block lvEnergyIn = BuiltInRegistries.BLOCK.get(NHLvPorts.ENERGY_IN);
+        Block hvFluidIn = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_IN);
+        Block hvFluidOut = BuiltInRegistries.BLOCK.get(NHHvPorts.FLUID_OUT);
+        Block hvEnergyIn = BuiltInRegistries.BLOCK.get(NHHvPorts.ENERGY_IN);
         Block controller = BuiltInRegistries.BLOCK.get(ID);
 
-        // 2026-12-15 用户定稿 · 模板规则：本机配方只有流体进（燃料+纯氧）与流体出（烟气+水），
-        // 配方里没有电力输入 → 能源输入口不强制（保留可放、上限 1），只强制流体进出。
+        // 2026-12-20 同步反应釜（去掉接口强制下限）：本机配方只有流体进（燃料+纯氧）与流体出
+        // （烟气+水），配方里没有电力输入 → 三类接口一律不设下限、只保留上限 1、按需放置。
         TraceabilityPredicate x = Predicates.blocks(casing)
-                .or(Predicates.blocks(fluidIn).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(fluidOut).setMinGlobalLimited(1).setMaxGlobalLimited(1, 0))
-                .or(Predicates.blocks(energyIn).setMaxGlobalLimited(1, 0));
+                .or(Predicates.blocks(fluidIn, lvFluidIn, hvFluidIn).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(fluidOut, lvFluidOut, hvFluidOut).setMaxGlobalLimited(1, 0))
+                .or(Predicates.blocks(energyIn, lvEnergyIn, hvEnergyIn).setMaxGlobalLimited(1, 0)).or(NHParallelChamber.predicate());
         TraceabilityPredicate f = Predicates.blocks(frame);
         TraceabilityPredicate b = Predicates.blocks(lining);
         TraceabilityPredicate w = Predicates.blocks(glass);

@@ -1,9 +1,15 @@
 {
-  "feature": "minecraft:ore_redstone",
+  "feature": "kubejs:gt_bonus_redstone",
   "placement": [
     {
-      "type": "minecraft:count",
-      "count": 3
+      "type": "minecraft:noise_threshold_count",
+      "noise_level": -0.35,
+      "below_noise": 0,
+      "above_noise": 1
+    },
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 12
     },
     {
       "type": "minecraft:in_square"
@@ -11,12 +17,12 @@
     {
       "type": "minecraft:height_range",
       "height": {
-        "type": "minecraft:uniform",
+        "type": "minecraft:trapezoid",
         "min_inclusive": {
           "above_bottom": 0
         },
         "max_inclusive": {
-          "above_bottom": 64
+          "above_bottom": 96
         }
       }
     },

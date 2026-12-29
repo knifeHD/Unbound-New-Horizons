@@ -1,18 +1,18 @@
 {
   "variants": {
     "facing=south": {
-      "model": "kubejs:block/fluid_solidifier"
+      "model": "unbound:block/fluid_solidifier"
     },
     "facing=west": {
-      "model": "kubejs:block/fluid_solidifier",
+      "model": "unbound:block/fluid_solidifier",
       "y": 90
     },
     "facing=north": {
-      "model": "kubejs:block/fluid_solidifier",
+      "model": "unbound:block/fluid_solidifier",
       "y": 180
     },
     "facing=east": {
-      "model": "kubejs:block/fluid_solidifier",
+      "model": "unbound:block/fluid_solidifier",
       "y": 270
     }
   }
