@@ -312,6 +312,8 @@ public final class CspTowerMachine {
             if (steamType == null || steamType == Fluids.EMPTY) {
                 return;
             }
+            // 先尝试把内部罐已有蒸汽推向输出口，释放缓冲空间（避免满载后永久停机）
+            drainAndPushSteam(machine, tank);
             int steam = steamPerTick(level, machine.getPos());
             if (steam <= 0) {
                 return;
@@ -332,7 +334,19 @@ public final class CspTowerMachine {
                 return;
             }
             tank.fill(new FluidStack(steamType, water), IFluidHandler.FluidAction.EXECUTE);
-            pushSteam(machine, steam);
+            drainAndPushSteam(machine, tank);
+        }
+
+        /** 把内部罐中实际存在的蒸汽推到结构里的通用流体输出口，并同步从内部罐扣减。 */
+        private void drainAndPushSteam(MBDMachine machine, FluidStorage tank) {
+            final FluidStack stored = tank.getFluid();
+            if (stored.isEmpty()) {
+                return;
+            }
+            final int pushed = pushSteam(machine, stored.getFluid(), stored.getAmount());
+            if (pushed > 0) {
+                tank.drain(pushed, IFluidHandler.FluidAction.EXECUTE);
+            }
         }
 
         /** 是否指定方块 id 的接口（输入口/输出口都是通用流体口，靠方块 id 区分）。 */
@@ -369,8 +383,8 @@ public final class CspTowerMachine {
             return got;
         }
 
-        /** 把蒸汽推到结构里的通用流体输出口（推得出去的才留，推不出去的留在自己罐里）。 */
-        private void pushSteam(MBDMachine machine, int amount) {
+        /** 把蒸汽推到结构里的通用流体输出口，返回实际推送出的 mB。 */
+        private int pushSteam(MBDMachine machine, Fluid steamType, int amount) {
             int left = amount;
             for (ITrait trait : machine.getRecipeLogicTraits()) {
                 if (!(trait instanceof FluidTankCapabilityTrait fluid) || trait == this) {
@@ -383,13 +397,14 @@ public final class CspTowerMachine {
                 }
                 for (FluidStorage dst : fluid.storages) {
                     if (left <= 0) {
-                        return;
+                        return amount;
                     }
-                    final int filled = dst.fill(new FluidStack(steamFluid(), left),
+                    final int filled = dst.fill(new FluidStack(steamType, left),
                             IFluidHandler.FluidAction.EXECUTE);
                     left -= filled;
                 }
             }
+            return amount - left;
         }
 
         /**

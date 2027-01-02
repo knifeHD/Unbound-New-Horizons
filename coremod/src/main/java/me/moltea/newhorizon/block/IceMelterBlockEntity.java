@@ -187,7 +187,10 @@ public class IceMelterBlockEntity extends BlockEntity implements MenuProvider {
     public static final int DATA_CIRCUIT = 12;
     /** 罐内流体种类：0 = 水 / 空，1 = 融水（GUI 据此换色）。 */
     public static final int DATA_FLUID_KIND = 13;
-    public static final int DATA_SIZE = 14;
+    /** 电量与容量的高 16 位（避免 ContainerData 16-bit short 超过 32,767 时溢出为负数）。 */
+    public static final int DATA_ENERGY_HIGH = 14;
+    public static final int DATA_ENERGY_CAP_HIGH = 15;
+    public static final int DATA_SIZE = 16;
 
     // ── 状态 ────────────────────────────────────────────────────────────────
     public static final int STATE_IDLE = 0;
@@ -209,13 +212,17 @@ public class IceMelterBlockEntity extends BlockEntity implements MenuProvider {
     private int fluidKind;
     private int circuit;
     private int state = STATE_IDLE;
+    private int clientEnergyLow;
+    private int clientEnergyHigh;
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
-                case DATA_ENERGY -> energy.getEnergyStored();
-                case DATA_ENERGY_CAP -> energy.getMaxEnergyStored();
+                case DATA_ENERGY -> energy.getEnergyStored() & 0xFFFF;
+                case DATA_ENERGY_HIGH -> (energy.getEnergyStored() >>> 16) & 0xFFFF;
+                case DATA_ENERGY_CAP -> energy.getMaxEnergyStored() & 0xFFFF;
+                case DATA_ENERGY_CAP_HIGH -> (energy.getMaxEnergyStored() >>> 16) & 0xFFFF;
                 case DATA_FLUID -> fluidAmount;
                 case DATA_FLUID_CAP -> tank.getCapacity();
                 case DATA_PROGRESS -> maxLaneProgress();
@@ -235,7 +242,14 @@ public class IceMelterBlockEntity extends BlockEntity implements MenuProvider {
         @Override
         public void set(int index, int value) {
             switch (index) {
-                case DATA_ENERGY -> energy.setStored(value);
+                case DATA_ENERGY -> {
+                    clientEnergyLow = value & 0xFFFF;
+                    energy.setStored((clientEnergyHigh << 16) | clientEnergyLow);
+                }
+                case DATA_ENERGY_HIGH -> {
+                    clientEnergyHigh = value & 0xFFFF;
+                    energy.setStored((clientEnergyHigh << 16) | clientEnergyLow);
+                }
                 case DATA_FLUID -> fluidAmount = value;
                 case DATA_PROGRESS -> setAllLaneProgress(value);
                 case DATA_STATE -> state = value;

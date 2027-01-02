@@ -72,7 +72,12 @@ public class ElectrodePressMenu extends AbstractContainerMenu {
                 : new ItemStackHandler(ElectrodePressBlockEntity.SLOT_COUNT);
         Container container = wrap(items);
 
-        this.addSlot(new Slot(container, ElectrodePressBlockEntity.SLOT_POWDER, POWDER_X, POWDER_Y));
+        this.addSlot(new Slot(container, ElectrodePressBlockEntity.SLOT_POWDER, POWDER_X, POWDER_Y) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return !ElectrodePressBlockEntity.isMold(stack);
+            }
+        });
         this.addSlot(new Slot(container, ElectrodePressBlockEntity.SLOT_MOLD, MOLD_X, MOLD_Y) {
             @Override
             public boolean mayPlace(ItemStack stack) {
@@ -104,6 +109,18 @@ public class ElectrodePressMenu extends AbstractContainerMenu {
         return this.data.get(index);
     }
 
+    /** 32 位当前电量（高 16 位 + 低 16 位还原，防止 >32,767 溢出）。 */
+    public int energy() {
+        return ((this.data.get(ElectrodePressBlockEntity.DATA_ENERGY_HIGH) & 0xFFFF) << 16)
+                | (this.data.get(ElectrodePressBlockEntity.DATA_ENERGY) & 0xFFFF);
+    }
+
+    /** 32 位最大电量容量（高 16 位 + 低 16 位还原）。 */
+    public int energyCapacity() {
+        return ((this.data.get(ElectrodePressBlockEntity.DATA_ENERGY_CAP_HIGH) & 0xFFFF) << 16)
+                | (this.data.get(ElectrodePressBlockEntity.DATA_ENERGY_CAP) & 0xFFFF);
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);
@@ -118,12 +135,16 @@ public class ElectrodePressMenu extends AbstractContainerMenu {
             if (!this.moveItemStackTo(stack, MACHINE_SLOTS, this.slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else {
-            // 背包 → 先试粉料槽，再试模具槽（产出槽 mayPlace=false，不会被塞）
-            if (!this.moveItemStackTo(stack, ElectrodePressBlockEntity.SLOT_POWDER,
-                    ElectrodePressBlockEntity.SLOT_POWDER + 1, false)
-                    && !this.moveItemStackTo(stack, ElectrodePressBlockEntity.SLOT_MOLD,
+        } else if (ElectrodePressBlockEntity.isMold(stack)) {
+            // 杆模具优先路由至模具槽
+            if (!this.moveItemStackTo(stack, ElectrodePressBlockEntity.SLOT_MOLD,
                     ElectrodePressBlockEntity.SLOT_MOLD + 1, false)) {
+                return ItemStack.EMPTY;
+            }
+        } else {
+            // 其余物品路由至粉料槽（产出槽 mayPlace=false，不会被塞）
+            if (!this.moveItemStackTo(stack, ElectrodePressBlockEntity.SLOT_POWDER,
+                    ElectrodePressBlockEntity.SLOT_POWDER + 1, false)) {
                 return ItemStack.EMPTY;
             }
         }

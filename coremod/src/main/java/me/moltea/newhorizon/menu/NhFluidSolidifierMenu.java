@@ -25,7 +25,9 @@ public class NhFluidSolidifierMenu extends AbstractContainerMenu {
     public static final int DATA_KIND = 4;
     public static final int DATA_FLUID_ID = 5;
     public static final int DATA_CHEM_ID = 6;
-    public static final int DATA_COUNT = 7;
+    /** 电量高 16 位（避免原版 ContainerData 16-bit short 超过 32,767 时溢出为负数）。 */
+    public static final int DATA_ENERGY_HIGH = 7;
+    public static final int DATA_COUNT = 8;
 
     private final NhFluidSolidifierBlockEntity be;
     private final ContainerData data;
@@ -57,7 +59,8 @@ public class NhFluidSolidifierMenu extends AbstractContainerMenu {
                 return switch (i) {
                     case DATA_PROGRESS -> be.progressPercent();
                     case DATA_STORED -> be.stored();
-                    case DATA_ENERGY -> be.getEnergyStored();
+                    case DATA_ENERGY -> be.getEnergyStored() & 0xFFFF;
+                    case DATA_ENERGY_HIGH -> (be.getEnergyStored() >>> 16) & 0xFFFF;
                     case DATA_STATE -> be.state();
                     case DATA_KIND -> be.sourceKind();
                     case DATA_FLUID_ID -> be.fluidRawId();
@@ -116,7 +119,7 @@ public class NhFluidSolidifierMenu extends AbstractContainerMenu {
     }
 
     public int energy() {
-        return data.get(DATA_ENERGY);
+        return ((data.get(DATA_ENERGY_HIGH) & 0xFFFF) << 16) | (data.get(DATA_ENERGY) & 0xFFFF);
     }
 
     public int state() {

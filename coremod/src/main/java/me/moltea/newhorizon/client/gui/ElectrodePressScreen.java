@@ -142,9 +142,9 @@ public class ElectrodePressScreen extends AbstractContainerScreen<ElectrodePress
         int ey = y + FE_Y;
         trough(graphics, ex, ey, FE_W, FE_H);
 
-        int capacity = Math.max(1, this.menu.value(ElectrodePressBlockEntity.DATA_ENERGY_CAP));
+        int capacity = Math.max(1, this.menu.energyCapacity());
         int inner = FE_H - 4;
-        int filled = inner * Mth.clamp(this.menu.value(ElectrodePressBlockEntity.DATA_ENERGY), 0, capacity) / capacity;
+        int filled = (int) ((long) inner * Mth.clamp(this.menu.energy(), 0, capacity) / capacity);
         if (filled > 0) {
             int top = ey + 2 + (inner - filled);
             graphics.fill(ex + 2, top, ex + FE_W - 2, ey + 2 + inner, FE_BODY);
@@ -213,8 +213,8 @@ public class ElectrodePressScreen extends AbstractContainerScreen<ElectrodePress
         } else if (hovering(mouseX, mouseY, this.leftPos + FE_X, this.topPos + FE_Y, FE_W, FE_H)) {
             graphics.renderTooltip(this.font,
                     Component.translatable("gui.new_horizoncore.electrode_press.power",
-                            this.menu.value(ElectrodePressBlockEntity.DATA_ENERGY),
-                            this.menu.value(ElectrodePressBlockEntity.DATA_ENERGY_CAP)),
+                            this.menu.energy(),
+                            this.menu.energyCapacity()),
                     mouseX, mouseY);
         }
     }

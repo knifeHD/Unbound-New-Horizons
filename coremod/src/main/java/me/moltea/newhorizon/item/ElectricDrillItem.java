@@ -47,6 +47,9 @@ public class ElectricDrillItem extends PickaxeItem {
     /** 损毁时返还的电动单元（基础/高级各一枚），由 NHItems 注册后注入。 */
     private final net.minecraft.world.item.Item returnedPowerUnit;
 
+    /** 防止 3×3×3 范围挖掘调用 ServerPlayerGameMode#destroyBlock 时递归重入。 */
+    private static final ThreadLocal<Boolean> IN_AREA_MINE = ThreadLocal.withInitial(() -> false);
+
     public ElectricDrillItem(ElectricDrillTier tier, Item.Properties props,
                              net.minecraft.world.item.Item returnedPowerUnit) {
         super(tier, props.attributes(
@@ -81,28 +84,58 @@ public class ElectricDrillItem extends PickaxeItem {
         }
 
         // 高级电动钻头：3×3×3 范围挖掘（x/y/z 各 ±1，中心已由原版挖掉）。
-        // 额外方块同样扣电量；电量耗尽即整体停止。只在服务端执行，避免双端重复。
+        // 统一走 ServerPlayerGameMode#destroyBlock，确保触发权限、破坏事件与挖掘速度/扳手保护校验，
+        // 同时跳过流体方块与受扳手/剪线钳保护的方块。
         if (drillTier() == ElectricDrillTier.ADVANCED && !isSingleMode(stack)
-                && !level.isClientSide && entity != null) {
-            for (int dy = -1; dy <= 1; dy++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    for (int dz = -1; dz <= 1; dz++) {
-                        if (dx == 0 && dy == 0 && dz == 0) continue;
-                        net.minecraft.core.BlockPos p = pos.offset(dx, dy, dz);
-                        net.minecraft.world.level.block.state.BlockState bs = level.getBlockState(p);
-                        if (bs.isAir()) continue;
-                        // 格雷式立体挖掘：除「原木」外的所有方块都挖，不要求 isCorrectToolForDrops
-                        // （土/沙/玻璃/矿石/机器等一律进范围）。木头用 #minecraft:logs 判定。
-                        if (bs.is(net.minecraft.tags.BlockTags.LOGS)) continue;
-                        // 跳过基岩/屏障类不可破坏方块（硬度 < 0），与 GT 行为一致。
-                        if (bs.getDestroySpeed(level, p) < 0f) continue;
-                        if (!consumeCharge(stack)) return result;
-                        level.destroyBlock(p, true, entity);
+                && !level.isClientSide && entity instanceof net.minecraft.server.level.ServerPlayer sp
+                && !IN_AREA_MINE.get()) {
+            IN_AREA_MINE.set(true);
+            try {
+                for (int dy = -1; dy <= 1; dy++) {
+                    for (int dx = -1; dx <= 1; dx++) {
+                        for (int dz = -1; dz <= 1; dz++) {
+                            if (dx == 0 && dy == 0 && dz == 0) continue;
+                            if (stack.isEmpty() || (!sp.hasInfiniteMaterials() && getCharge(stack) <= 0)) {
+                                return result;
+                            }
+                            net.minecraft.core.BlockPos p = pos.offset(dx, dy, dz);
+                            net.minecraft.world.level.block.state.BlockState bs = level.getBlockState(p);
+                            if (bs.isAir()) continue;
+                            // 跳过流体方块（水源/岩浆源等）
+                            if (!bs.getFluidState().isEmpty()
+                                    || bs.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) {
+                                continue;
+                            }
+                            // 格雷式立体挖掘：除「原木」外的所有方块都挖。木头用 #minecraft:logs 判定。
+                            if (bs.is(net.minecraft.tags.BlockTags.LOGS)) continue;
+                            // 跳过基岩/屏障类不可破坏方块（硬度 < 0），与 GT 行为一致。
+                            if (bs.getDestroySpeed(level, p) < 0f) continue;
+                            // 跳过受扳手/电动剪线钳保护的机器与线缆
+                            if (isProtectedByToolGate(bs, level, p)) continue;
+                            // 尊重完整的挖掘进度门禁（非创造模式下进度 <= 0 禁止破坏）
+                            if (!sp.isCreative() && bs.getDestroyProgress(sp, level, p) <= 0.0F) continue;
+                            sp.gameMode.destroyBlock(p);
+                        }
                     }
                 }
+            } finally {
+                IN_AREA_MINE.remove();
             }
         }
         return result;
+    }
+
+    /** 是否属于受扳手或电动剪线钳门禁保护的方块。 */
+    private static boolean isProtectedByToolGate(net.minecraft.world.level.block.state.BlockState state,
+                                                 Level level, net.minecraft.core.BlockPos pos) {
+        if (CutterTier.isElectricOnly(state, level, pos)) {
+            return true;
+        }
+        return state.is(WrenchTier.WRENCH_MINEABLE_T1)
+                || state.is(WrenchTier.WRENCH_MINEABLE_T2)
+                || state.is(WrenchTier.WRENCH_MINEABLE_T3)
+                || state.is(WrenchTier.WRENCH_MINEABLE_T4)
+                || state.is(WrenchTier.WRENCH_MINEABLE_T5);
     }
 
     /**

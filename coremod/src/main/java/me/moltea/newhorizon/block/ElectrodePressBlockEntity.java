@@ -117,7 +117,10 @@ public class ElectrodePressBlockEntity extends BlockEntity implements MenuProvid
     public static final int DATA_PROGRESS = 4;
     public static final int DATA_MAX_PROGRESS = 5;
     public static final int DATA_STATE = 6;
-    public static final int DATA_SIZE = 7;
+    /** 电量与容量的高 16 位（原版 ContainerData 按 16-bit short 同步，超过 32,767 会溢出）。 */
+    public static final int DATA_ENERGY_HIGH = 7;
+    public static final int DATA_ENERGY_CAP_HIGH = 8;
+    public static final int DATA_SIZE = 9;
 
     // ── 状态字段 ────────────────────────────────────────────────────────────
     private final ItemStackHandler items = new ItemStackHandler(SLOT_COUNT) {
@@ -154,23 +157,30 @@ public class ElectrodePressBlockEntity extends BlockEntity implements MenuProvid
     /** 杂酚油量的镜像：服务端由罐子写，客户端由数据槽写（客户端没有真罐子内容）。 */
     private int fluidAmount;
 
-    /** 当前进度（tick）。配方接入前恒为 0。 */
+    /** 当前进度（tick）。 */
     private int progress;
-    /** 当前配方总时长（tick）。配方接入前恒为 0。 */
-    private int maxProgress;
+    /** 当前配方总时长（tick）。默认对齐 CRAFT_TICKS，避免首刻分母为 0 跳至 100%。 */
+    private int maxProgress = CRAFT_TICKS;
     /** 状态枚举，见 {@code STATE_*}。 */
     private int state = STATE_IDLE;
+    /** 客户端 32-bit 电量拼装缓存（低/高 16 位）。 */
+    private int clientEnergyLow;
+    private int clientEnergyHigh;
+    private int clientEnergyCapLow = ENERGY_CAPACITY & 0xFFFF;
+    private int clientEnergyCapHigh = (ENERGY_CAPACITY >>> 16) & 0xFFFF;
 
     private final ContainerData data = new ContainerData() {
         @Override
         public int get(int index) {
             return switch (index) {
-                case DATA_ENERGY -> energy.getEnergyStored();
-                case DATA_ENERGY_CAP -> energy.getMaxEnergyStored();
+                case DATA_ENERGY -> energy.getEnergyStored() & 0xFFFF;
+                case DATA_ENERGY_HIGH -> (energy.getEnergyStored() >>> 16) & 0xFFFF;
+                case DATA_ENERGY_CAP -> energy.getMaxEnergyStored() & 0xFFFF;
+                case DATA_ENERGY_CAP_HIGH -> (energy.getMaxEnergyStored() >>> 16) & 0xFFFF;
                 case DATA_FLUID -> fluidAmount;
                 case DATA_FLUID_CAP -> tank.getCapacity();
                 case DATA_PROGRESS -> progress;
-                case DATA_MAX_PROGRESS -> maxProgress;
+                case DATA_MAX_PROGRESS -> maxProgress > 0 ? maxProgress : CRAFT_TICKS;
                 case DATA_STATE -> state;
                 default -> 0;
             };
@@ -180,7 +190,16 @@ public class ElectrodePressBlockEntity extends BlockEntity implements MenuProvid
         public void set(int index, int value) {
             // 客户端收到同步值：写回同一批字段，界面直接读 get()
             switch (index) {
-                case DATA_ENERGY -> energy.setStored(value);
+                case DATA_ENERGY -> {
+                    clientEnergyLow = value & 0xFFFF;
+                    energy.setStored((clientEnergyHigh << 16) | clientEnergyLow);
+                }
+                case DATA_ENERGY_HIGH -> {
+                    clientEnergyHigh = value & 0xFFFF;
+                    energy.setStored((clientEnergyHigh << 16) | clientEnergyLow);
+                }
+                case DATA_ENERGY_CAP -> clientEnergyCapLow = value & 0xFFFF;
+                case DATA_ENERGY_CAP_HIGH -> clientEnergyCapHigh = value & 0xFFFF;
                 case DATA_FLUID -> fluidAmount = value;
                 case DATA_PROGRESS -> progress = value;
                 case DATA_MAX_PROGRESS -> maxProgress = value;
@@ -267,6 +286,7 @@ public class ElectrodePressBlockEntity extends BlockEntity implements MenuProvid
             return;
         }
         state = STATE_WORKING;
+        maxProgress = CRAFT_TICKS;
         progress++;
         if (progress >= CRAFT_TICKS) {
             // 完成：消耗焦炭粉 + 杂酚油，模具不消耗，产石墨电极 ×2

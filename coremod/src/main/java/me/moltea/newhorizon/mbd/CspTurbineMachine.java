@@ -350,6 +350,9 @@ public final class CspTurbineMachine {
          * {@link #FE_PER_STEAM} 折算，推进结构里<b>其它</b>能量 trait（电源输出口）。
          */
         private void convert(Level level, MBDMachine machine) {
+            // 先把主控缓冲里积压的电推向输出口，避免缓冲满电后永久自锁
+            pushFromBuffer(level, machine);
+
             final Fluid steam = steamFluid();
             if (steam == null || steam == Fluids.EMPTY) {
                 return;
@@ -369,12 +372,38 @@ public final class CspTurbineMachine {
             }
             final int fe = drained * FE_PER_STEAM;
             storage.receiveEnergy(fe, false);
-            final int pushed = pushPower(machine, fe);
-            if (pushed > 0) {
+            pushFromBuffer(level, machine);
+        }
+
+        /** 从主控缓冲向结构里的通用电源输出口转移 FE，并按实际送出量同步扣减缓冲。 */
+        private void pushFromBuffer(Level level, MBDMachine machine) {
+            final int available = storage.getEnergyStored();
+            if (available <= 0) {
+                return;
+            }
+            int left = Math.min(available, FE_MAX);
+            int totalPushed = 0;
+            for (ITrait trait : machine.getRecipeLogicTraits()) {
+                if (left <= 0) {
+                    break;
+                }
+                if (!(trait instanceof ForgeEnergyCapabilityTrait other) || other == this) {
+                    continue;
+                }
+                if (other.storage == null) {
+                    continue;
+                }
+                final int accepted = other.storage.receiveEnergy(left, false);
+                if (accepted > 0) {
+                    storage.extractEnergy(accepted, false);
+                    totalPushed += accepted;
+                    left -= accepted;
+                }
+            }
+            if (totalPushed > 0) {
                 // 真的把电送出去了 = 「机器在工作」，转子该转
                 lastWork = level.getGameTime();
             }
-            // 推不出去的电留着自己缓冲里（storage 已 receive），不凭空损耗
         }
 
         /** 从结构里的流体输入口抽走指定量蒸汽，返回实际抽到多少 mB。 */
@@ -397,23 +426,6 @@ public final class CspTurbineMachine {
                 }
             }
             return amount - left;
-        }
-
-        /** 把 FE 塞进结构里的通用电源输出口。 */
-        private int pushPower(MBDMachine machine, int fe) {
-            for (ITrait trait : machine.getRecipeLogicTraits()) {
-                if (!(trait instanceof ForgeEnergyCapabilityTrait other) || other == this) {
-                    continue;
-                }
-                if (other.storage == null) {
-                    continue;
-                }
-                final int got = other.storage.receiveEnergy(fe, false);
-                if (got > 0) {
-                    return got;
-                }
-            }
-            return 0;
         }
     }
 

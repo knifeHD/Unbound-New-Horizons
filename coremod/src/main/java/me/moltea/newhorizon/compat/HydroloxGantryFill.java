@@ -44,7 +44,8 @@ public final class HydroloxGantryFill {
         if (stack.isEmpty() || player.isSpectator()) {
             return;
         }
-        Optional<IFluidHandlerItem> opt = FluidUtil.getFluidHandler(stack);
+        ItemStack single = stack.getCount() > 1 ? stack.copyWithCount(1) : stack.copy();
+        Optional<IFluidHandlerItem> opt = FluidUtil.getFluidHandler(single);
         if (opt.isEmpty()) {
             return;
         }
@@ -67,13 +68,25 @@ public final class HydroloxGantryFill {
                     "MK 加注塔氢氧侧罐已满，或塔里已有煤油（不可混装）"), true);
             return;
         }
-        int accepted = gantry.nhFillHydrolox(preview.getAmount(), true);
+        int accepted = gantry.nhFillHydrolox(preview.getAmount(), false);
         if (accepted <= 0) {
             player.displayClientMessage(Component.literal("MK 加注塔无法接收氢氧燃料"), true);
             return;
         }
+        int filled;
         if (!player.isCreative()) {
+            FluidStack simDrain = item.drain(accepted, IFluidHandler.FluidAction.SIMULATE);
+            if (simDrain.isEmpty() || simDrain.getAmount() < accepted) {
+                player.displayClientMessage(Component.literal(
+                        "MK 加注塔剩余空间不足，无法从该容器抽取燃料"), true);
+                return;
+            }
             FluidStack drained = item.drain(accepted, IFluidHandler.FluidAction.EXECUTE);
+            if (drained.isEmpty()) {
+                player.displayClientMessage(Component.literal("无法从容器抽取氢氧燃料"), true);
+                return;
+            }
+            filled = gantry.nhFillHydrolox(drained.getAmount(), true);
             ItemStack container = item.getContainer();
             if (stack.getCount() <= 1) {
                 player.setItemInHand(event.getHand(), container);
@@ -83,9 +96,11 @@ public final class HydroloxGantryFill {
                     player.drop(container, false);
                 }
             }
+        } else {
+            filled = gantry.nhFillHydrolox(accepted, true);
         }
         player.displayClientMessage(Component.literal(String.format(
                 "已把氢氧燃料 %d mB 存入 MK 加注塔储罐（塔内 %.1f B / %.1f B）；随后由加注塔按 1000 mB = 1 罐 泵入火箭",
-                accepted, gantry.nhHydroloxAmount() / 1000.0, gantry.nhHydroloxCapacity() / 1000.0)), true);
+                filled, gantry.nhHydroloxAmount() / 1000.0, gantry.nhHydroloxCapacity() / 1000.0)), true);
     }
 }

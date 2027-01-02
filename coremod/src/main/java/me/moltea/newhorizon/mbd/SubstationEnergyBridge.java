@@ -72,8 +72,8 @@ final class SubstationEnergyBridge {
 
             final List<ITrait> traits = self.getRecipeLogicTraits();
 
-            // 诊断日志：结构里的 energy trait 有哪几个、方块 id 是什么、各自电量多少
-            if (++dbgTicks % 100 == 0) {
+            // 诊断日志：仅在 DEBUG 级别输出，避免生产环境每 100 tick 刷屏
+            if (++dbgTicks % 100 == 0 && me.moltea.newhorizon.NewHorizonCore.LOG.isDebugEnabled()) {
                 StringBuilder sb = new StringBuilder("[T1桥] 主池 " + storage.getEnergyStored()
                         + "/" + storage.getMaxEnergyStored() + " · energy trait " + traits.size());
                 for (ITrait t : traits) {
@@ -93,7 +93,7 @@ final class SubstationEnergyBridge {
                     sb.append(" | ").append(id).append("=")
                             .append(p.storage == null ? -1 : p.storage.getEnergyStored());
                 }
-                me.moltea.newhorizon.NewHorizonCore.LOG.info(sb.toString());
+                me.moltea.newhorizon.NewHorizonCore.LOG.debug(sb.toString());
             }
             for (ITrait trait : traits) {
                 if (!(trait instanceof ForgeEnergyCapabilityTrait port) || trait == this) {
@@ -110,31 +110,45 @@ final class SubstationEnergyBridge {
                         pm.getHolder().getBlockState().getBlock());
 
                 if (NHMvPorts.T1_ENERGY_IN.equals(id)) {
-                    // 入口 → 主控
+                    // 入口 → 主控（先模拟主控可接收量与入口可提取量，再按实际接收量转移）
                     int space = storage.getMaxEnergyStored() - storage.getEnergyStored();
                     if (space <= 0) {
                         continue;
                     }
                     int want = Math.min(T1SubstationMachine.FE_MAX_IN, space);
-                    int got = port.storage.extractEnergy(want, true);
+                    int canReceive = storage.receiveEnergy(want, true);
+                    if (canReceive <= 0) {
+                        continue;
+                    }
+                    int got = port.storage.extractEnergy(canReceive, true);
                     if (got > 0) {
                         int moved = port.storage.extractEnergy(got, false);
                         if (moved > 0) {
-                            storage.receiveEnergy(moved, false);
+                            int accepted = storage.receiveEnergy(moved, false);
+                            if (accepted < moved) {
+                                port.storage.receiveEnergy(moved - accepted, false);
+                            }
                         }
                     }
                 } else if (NHMvPorts.T1_ENERGY_OUT.equals(id)) {
-                    // 主控 → 出口
+                    // 主控 → 出口（先模拟出口可接收量，再从主池扣减，彻底避免吞电）
                     int space = port.storage.getMaxEnergyStored() - port.storage.getEnergyStored();
                     if (space <= 0) {
                         continue;
                     }
                     int want = Math.min(T1SubstationMachine.FE_MAX_OUT, space);
-                    int got = storage.extractEnergy(want, true);
+                    int canReceive = port.storage.receiveEnergy(want, true);
+                    if (canReceive <= 0) {
+                        continue;
+                    }
+                    int got = storage.extractEnergy(canReceive, true);
                     if (got > 0) {
                         int moved = storage.extractEnergy(got, false);
                         if (moved > 0) {
-                            port.storage.receiveEnergy(moved, false);
+                            int accepted = port.storage.receiveEnergy(moved, false);
+                            if (accepted < moved) {
+                                storage.receiveEnergy(moved - accepted, false);
+                            }
                         }
                     }
                 }

@@ -128,8 +128,8 @@ public final class NHMvPorts {
         event.register(energyPort(ENERGY_OUT, IO.OUT));
         event.register(chemicalPort(CHEM_IN, IO.IN));
         event.register(chemicalPort(CHEM_OUT, IO.OUT));
-        event.register(energyPort(T1_ENERGY_IN, IO.IN, T1_PORT_CAPACITY, T1_IN_RATE, 0));
-        event.register(energyPort(T1_ENERGY_OUT, IO.OUT, T1_PORT_CAPACITY, 0, T1_OUT_RATE));
+        event.register(energyPort(T1_ENERGY_IN, IO.IN, T1_PORT_CAPACITY, T1_IN_RATE, T1_IN_RATE));
+        event.register(energyPort(T1_ENERGY_OUT, IO.OUT, T1_PORT_CAPACITY, T1_OUT_RATE, T1_OUT_RATE));
     }
 
     // ---------------- 三种接口 ----------------

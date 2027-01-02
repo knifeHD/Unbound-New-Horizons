@@ -479,9 +479,10 @@ public final class NHUiBinding {
             UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_IN_PREFIX, List.of());
             UiBind.bindFluidSlots(ui, MachineUiBuilder.FLUID_OUT_PREFIX, List.of());
         }
-        // 模具槽（冲压机，基础/高级通用）：不消耗，玩家放一次反复用
+        // 模具槽（冲压机，基础/高级/精英高端通用）：不消耗，玩家放一次反复用
         String path = machine.getDefinition().id().getPath();
-        if ("advanced_press".equals(path) || "basic_press".equals(path)) {
+        if ("advanced_press".equals(path) || "basic_press".equals(path)
+                || "elite_high_press".equals(path)) {
             bindControllerItems(ui, machine, AdvancedCircuitMachines.TRAIT_MOLD,
                     MachineUiBuilder.MOLD_PREFIX);
         } else {

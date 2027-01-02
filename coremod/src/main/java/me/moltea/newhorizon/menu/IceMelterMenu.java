@@ -124,6 +124,18 @@ public class IceMelterMenu extends AbstractContainerMenu {
         return this.data.get(index);
     }
 
+    /** 32 位当前电量（高 16 位 + 低 16 位还原，防止 >32,767 溢出）。 */
+    public int energy() {
+        return ((this.data.get(IceMelterBlockEntity.DATA_ENERGY_HIGH) & 0xFFFF) << 16)
+                | (this.data.get(IceMelterBlockEntity.DATA_ENERGY) & 0xFFFF);
+    }
+
+    /** 32 位最大电量容量（高 16 位 + 低 16 位还原）。 */
+    public int energyCapacity() {
+        return ((this.data.get(IceMelterBlockEntity.DATA_ENERGY_CAP_HIGH) & 0xFFFF) << 16)
+                | (this.data.get(IceMelterBlockEntity.DATA_ENERGY_CAP) & 0xFFFF);
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = this.slots.get(index);

@@ -208,13 +208,16 @@ public final class BioVitalityService {
     private static void scan(MinecraftServer server, long tick) {
         // 1) 收集已加载区块中的 AE2 网格与全部非通电容器的 item handler
         Set<IGrid> grids = Collections.newSetFromMap(new IdentityHashMap<>());
+        Map<IGrid, List<BlockEntity>> chilledByGrid = new IdentityHashMap<>();
         List<BlockEntity> containers = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             for (LevelChunk chunk : loadedChunks(level)) {
                 for (BlockEntity be : chunk.getBlockEntities().values()) {
-                    // 通电冰柜 = 唯一免计位置：直接清条目，既不计时也不替换
+                    // 通电冰柜 = 唯一免计位置：直接清条目，既不计时也不替换；
+                    // 同时登记与之相邻的 AE2 网格，防止存储总线把通电冰柜内的活体抽走销毁
                     if (ElectricFreezerMachine.isChilledFreezer(be)) {
                         clearContext(blockContext(level, be.getBlockPos()));
+                        registerChilledFreezerGrids(be, level, chilledByGrid);
                         continue;
                     }
                     // AE2 方块内部存储由网格扫描统一覆盖，避免重复计时
@@ -321,16 +324,43 @@ public final class BioVitalityService {
                 continue;
             }
             var inventory = storage.getInventory();
+            List<BlockEntity> chilledFreezers = chilledByGrid.getOrDefault(grid, List.of());
             step(gridContext(grid), tick, () -> {
+                Map<String, Integer> protectedCounts = countProtectedInFreezers(chilledFreezers);
                 Map<String, Integer> counts = new HashMap<>();
                 KeyCounter available = inventory.getAvailableStacks();
                 for (Map.Entry<AEKey, Long> entry : available) {
-                    if (entry.getKey() instanceof AEItemKey itemKey) {
-                        accumulate(counts, itemKey.toStack(1));
+                    if (entry.getKey() instanceof AEItemKey itemKey && entry.getValue() > 0) {
+                        ItemStack probe = itemKey.toStack(1);
+                        if (!isProtected(probe)) {
+                            continue;
+                        }
+                        String id = itemId(probe.getItem());
+                        int qty = (int) Math.min(Integer.MAX_VALUE, entry.getValue());
+                        counts.merge(id, qty, Integer::sum);
                     }
                 }
+                // 扣除挂载在通电电力冷冻柜上的低温保护数量，防止存储总线被误杀
+                if (!protectedCounts.isEmpty()) {
+                    counts.entrySet().removeIf(e -> {
+                        int safe = protectedCounts.getOrDefault(e.getKey(), 0);
+                        int exposed = e.getValue() - safe;
+                        if (exposed <= 0) {
+                            return true;
+                        }
+                        e.setValue(exposed);
+                        return false;
+                    });
+                }
                 return counts;
-            }, (id, count) -> replaceInAe2(inventory, id, wasteFor(id), count));
+            }, (id, count) -> {
+                // 若该菌种存在于通电冷冻柜中，跳过 AE2 全局抽取以避免存储总线优先级高于硬盘时误抽冷冻柜
+                Map<String, Integer> protectedCounts = countProtectedInFreezers(chilledFreezers);
+                if (protectedCounts.getOrDefault(id, 0) > 0) {
+                    return;
+                }
+                replaceInAe2(inventory, id, wasteFor(id), count);
+            });
         }
 
         // 6) 清理长期不出现的位置
@@ -350,6 +380,56 @@ public final class BioVitalityService {
                 break;
             }
         }
+    }
+
+    /** 查找与通电冷冻柜六面相邻的 AE2 网格（例如存储总线），将其登记为低温保护容器。 */
+    private static void registerChilledFreezerGrids(
+            BlockEntity freezer, Level level, Map<IGrid, List<BlockEntity>> chilledByGrid) {
+        for (Direction dir : Direction.values()) {
+            IInWorldGridNodeHost host = GridHelper.getNodeHost(level, freezer.getBlockPos().relative(dir));
+            if (host == null) {
+                continue;
+            }
+            for (Direction side : SIDES) {
+                IGridNode node = host.getGridNode(side);
+                if (node != null && node.isOnline()) {
+                    List<BlockEntity> list = chilledByGrid.computeIfAbsent(
+                            node.getGrid(), k -> new ArrayList<>());
+                    if (!list.contains(freezer)) {
+                        list.add(freezer);
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    /** 统计给定通电冷冻柜列表中受保护活体菌种的总数量。 */
+    private static Map<String, Integer> countProtectedInFreezers(List<BlockEntity> freezers) {
+        if (freezers.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, Integer> counts = new HashMap<>();
+        for (BlockEntity be : freezers) {
+            Level level = be.getLevel();
+            if (level == null || !ElectricFreezerMachine.isChilledFreezer(be)) {
+                continue;
+            }
+            Set<IItemHandler> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+            for (Direction side : SIDES) {
+                IItemHandler h = level.getCapability(
+                        Capabilities.ItemHandler.BLOCK, be.getBlockPos(), side);
+                if (h != null) {
+                    seen.add(h);
+                }
+            }
+            for (IItemHandler h : seen) {
+                for (int i = 0; i < h.getSlots(); i++) {
+                    accumulate(counts, h.getStackInSlot(i));
+                }
+            }
+        }
+        return counts;
     }
 
     /**
@@ -420,7 +500,7 @@ public final class BioVitalityService {
         return done;
     }
 
-    /** 返回实际替换掉的数量。 */
+    /** 返回实际替换掉的数量（先提取原物品再插入废料，失败时回滚，修复非空槽恒拒绝插入的缺陷）。 */
     private static int replaceInHandler(
             IItemHandler handler, String id, String wasteId, int count) {
         Item wasteItem = BuiltInRegistries.ITEM.get(tryParse(wasteId));
@@ -433,19 +513,32 @@ public final class BioVitalityService {
             ItemStack s = handler.getStackInSlot(i);
             if (!s.isEmpty() && id.equals(itemId(s.getItem()))) {
                 int take = Math.min(s.getCount(), remaining);
-                ItemStack waste = new ItemStack(wasteItem, take);
-                // 先模拟确认废料可写入，避免受限槽先抽后插导致丢物
-                if (!handler.insertItem(i, waste, true).isEmpty()) {
+                ItemStack extracted = handler.extractItem(i, take, false);
+                if (extracted.isEmpty()) {
                     continue;
                 }
-                handler.extractItem(i, take, false);
+                ItemStack waste = new ItemStack(wasteItem, extracted.getCount());
                 ItemStack left = handler.insertItem(i, waste, false);
                 if (!left.isEmpty()) {
-                    handler.insertItem(i, left, false);
-                    take -= left.getCount();
+                    for (int j = 0; j < handler.getSlots() && !left.isEmpty(); j++) {
+                        if (j != i) {
+                            left = handler.insertItem(j, left, false);
+                        }
+                    }
                 }
-                remaining -= take;
-                done += take;
+                int replaced = extracted.getCount() - left.getCount();
+                if (!left.isEmpty()) {
+                    // 回滚未能替换为废料的原物品，防止丢物
+                    ItemStack rollback = extracted.copyWithCount(left.getCount());
+                    ItemStack unreturned = handler.insertItem(i, rollback, false);
+                    for (int j = 0; j < handler.getSlots() && !unreturned.isEmpty(); j++) {
+                        if (j != i) {
+                            unreturned = handler.insertItem(j, unreturned, false);
+                        }
+                    }
+                }
+                remaining -= replaced;
+                done += replaced;
             }
         }
         return done;

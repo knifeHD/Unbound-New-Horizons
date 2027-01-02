@@ -624,11 +624,66 @@ public final class DroneDockMachine {
 
     // ---------------- 主控自备 capability traits ----------------
 
-    /** 无人机槽：1 格。玩家手动放入/取出，漏斗/管道也能塞（是不是无人机由按钮逻辑把关）。 */
+    /** 无人机槽：1 格，堆叠上限 1，仅允许放入货运无人机（同时拦截外部管道塞入非无人机物品）。 */
     private static ItemSlotCapabilityTraitDefinition droneSlotTrait() {
-        ItemSlotCapabilityTraitDefinition drone = new ItemSlotCapabilityTraitDefinition();
+        ItemSlotCapabilityTraitDefinition drone = new ItemSlotCapabilityTraitDefinition() {
+            @Override
+            public com.lowdragmc.mbd2.common.trait.item.ItemSlotCapabilityTrait createTrait(MBDMachine machine) {
+                return new com.lowdragmc.mbd2.common.trait.item.ItemSlotCapabilityTrait(machine, this) {
+                    @Override
+                    public net.neoforged.neoforge.items.IItemHandlerModifiable getCapContent(IO io) {
+                        final var raw = super.getCapContent(io);
+                        if (!(raw instanceof net.neoforged.neoforge.items.IItemHandlerModifiable delegate)) {
+                            return null;
+                        }
+                        return new net.neoforged.neoforge.items.IItemHandlerModifiable() {
+                            @Override
+                            public void setStackInSlot(int slot, ItemStack stack) {
+                                delegate.setStackInSlot(slot, stack);
+                            }
+
+                            @Override
+                            public int getSlots() {
+                                return delegate.getSlots();
+                            }
+
+                            @Override
+                            public ItemStack getStackInSlot(int slot) {
+                                return delegate.getStackInSlot(slot);
+                            }
+
+                            @Override
+                            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                                if (!isItemValid(slot, stack)) {
+                                    return stack;
+                                }
+                                return delegate.insertItem(slot, stack, simulate);
+                            }
+
+                            @Override
+                            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                                return delegate.extractItem(slot, amount, simulate);
+                            }
+
+                            @Override
+                            public int getSlotLimit(int slot) {
+                                return 1;
+                            }
+
+                            @Override
+                            public boolean isItemValid(int slot, ItemStack stack) {
+                                return !stack.isEmpty()
+                                        && stack.getItem() == me.moltea.newhorizon.registry.NHItems.CARGO_DRONE_LIGHT.get()
+                                        && delegate.isItemValid(slot, stack);
+                            }
+                        };
+                    }
+                };
+            }
+        };
         drone.setName("item_drone");
         drone.setSlotSize(1);
+        drone.setSlotLimit(1);
         drone.setRecipeHandlerIO(IO.BOTH);
         drone.setGuiIO(IO.BOTH);
         drone.getCapabilityIO().setAllIO(IO.BOTH);

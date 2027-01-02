@@ -56,5 +56,6 @@ public abstract class LTXAutoFabricatorMixin implements LTXCircuitReactable {
     public void nh$onCircuitChanged() {
         this.shouldCheckRecipe = true;
         this.shouldCheckBlueprint = true;
+        ((AutoFabricatorBlockEntity) (Object) this).getRecipeCheck().setLastUsedRecipeId(null);
     }
 }

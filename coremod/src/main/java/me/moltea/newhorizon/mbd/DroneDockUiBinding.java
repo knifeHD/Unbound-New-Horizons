@@ -299,8 +299,11 @@ public final class DroneDockUiBinding {
         }
     }
 
-    /** 召回：中止任务 + 把无人机还给玩家（背包满则留在槽里）。 */
+    /** 召回：中止任务 + 把无人机还给玩家（部分塞入时将剩余量写回槽位，防止刷物）。 */
     private static void recall(MBDMachine machine, Player player) {
+        if (player == null) {
+            return;
+        }
         final IItemHandlerModifiable handler = handler(machine);
         if (handler == null) {
             return;
@@ -309,8 +312,10 @@ public final class DroneDockUiBinding {
         if (stack.isEmpty()) {
             return;
         }
-        if (player != null && player.getInventory().add(stack.copy())) {
-            handler.setStackInSlot(0, ItemStack.EMPTY);
+        final ItemStack remainder = stack.copy();
+        final boolean addedAll = player.getInventory().add(remainder);
+        handler.setStackInSlot(0, remainder.isEmpty() ? ItemStack.EMPTY : remainder);
+        if (addedAll || remainder.isEmpty()) {
             DroneDockTransport.stop(machine);
             message(player, "gui.unbound.drone_dock.recalled");
         } else {

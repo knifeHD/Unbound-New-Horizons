@@ -103,11 +103,11 @@ public final class FillingMachine {
 
     /**
      * UNBOUND 分级氧气罐方块（unbound:oxygen_tank_mk1..mk4）的基础容量。
-     * 对应 OxygenTankBlockEntity#baseTank() = 50000 × Mark.power()（MK1=1, MK2=2, MK3=4, MK4=8）。
+     * MK1 与 OxygenTankMk1CapacityMixin 对齐为 80,000（MK2=100k, MK3=200k, MK4=400k）。
      * 若物品已带 unbound:reserve 组件（从带升级卡的罐子拆下），优先使用其中的 tank 值。
      */
     private static final Map<String, Integer> OXYGEN_TANK_MK_CAP = Map.of(
-            "oxygen_tank_mk1", 50_000,
+            "oxygen_tank_mk1", 80_000,
             "oxygen_tank_mk2", 100_000,
             "oxygen_tank_mk3", 200_000,
             "oxygen_tank_mk4", 400_000);
@@ -345,7 +345,7 @@ public final class FillingMachine {
 
             for (int slot = 0; slot < storage.getSlots(); slot++) {
                 ItemStack stack = storage.getStackInSlot(slot);
-                if (stack.isEmpty()) {
+                if (stack.isEmpty() || stack.getCount() != 1) {
                     continue;
                 }
 
@@ -477,10 +477,13 @@ public final class FillingMachine {
                                          ForgeEnergyCapabilityTrait energy,
                                          FluidTankCapabilityTrait fluid,
                                          ChemicalTankCapabilityTrait chem) {
+            if (stack.getCount() > 1) {
+                return;
+            }
             Reserve reserve = stack.get(ModComponents.RESERVE.get());
             int cap = reserve != null && reserve.tank() > 0
                     ? reserve.tank()
-                    : OXYGEN_TANK_MK_CAP.getOrDefault(tankId, 50_000);
+                    : OXYGEN_TANK_MK_CAP.getOrDefault(tankId, 80_000);
             int cur = reserve == null ? 0 : Math.min(reserve.fluid(), cap);
             if (cap <= 0 || cur >= cap) {
                 return;
